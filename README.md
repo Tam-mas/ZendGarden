@@ -6,6 +6,8 @@
 
 **Current source release: 74 — A little light for night walks.** See the [player update history](scripts/player_updates.gd).
 
+**Design study** · [After Rain, an illustrated proposal for a realistic desktop garden](docs/realistic-garden.md). The playable game on this branch still runs in Godot.
+
 Zend Garden is a cosy, first-person gardening game beside a mountain lake. Start with a small patch of soil, wander among the flowers, and gradually turn your corner of the valley into somewhere you want to spend time.
 
 Grow a cottage garden full of roses and jasmine, make a bamboo retreat, plant an orchard, or fill your beds with vegetables. Shape the ground, lay winding paths and find a spot for a bench overlooking the water. Seasons, changing weather, birdsong and gentle music give the garden its own rhythm.

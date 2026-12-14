@@ -1,3 +1,13 @@
+### [2026-12-14 12:25] Design
+
+**Tech** · [After Rain](docs/realistic-garden.md) explores a separate Blender and Unreal Engine desktop edition.
+
+**Dev** · Review the current Godot garden, illustrate the lakeside bed and Moon Garden, and outline an eight-species prototype, tool trials, save safeguards and performance checks.
+
+**Plain** · Two concept images show how planting and sitting in a more realistic garden could feel. The playable game, saves and player update history are unchanged.
+
+**Why** · Test the appeal of tending one small garden before committing to a full port.
+
 ### [2026-10-20 18:38] Fixed
 
 **Tech:** `GardenPlantBatches.rebuild` — preserve vertex-encoded mushroom and fruit attachments
