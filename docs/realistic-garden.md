@@ -20,6 +20,32 @@ You run a finger of creeping thyme along the path. The can tips. A loose fan of 
 
 You sit down. The inset disappears. A bee works its way up a lavender spike and leaves through the gap. You can close the game here. When you return, the garden is exactly where you left it.
 
+## The birdbath walk
+
+Turn right at the cottage bed. The path dips under a timber arbour and disappears behind a Japanese maple. A stone birdbath sits just left of centre, its rim crossing the line of the lake. Behind it a bench tucks under the crooked arm of a flowering tree. Willow strands hang into the gap between the two canopies. **This is the first view to build twice, in the same garden.**
+
+In spring a blue fairywren lands on the rim. Its feet break the reflection of a pink branch. By late autumn that same branch is nearly bare. A maple leaf turns on the water. The small sound that makes you look up this time is a raindrop hitting the bowl.
+
+The two references pair spring with morning and autumn with dusk. Separate those decisions. The change in daylight reveals the path. The change in plants reveals the year.
+
+| What stays in place | Spring morning | Late autumn at blue hour |
+| --- | --- | --- |
+| Branch fork above the bench | Blossoms along short spurs, small green leaves, petals caught between the slats | Fine dark twigs against the sky, a few curled leaves and droplets held at their tips |
+| Stone basin, moss and chipped lip | A bird steps into the shallows. Concentric ripples nudge floating petals. | A single red leaf catches against the lip. A drip breaks the reflection of the ridge. |
+| Willow, maple and the bend in the path | Long pale willow shoots frame a dense burgundy maple. White flowers climb the lattice. | The willow thins to ochre threads. Scarlet gaps reveal the structure of the maple and the bare vine. |
+| Irregular flagstones and planting pockets | Daisies spill onto the edges. A few stones hold sky reflections from an earlier shower. | Seed heads bow over wet joints. One low lamp grazes the grass and a hanging lamp marks the turn. Ferns hold their green. |
+
+**Let the player make the difference.** Place two native plants such as lomandra and correa near the bench. Leave a sight line to the bath. The [existing wildlife rules](../scripts/garden.gd) already make a fairy wren eligible with two native plants. The [bath routine](../scripts/bath_life.gd) currently cycles a songbird and a native bird. Connect the two so a visiting wren can choose an empty rim, bathe and slip back into cover. Let it leave without a popup. A player who misses the visit has lost nothing.
+
+In autumn, try hanging a lamp from the beam, then kneel beside the lower light and turn it until the edge of the path reads clearly. Save that composition. If the player removes the lamp, it should stay gone next autumn. Seasons can reveal a design choice without making it on the player's behalf.
+
+### Build one place that remembers
+
+- **In Blender**, model the tree bare first. Keep a distinctive fork above the bench, exposed roots around the stones and one crooked maple limb over the arbour. Attach buds, flowers and leaves to repeatable points along those branches. Give the birdbath a real shallow bowl, a waterline and several valid footholds. Model the beam hook and vine separately so a player can move the lamp.
+- **In Unreal**, keep the same trunks, branch structure, stone joints, soil edits and furniture transforms all year. Map the existing [12-day seasons](../scripts/climate.gd) to species-specific curves for blossom, leaf cover, colour and seed heads. Stagger nearby plants using the saved shape seed. Summer closes the canopy. Winter exposes the branches and the low evergreen planting. Pruning remains visible when leaves fall.
+- **Let weather and light vary independently.** Use recent rainfall for wetness, wind direction for the side of a step that catches fallen leaves and sun angle for the [dusk lights](../scripts/night_lights.gd). Keep a dry autumn afternoon possible. A spring evening should light the same lamps. Trigger the ripple and soft impact from the same contact point, whether a foot or a drop touched the water.
+- **Test the illusion.** Pin the path camera and capture spring and autumn at both morning and dusk, with identical weather and a fixed lens. In a rapid switch the rim, bench slats, branch forks and individual stones must stay registered. Then move the bath, prune a limb and remove a lamp. Preview all four seasons, cancel, save and reload. Confirm the edits persist, the bird targets the new rim and the preview spent no time or inventory.
+
 ## What the current game gets right
 
 The [catalogue](../scripts/catalogue.gd) and game assets contain **299 species**, including garlic at ID 298. The README still counts 298. There are also [ten eastern habitats and 18 local collection plants](../assets/areas/layout.json), [28 breeding profiles](../scripts/plant_breeding.gd), a separate Challenge Garden and a [mountain forest with 28,869 trees](../art_source/landscape_validation.json). The opportunity is to make the differences between these things easier to see, hear and influence.
@@ -104,13 +130,13 @@ Before sharing a build, check [Zend Garden’s licence, especially section 4](..
 
 ## What to build first
 
-Use one **12 × 12 metre** playable patch and a borrowed view of the valley. Select eight existing species for the first bed. Cosmos, lavender, poppy and daisy carry the colour. Creeping thyme tests the path edge, rose the shrub layer, silver birch the canopy and cornflower the breeding system. Use one apple and one pink oyster as separate attachment tests before scaling up.
+Use one **12 × 12 metre** playable patch and a borrowed view of the valley. The cottage bed and the birdbath walk are two camera angles within that patch. Start with eight playable species. Cosmos, lavender and daisy carry the colour. Creeping thyme tests the path edge, lomandra and correa invite native visitors, cherry blossom tests seasonal structure and cornflower tests breeding. Stage the willow, maple, climbing vine and ferns as scenery for the first trial. Use one apple and one pink oyster as separate attachment tests before scaling up.
 
 | Milestone | Deliverable | Decision to continue |
 | --- | --- | --- |
-| 1 · The view | One walk from door to bench, grey blockout, matched Godot and Unreal cameras, then a finished square metre of cosmos, soil and stone. | Morning, overcast and dusk all work from standing and seated height. A close petal and its shadow stay stable during a slow pan. |
+| 1 · The view | One walk from door to bench past the bath, matched Godot and Unreal cameras, then a finished square metre of petals, soil, stone and water. | The four seasonal comparison shots hold their composition. The path remains legible in rain and the bath reflects the correct branch. |
 | 2 · The gesture | Plant, water, move, undo, sit, skip to morning, save and reopen. Add the pinned seat view. | A new player can tell what was watered with the panels hidden. Moving a plant changes the view immediately. Undo and reload preserve its identity. |
-| 3 · The full bed | Eight species, a repeatable rain shower, a visiting bee, light wind and the tree comparison. | Test a sparse bed, 142 layered plants and a synthetic 1,739-plant garden on the same walking route. Measure frame times, memory, shader hitches and selection latency. |
+| 3 · The full bed | Eight species, a repeatable rain shower, a fairywren at the bath, a visiting bee, light wind and the tree comparison. | Test a sparse bed, 142 layered plants and a synthetic 1,739-plant garden on the same walking route. Measure frame times, memory, shader hitches and selection latency. |
 | 4 · The return | A second lighting study at the Moon Garden pool, one named cornflower family and before/after photographs. | Give players ten minutes without objectives. Ask what they changed, what they noticed and where they would return. Watch whether they choose to sit or replant without a prompt. |
 
 **Performance targets, still to be measured in Unreal.** Aim for 60 fps at 1440p on the RTX 5070 Ti and a stable 30 fps at 1080p on the RTX 3060, allowing upscaling and reduced lighting on the latter. Record internal resolution and 95th-percentile frame times against 16.7 and 33.3 ms budgets in packaged builds. Measure cold and warm walks with tools active. Verify the actual display GPU first. On this workstation the Godot session used the 3060 and the 5070 Ti could not present to that window.

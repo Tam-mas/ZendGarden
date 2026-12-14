@@ -1,3 +1,13 @@
+### [2026-12-14 12:34] Design
+
+**Tech** · Extend the [After Rain study](docs/realistic-garden.md#the-birdbath-walk) with a matched spring and autumn view.
+
+**Dev** · Plan separate controls for seasonal growth, rain and daylight. Add a four-view comparison and checks for persistent pruning, lighting and wildlife placement.
+
+**Plain** · A fairywren visits a stone bath in spring. Lanterns pick out the same path through fallen maple leaves in autumn.
+
+**Why** · Keep each garden recognisable through the year and preserve the player's choices.
+
 ### [2026-12-14 12:25] Design
 
 **Tech** · [After Rain](docs/realistic-garden.md) explores a separate Blender and Unreal Engine desktop edition.
