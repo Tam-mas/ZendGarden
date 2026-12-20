@@ -1,3 +1,27 @@
+### [2026-12-20] In Season meadow and trees
+
+**Tech:** Added twelve seasonal trees with shared meshes, generated cherry flower clusters, varied grass height and wind, and added meadow seed heads and daisies. Added seasonal visibility checks in the standalone prototype.
+
+**Plain:** Walk among silver birches, flowering cherries and lakeside willows. Watch the tall grass move in patches and the daisies disappear in autumn.
+
+### [2026-12-20] In Season lakeshore
+
+**Tech:** Added an authored jetty, shore and lilies, a mirrored Godot camera with wave distortion, a seasonal mountain shader and distance-sensitive sound in the standalone prototype.
+
+**Plain:** Follow the stone path to the water or press L. Click the lake to make ripples and press B to return to the bench.
+
+### [2026-12-20] In Season landscape and lighting
+
+**Tech:** Rebuilt the Blender path, grass, maple canopy and forest shoreline. Added Godot sky, wind and ground shaders, seasonal materials and compact contextual controls to the separate desktop experiment.
+
+**Plain:** Watch light move through the maple as the grass sways, or try a misty autumn morning. Press F1 for controls.
+
+### [2026-12-20] In Season desktop experiment
+
+**Tech:** Added an isolated Blender garden generator, Godot play script and Unreal comparison setup under tools/in_season. The released game and its save format are unchanged.
+
+**Plain:** Try pruning a maple from the bench, training jasmine and planting beside a lake in a separate desktop prototype.
+
 ### [2026-10-20 18:38] Fixed
 
 **Tech:** `GardenPlantBatches.rebuild` — preserve vertex-encoded mushroom and fruit attachments
