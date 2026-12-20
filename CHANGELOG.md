@@ -1,3 +1,9 @@
+### [2026-12-20] Seasons along the stream — desktop release 76
+
+**Tech:** Share canopy materials across individual ProcThreeTree landmarks and ravine batches. Use the game calendar, rain, snow and reduced-motion preference to drive foliage and ground shaders. Scatter 7,566 grass clumps in ten culling sections clear of bridges, trails and stream water. Check both source positions and rendered instance transforms.
+
+**Plain:** Look for gold birches in autumn, bare branches in winter and snow settling on the evergreens and banks. The meadow and trees sway together in the wind.
+
 ### [2026-12-20] A woodland walk — desktop release 75
 
 **Tech:** Load sixteen ProcThreeTree GLBs for full-game landmarks and batched ravine trees. Export their positions for the Blender environment and Unreal interchange scene. Keep the existing browser models, catalogue, planting logic and save schema.

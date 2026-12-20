@@ -1,4 +1,6 @@
 shader_type spatial;
+uniform float wet = 0.;
+uniform float snow = 0.;
 uniform sampler2D earth : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D rock : source_color, filter_linear_mipmap, repeat_enable;
@@ -28,5 +30,9 @@ void fragment(){
  SPECULAR=mix(.5,.18,blend);
  NORMAL_MAP=mix(texture(relief,p*.72).rgb,texture(relief,p*.6).rgb,blend);
  NORMAL_MAP=mix(NORMAL_MAP,texture(rock_normal,world.xz*.59+world.y*.18).rgb,max(exposure,damp*.8));
- NORMAL_MAP_DEPTH=.7;
+ // Let exposed ledges hold snow while steep faces keep their stone colour.
+ float powder = snow*smoothstep(.28,.85,rock_axis.y+flecks*.35-.12);
+ ALBEDO = mix(ALBEDO*(1.-wet*.25),vec3(.79,.86,.94)*(.84+flecks*.24),powder);
+ ROUGHNESS = mix(ROUGHNESS-.32*wet,.94,powder);
+ NORMAL_MAP_DEPTH=mix(.7,.22,powder);
 }

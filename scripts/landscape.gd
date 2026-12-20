@@ -150,7 +150,11 @@ static func meadow(g) -> void:
  var mat=StandardMaterial3D.new()
  mat.vertex_color_use_as_albedo=true;mat.cull_mode=BaseMaterial3D.CULL_DISABLED
  mat.roughness=1;mat.diffuse_mode=BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
- grass_chunk(g,"MeadowGrass",original,blade_mesh,mat,r)
+ var grass_material: Material=mat
+ if preload("res://scripts/season_woods.gd").enabled():
+  grass_material=preload("res://scripts/season_woods.gd").meadow_material()
+  preload("res://scripts/season_woods.gd").banks(g,blade_mesh,grass_material)
+ grass_chunk(g,"MeadowGrass",original,blade_mesh,grass_material,r)
  # Small culling cells keep the longer grass inexpensive as the land grows.
  var chunks: Dictionary={}
  for entry in positions:
@@ -158,7 +162,7 @@ static func meadow(g) -> void:
   if not chunks.has(key):chunks[key]=[]
   chunks[key].append(entry)
  for key in chunks:
-  grass_chunk(g,"JoiningGrass_%d_%d"%[key.x,key.y],chunks[key],blade_mesh,mat,r)
+  grass_chunk(g,"JoiningGrass_%d_%d"%[key.x,key.y],chunks[key],blade_mesh,grass_material,r)
 
 static func grass_chunk(g,title: String,positions: Array,blade_mesh: Mesh,mat: Material,r: RandomNumberGenerator) -> void:
  var mm=MultiMesh.new()

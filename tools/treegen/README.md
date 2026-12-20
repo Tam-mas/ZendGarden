@@ -14,6 +14,12 @@ godot --path .
 
 Pass `-- --classic-trees` to compare with the original trees. The browser uses the original meshes. The desktop source build reads raw GLBs from desktop/trees, outside the web asset import. A standalone desktop distribution will need those data files packaged separately.
 
+## Seasonal woodland
+
+The full desktop game uses the existing twelve-day seasons. Birches, oaks, maples and willows turn colour in autumn and shed their leaves in winter. Spruces, pines, southern magnolias and olives stay green. Rain darkens foliage and ground. Snow follows the current weather so that winter can have clear spells. Reduced motion stops the new canopy and grass wind effects. No extra save fields are required.
+
+The bank grass is distributed deterministically on the fixed slopes. It is separate from the rakeable meadow so that sculpting and raking do not raise the clumps off the slopes. The static Blender and GLB export omits this runtime grass and the Godot weather shaders.
+
 ## Generate tree variants
 
 The checked-in GLBs are usable without Node. To reproduce them on Linux with Node 24, run `bash tools/treegen/rebuild.sh`. It checks out [ProcThreeTree](https://github.com/SamG-Coder/ProcThreeTree/tree/3f0e5cf63ac037567bad71b8d886efa21f92c377) in the ignored upstream directory and installs locked npm dependencies. The recipe list in generate.mjs controls species, heights, seed pairs and detail. Each bark and leaf colour image must contain opaque, coloured pixels. TreeGen Studio is MIT licensed by SamG-Coder and contributors. See TreeGen-LICENSE. No language model is bundled.
@@ -28,7 +34,7 @@ godot --headless --fixed-fps 60 --path . -- --trail-polish-test
 python tools/treegen/world.py
 ```
 
-Run the Python step in a fresh Python 3.13 environment with bpy 5.2.6. Follow AGENTS.md for Blender permissions. The woodland test writes build/woodland/layout.json with actual world transforms and checks model loading, stream clearance, placement counts and bridge access. Omit --headless for a ravine screenshot. Use an isolated Godot user data directory for test runs.
+Run the Python step in a fresh Python 3.13 environment with bpy 5.2.6. Follow AGENTS.md for Blender permissions. The woodland test writes build/woodland/layout.json with actual world transforms and checks model loading, stream clearance, placement counts and bridge access. Omit --headless on the woodland test to check uploaded grass transforms and capture ravine.png, autumn.png and winter.png in build/woodland from the same bridge. Use an isolated Godot user data directory for test runs.
 
 Open build/woodland/Valley.blend in Blender, or import Valley.glb into a new empty UE5 level using **Import Into Level**. Keep the hierarchy, metre-to-centimetre conversion and shared meshes. Verify 120 metres along the ravine and inspect leaf opacity masks and two-sided shading. The comparison project in tools/in_season/Unreal can host the level. Its bench.py script is only for the old test plot.
 

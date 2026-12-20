@@ -5,6 +5,100 @@ const FOLDER = "res://desktop/trees/"
 const SPECIES = {29:"birch",30:"maple",31:"olive",32:"willow",33:"magnolia"}
 static var library: Dictionary = {}
 
+
+# Share a material between all instances of each mesh, including the batched banks.
+const AUTUMN = {"birch":"ffbc30","willow":"e2bc59","maple":"e74117","oak":"ed7221"}
+static var foliage: Dictionary = {}
+static var last_weather = Vector4i(-1,-1,-1,-1)
+
+static func dress(node:Node3D,key:String) -> void:
+ var leaf=node.find_child("leaf",true,false) as MeshInstance3D
+ if not leaf:return
+ if not foliage.has(key):
+  var source=leaf.mesh.surface_get_material(0) as StandardMaterial3D
+  if not source:return
+  var species=key.left(-1)
+  var mat=ShaderMaterial.new()
+  mat.shader=preload("res://shaders/woodland_canopy.gdshader")
+  mat.set_shader_parameter("atlas",source.albedo_texture)
+  mat.set_shader_parameter("veins",source.normal_texture)
+  mat.set_shader_parameter("cutoff",source.alpha_scissor_threshold)
+  mat.set_shader_parameter("deciduous",AUTUMN.has(species))
+  mat.set_shader_parameter("autumn_color",Color(AUTUMN.get(species,"ffffff")))
+  foliage[key]=mat
+  last_weather.x=-1
+ leaf.set_surface_override_material(0,foliage[key])
+
+static var bank_material: ShaderMaterial
+
+static func register_ground(mat:ShaderMaterial) -> void:
+ bank_material=mat if enabled() else null
+ last_weather.x=-1
+
+static func weather(day:int,rain:float,snow:float,reduced:bool) -> void:
+ if foliage.is_empty():return
+ # Quantize the gradual climate transition to avoid uploading uniforms every frame.
+ var season=GardenClimate.SEASONS.find(GardenClimate.season(day))
+ var state=Vector4i(season,roundi(rain*64),roundi(snow*64),int(reduced))
+ if state==last_weather:return
+ last_weather=state
+ if bank_material:
+  bank_material.set_shader_parameter("wet",state.y/64.)
+  bank_material.set_shader_parameter("snow",state.z/64.)
+ for mat in foliage.values():
+  mat.set_shader_parameter("season",season)
+  mat.set_shader_parameter("wet",state.y/64.)
+  mat.set_shader_parameter("snow",state.z/64.)
+  mat.set_shader_parameter("motion",0. if reduced else .75+state.y/64.)
+
+static func meadow_material() -> ShaderMaterial:
+ if not foliage.has("meadow"):
+  var mat=ShaderMaterial.new()
+  mat.shader=preload("res://shaders/woodland_grass.gdshader")
+  foliage["meadow"]=mat
+  last_weather.x=-1
+ return foliage.meadow
+
+# Keep the separate scatter off the paths and out of the stream. Small
+# sections can disappear behind the bends without hiding the entire bank.
+static func banks(g,mesh:Mesh,material:Material) -> void:
+ var rng=RandomNumberGenerator.new()
+ rng.seed=75038
+ for reach in 10:
+  var poses=[]
+  for j in 2200:
+   var z=GardenConnectedLand.NORTH+12.*reach+rng.randf_range(.1,11.9)
+   var x=rng.randf_range(28.68,41.22)
+   var p=Vector3(x,0,z)
+   if GardenRavine.bridge_at(p,2.1)>=0:continue
+   var water=GardenRavine.stream(z)
+   if absf(x-water.x)<water.w+.32:continue
+   var height=GardenRavine.ground(x,z)
+   if height<water.y+.15:continue
+   var density=.64+.22*sin(z*1.7+x)+.16*cos(x*3.-z*.6)
+   if rng.randf()>density:continue
+   p.y=height-.075
+   var size=rng.randf_range(1.1,2.45)
+   var basis=Basis(Vector3.UP,TAU*rng.randf()).scaled(Vector3(1.35,size,1.35))
+   poses.append(Transform3D(basis,p))
+  var mm=MultiMesh.new()
+  mm.transform_format=MultiMesh.TRANSFORM_3D
+  mm.use_colors=true
+  mm.mesh=mesh
+  mm.instance_count=poses.size()
+  for j in poses.size():
+   mm.set_instance_transform(j,poses[j])
+   mm.set_instance_color(j,Color("486139").lerp(Color("94a14c"),rng.randf()))
+  var patch=MultiMeshInstance3D.new()
+  patch.name="BankGrass"+str(reach)
+  patch.multimesh=mm
+  if "--woodland-test" in OS.get_cmdline_user_args():patch.set_meta("poses",poses)
+  patch.material_override=material
+  patch.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  patch.visibility_range_end=52
+  g.world_root.add_child(patch)
+  patch.add_to_group("bank_grass")
+
 static func downloaded(path:String) -> bool:
  if not FileAccess.file_exists(path):return false
  var file=FileAccess.open(path,FileAccess.READ)
@@ -35,6 +129,7 @@ static func landmark(g,id:int,index:int) -> Node3D:
   var tree=template(key)
   if tree:
    var node=tree.instantiate()
+   dress(node,key)
    node.rotation.y=index*2.39996
    node.set_meta("treegen",key)
    return node
@@ -70,6 +165,7 @@ static func build(parent:Node3D) -> void:
   var packed=template(key)
   if not packed:continue
   var tree=packed.instantiate()
+  dress(tree,key)
   var parts=[]
   GardenAreaFlora.collect(tree,Transform3D.IDENTITY,parts)
   tree.free()

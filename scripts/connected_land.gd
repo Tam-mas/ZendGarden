@@ -18,6 +18,12 @@ static func surface(pos: Vector3) -> Vector3:
 
 static func build(g) -> void:
  var root=Node3D.new();root.name="ConnectedGardenLand";g.world_root.add_child(root)
+ var mat=ShaderMaterial.new();mat.shader=load("res://shaders/connected_ground.gdshader")
+ mat.set_shader_parameter("earth",load("res://assets/textures/Meadow_earth.webp"))
+ mat.set_shader_parameter("relief",load("res://assets/textures/Meadow_earth_normal.webp"))
+ mat.set_shader_parameter("rock",load("res://assets/textures/garden-path/split-sandstone.webp"))
+ mat.set_shader_parameter("rock_normal",load("res://assets/textures/garden-path/split-sandstone-normal.webp"))
+ preload("res://scripts/season_woods.gd").register_ground(mat)
  # Separate reaches keep collision and rendering bounds local to the camera.
  for reach in range(10):
   var st=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -28,11 +34,6 @@ static func build(g) -> void:
      st.set_uv(Vector2(p.x,p.z));st.add_vertex(surface(p))
   st.generate_normals();st.generate_tangents();st.index()
   var bank=MeshInstance3D.new();bank.name="RavineBank%d"%reach;bank.mesh=st.commit()
-  var mat=ShaderMaterial.new();mat.shader=load("res://shaders/connected_ground.gdshader")
-  mat.set_shader_parameter("earth",load("res://assets/textures/Meadow_earth.webp"))
-  mat.set_shader_parameter("relief",load("res://assets/textures/Meadow_earth_normal.webp"))
-  mat.set_shader_parameter("rock",load("res://assets/textures/garden-path/split-sandstone.webp"))
-  mat.set_shader_parameter("rock_normal",load("res://assets/textures/garden-path/split-sandstone-normal.webp"))
   bank.material_override=mat;root.add_child(bank);bank.create_trimesh_collision()
  GardenRavine.build(g,root)
 

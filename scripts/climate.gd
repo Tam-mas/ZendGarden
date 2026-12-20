@@ -63,6 +63,7 @@ func update(g, delta: float) -> void:
    if GardenAreas.rain_reaches(g,plant):plant.water=minf(4.0,plant.water+current.y*delta/24.0)
 
 func apply(g) -> void:
+ preload("res://scripts/season_woods.gd").weather(g.day,current.y,snow,g.settings.reduced_motion)
  if is_instance_valid(g.ambient): g.ambient.rainfall=current.y
  GardenWorldLighting.weather(g)
 
