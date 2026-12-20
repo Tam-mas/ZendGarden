@@ -4,7 +4,9 @@
 
 [**Enter the garden →**](https://zend.garden)
 
-**Current source release: 74 — A little light for night walks.** See the [player update history](scripts/player_updates.gd).
+**Current source release: 75 — A woodland walk.** See the [player update history](scripts/player_updates.gd).
+
+This branch starts the **In Season desktop upgrade** in the full game. See the [woodland build guide](tools/treegen/README.md) for downloads, generation and the Blender and Unreal workflow.
 
 Zend Garden is a cosy, first-person gardening game beside a mountain lake. Start with a small patch of soil, wander among the flowers, and gradually turn your corner of the valley into somewhere you want to spend time.
 

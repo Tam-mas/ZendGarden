@@ -238,6 +238,7 @@ func _ready() -> void:
  if "--areas-test" in OS.get_cmdline_user_args():smoke=true;SAVE_PATH="user://areas-test-save.json"
  if "--land-test" in OS.get_cmdline_user_args():smoke=true;SAVE_PATH="user://connected-land-test-save.json"
  if "--trail-polish-test" in OS.get_cmdline_user_args():smoke=true;SAVE_PATH="user://trail-polish-test-save.json"
+ if "--woodland-test" in OS.get_cmdline_user_args():smoke=true;SAVE_PATH="user://woodland-test-save.json"
  if "--areas-showcase" in OS.get_cmdline_user_args():smoke=true;SAVE_PATH="user://areas-showcase-save.json"
  if "--cohesion-review" in OS.get_cmdline_user_args():smoke=true;SAVE_PATH="user://cohesion-review-save.json"
  if "--challenge-test" in OS.get_cmdline_user_args():smoke=true;SAVE_PATH="user://challenge-test.json";garden_mode="challenge"
@@ -326,6 +327,7 @@ func _ready() -> void:
  elif "--areas-test" in OS.get_cmdline_user_args():call_deferred("run_areas_test")
  elif "--land-test" in OS.get_cmdline_user_args():call_deferred("run_land_test")
  elif "--trail-polish-test" in OS.get_cmdline_user_args():call_deferred("run_trail_polish_test")
+ elif "--woodland-test" in OS.get_cmdline_user_args():preload("res://tests/woodland.gd").run.call_deferred(self)
  elif "--areas-showcase" in OS.get_cmdline_user_args():call_deferred("show_area_collection")
  elif "--cohesion-review" in OS.get_cmdline_user_args():call_deferred("run_cohesion_review")
  elif "--jump-test" in OS.get_cmdline_user_args(): call_deferred("run_jump_test")
@@ -406,6 +408,7 @@ func make_world() -> void:
  GardenLandscape.build(self)
  GardenAreas.build(self)
  GardenConnectedLand.build(self)
+ preload("res://scripts/season_woods.gd").build(world_root)
  for row in range(2,int(GardenAreaCatalogue.legacy_plot_count(self)/2)): GardenExpansion.build_row(self,row)
  GardenBoundary.build(self)
  for j in range(2):

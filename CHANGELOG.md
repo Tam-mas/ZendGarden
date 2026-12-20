@@ -1,3 +1,9 @@
+### [2026-12-20] A woodland walk — desktop release 75
+
+**Tech:** Load sixteen ProcThreeTree GLBs for full-game landmarks and batched ravine trees. Export their positions for the Blender environment and Unreal interchange scene. Keep the existing browser models, catalogue, planting logic and save schema.
+
+**Plain:** Walk between silver birches, oaks, pines and spruces along the stream and find new tree shapes in the specialist gardens.
+
 ### [2026-12-20] In Season meadow and trees
 
 **Tech:** Added twelve seasonal trees with shared meshes, generated cherry flower clusters, varied grass height and wind, and added meadow seed heads and daisies. Added seasonal visibility checks in the standalone prototype.

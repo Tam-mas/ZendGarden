@@ -23,7 +23,7 @@ static func build(g) -> void:
  var tree_positions=[Vector3(-9,0,1),Vector3(-10,0,-10),Vector3(-8,0,-23),Vector3(24.1,0,3.4),Vector3(25,0,-14),Vector3(22,0,-24),Vector3(13,0,-25),Vector3(-12,0,8)]
  for i in range(tree_positions.size()):
   var species=[29,31,30,45,32,29,33,31][i]
-  var tree=Art.plant(g.catalogue[species],true)
+  var tree=preload("res://scripts/season_woods.gd").landmark(g,species,i)
   tree.position=GardenTerrain.point(tree_positions[i])
   tree.scale=Vector3.ONE*r.randf_range(.9,1.25)
   g.world_root.add_child(tree)

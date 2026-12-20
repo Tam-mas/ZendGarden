@@ -265,7 +265,7 @@ static func water_features(g,root: Node3D,index: int) -> void:
 static func landmark_trees(g,root: Node3D,index: int) -> void:
  var layout={0:[[32,-8,-6],[32,8,-7]],1:[[29,-8,-7],[30,8,7]],2:[[93,-8,-8],[31,8,-8]],3:[[38,-8,7],[45,8,-8]],4:[[28,-8,8],[29,8,8]],5:[[34,-8,-8],[31,8,-8]],6:[[23,-7,-7],[29,8,7]],7:[[30,-7,-6],[30,7,6],[32,7,-7]],8:[[93,-8,6],[92,8,-6]],9:[[29,-8,-7],[33,8,-8]]}
  for item in layout[index]:
-  var tree=g.Art.plant(g.catalogue[int(item[0])],true)
+  var tree=preload("res://scripts/season_woods.gd").landmark(g,int(item[0]),index+int(item[1]>0))
   var location=Vector3(item[1],0,item[2])
   if GardenAreaTransitions.on_path(index,root.position+location):location.z+=1.6 if index==4 else -1.6
   root.add_child(tree);tree.position=local_point(index,location)

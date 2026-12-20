@@ -16,12 +16,12 @@ Install Git and Git LFS, then run:
 
 ```sh
 git lfs install
-git clone https://github.com/Tam-mas/ZendGarden.git
+git clone -b upgrade/in-season https://github.com/Tam-mas/ZendGarden.git
 cd ZendGarden
-git lfs pull
+git lfs pull --include="assets/**,desktop/trees/**" --exclude=""
 ```
 
-The models and editable art files use Git LFS and add a few hundred megabytes to the download. Use the clone instructions above: a GitHub ZIP download may contain asset pointers instead of the models themselves.
+The models and editable art files use Git LFS and add over a gigabyte to the download. Use the clone instructions above: a GitHub ZIP download may contain asset pointers instead of the models themselves.
 
 1. Open Godot's Project Manager and choose **Import**.
 2. Select `project.godot` from the downloaded folder.
