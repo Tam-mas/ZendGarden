@@ -176,3 +176,14 @@ static func build(parent:Node3D) -> void:
    group.name=key+"_"+str(woods.get_child_count())
    woods.add_child(group)
  woods.set_meta("placements",placements)
+
+static func understory_material(kind:String) -> ShaderMaterial:
+ var key="understory_"+kind
+ if not foliage.has(key):
+  var mat=ShaderMaterial.new()
+  mat.shader=preload("res://shaders/woodland_grass.gdshader")
+  mat.set_shader_parameter("stone",kind=="stone")
+  mat.set_shader_parameter("bloom",kind in ["gold","violet","ivory"])
+  foliage[key]=mat
+  last_weather.x=-1
+ return foliage[key]

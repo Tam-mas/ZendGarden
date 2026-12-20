@@ -5,6 +5,7 @@ extends RefCounted
 # Keep technical work in CHANGELOG.md. Never renumber previously shipped entries.
 # Notice 73 was folded into 72 by request; reserve 73 for saved dismissal state.
 const RELEASES=[
+ {"version":78,"date":"20 December 2026","title":"Wildflowers along the walk","note":"On desktop, follow drifts of gold, ivory and violet flowers around the pollinator path. Look for sedges by the water, ferns in shady beds and little clusters of stone on the hillside."},
  {"version":77,"date":"20 December 2026","title":"Lanterns and ironwork","note":"On desktop, follow glowing lanterns across the bridges at dusk, find the hanging light under the kitchen arch and spot the sunburst ironwork on the glasshouse. Rain deepens the colours of garden paths and snow settles on stones and hills."},
  {"version":76,"date":"20 December 2026","title":"Seasons along the stream","note":"On desktop, watch the wind ripple through meadow grass, see the birches turn gold and find snow on the evergreen boughs and stream banks."},
  {"version":75,"date":"20 December 2026","title":"A woodland walk","note":"On desktop, follow the ravine past birches, oaks and evergreens. Look for new tree shapes around the garden and beyond the bridges."},

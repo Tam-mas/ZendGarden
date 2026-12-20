@@ -46,22 +46,59 @@ static func seasons(g,failures:Array) -> void:
  g.climate.apply(g)
 
 # Flatten the separate habitat parents while keeping shared lantern meshes.
-static func export_ironwork(trim:Array) -> Error:
+static func export_meshes(trim:Array,label:String) -> Error:
  var root=Node3D.new()
- root.name="GardenIronwork"
+ root.name=label
  for item in trim:
   var part=MeshInstance3D.new()
   part.mesh=item.mesh
   part.name=item.name
-  part.transform=item.global_transform
+  part.transform=item.global_transform if item.is_inside_tree() else item.transform
   root.add_child(part,true)
   part.owner=root
  var doc=GLTFDocument.new()
  var state=GLTFState.new()
  var result=doc.append_from_scene(root,state)
- if result==OK:result=doc.write_to_filesystem(state,"res://build/woodland/Ironwork.glb")
+ if result==OK:result=doc.write_to_filesystem(state,"res://build/woodland/"+label+".glb")
  root.free()
  return result
+
+static func ground_cover(g,failures:Array) -> void:
+ var counts={}
+ var layout=[]
+ var models={}
+ var water=g.get_node("GardenWater")
+ for batch in g.get_tree().get_nodes_in_group("understory"):
+  var index=batch.get_meta("habitat")
+  var kind=batch.get_meta("kind")
+  var poses=batch.get_meta("poses")
+  counts[index]=counts.get(index,0)+poses.size()
+  if not batch.is_in_group("meadow_grass"):failures.append("Cannot rake "+kind)
+  if not models.has(kind):
+   var part=MeshInstance3D.new()
+   part.name=kind
+   part.mesh=batch.multimesh.mesh
+   models[kind]=part
+  for i in poses.size():
+   var pose=poses[i]
+   var pos=pose.origin
+   if GardenAreaTransitions.on_path(index,pos) or absf(pos.y-GardenTerrain.point(pos).y+.02)>.001:
+    failures.append("Misplaced "+kind+" at "+str(pos))
+    break
+   if DisplayServer.get_name()!="headless" and not batch.multimesh.get_instance_transform(i).origin.is_equal_approx(pos):
+    failures.append("Ground cover transform")
+    break
+   for surface in water.surfaces:
+    if g.area_roots[index].is_ancestor_of(surface.node) and water.contains(surface.node,pos,.16):
+     failures.append("Wet "+kind+" at "+str(pos))
+   layout.append(record(kind,pose))
+ print("GARDEN COVER: ",layout.size()," across ",counts)
+ if counts.size()!=10 or models.size()!=7:failures.append("Missing habitat or model")
+ if export_meshes(models.values(),"Understory")!=OK:failures.append("Ground cover export")
+ for part in models.values():part.free()
+ var output=FileAccess.open("res://build/woodland/understory.json",FileAccess.WRITE)
+ output.store_string(JSON.stringify(layout))
+ output.close()
 
 static func run(g) -> void:
  g.set_process(false)
@@ -123,7 +160,12 @@ static func run(g) -> void:
   g.get_tree().quit(1)
   return
  DirAccess.make_dir_recursive_absolute("res://build/woodland")
- if export_ironwork(trim)!=OK:failures.append("Ironwork export failed")
+ ground_cover(g,failures)
+ if not failures.is_empty():
+  printerr(failures.slice(0,6))
+  g.get_tree().quit(1)
+  return
+ if export_meshes(trim,"Ironwork")!=OK:failures.append("Ironwork export failed")
  var output=FileAccess.open("res://build/woodland/layout.json",FileAccess.WRITE)
  output.store_string(JSON.stringify(trees,"  "))
  output.close()
@@ -133,9 +175,10 @@ static func run(g) -> void:
   g.update_lighting();g.climate.apply(g);g.camera.fov=66
   g.camera.global_position=Vector3(34.7,3.6,6)
   g.camera.look_at(Vector3(35,.3,-11))
+  var cover_only="--cover-only" in OS.get_cmdline_user_args()
   var structures_only="--structures-only" in OS.get_cmdline_user_args()
   for view in [["ravine",1,0.],["autumn",25,0.],["winter",37,1.]]:
-   if structures_only:continue
+   if structures_only or cover_only:continue
    g.day=view[1]
    g.climate.snow=view[2]
    g.update_lighting()
@@ -144,11 +187,15 @@ static func run(g) -> void:
    var path="res://build/woodland/"+view[0]+".png"
    if g.get_viewport().get_texture().get_image().save_png(path)!=OK:failures.append(path)
   for shot in [
+   ["wildflowers",Vector3(82,2.39,-19),Vector3(81,1.55,-25),.41,5,0.],
+   ["rockery",Vector3(58,6.2,-99),Vector3(61,2.8,-102),.41,5,0.],
+   ["waterside",Vector3(61,2.6,3),Vector3(57,1.3,-2),.43,5,0.],
    ["glasshouse",Vector3(59,3.25,-61),Vector3(56,3.36,-71),.39,1,0.],
    ["kitchen",Vector3(81,3.05,-37),Vector3(80,3.12,-43),.69,25,0.],
    ["crossing",Vector3(26,2.9,6),Vector3(36,2.45,6),.755,25,0.],
    ["frost",Vector3(26,2.9,6),Vector3(36,2.45,6),.39,37,1.],
    ["meadow",Vector3(84,3.1,-17),Vector3(78,1.9,-26),.41,25,0.]]:
+   if cover_only and not shot[0] in ["wildflowers","rockery","waterside","meadow"]:continue
    if structures_only and not shot[0] in ["crossing","frost","kitchen"]:continue
    g.camera.global_position=shot[1]
    g.camera.look_at(shot[2])

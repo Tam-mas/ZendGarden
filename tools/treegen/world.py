@@ -11,7 +11,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
 
-def load_meshes(path):
+def load_meshes(path, named=False):
     bpy.ops.object.select_all(action='DESELECT')
     if 'FINISHED' not in bpy.ops.import_scene.gltf(filepath=str(path)):
         raise RuntimeError(path)
@@ -19,6 +19,8 @@ def load_meshes(path):
     nodes = list(bpy.context.selected_objects)
     meshes = [(n.data, n.matrix_world.copy()) for n in nodes if n.type == 'MESH']
     assert meshes, path
+    if named:
+        meshes = {n.name: [(n.data, n.matrix_world.copy())] for n in nodes if n.type == 'MESH'}
     for n in nodes:
         bpy.data.objects.remove(n, do_unlink=True)
     return meshes
@@ -77,6 +79,16 @@ for index, tree in enumerate(layout):
     x,y,z = tree['position']
     transform = Matrix.Translation((x,-z,y)) @ Matrix.Rotation(tree['yaw'],4,'Z') @ Matrix.Scale(tree['scale'],4)
     place(trees, library[key], transform, f'Tree_{index:03d}_{key}')
+# Keep each clump linked to one of seven source meshes.
+cover = json.loads((out / 'understory.json').read_text())
+prototypes = load_meshes(out / 'Understory.glb', named=True)
+understory = collection('Garden understory')
+for index, item in enumerate(cover):
+    x, y, z = item['position']
+    transform = (Matrix.Translation((x, -z, y)) @ Matrix.Rotation(item['yaw'], 4, 'Z')
+                 @ Matrix.Scale(item['scale'], 4))
+    place(understory, prototypes[item['model']], transform, f'Cover_{index:04d}')
+print('Ground cover', len(cover))
 bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'Valley.blend'), compress=True)
 bpy.ops.export_scene.gltf(filepath=str(out/'Valley.glb'), export_animations=False, export_yup=True)

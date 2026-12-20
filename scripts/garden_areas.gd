@@ -99,6 +99,7 @@ static func build(g) -> void:
      glow.emission=Color("ffb650");glow.emission_energy_multiplier=2;bulb.material_override=glow
   GardenAreaFurnishings.register(model,index)
   root.visible=true
+ preload("res://scripts/garden_understory.gd").new().build(g)
  build_trail(g)
  GardenAreaTransitions.build(g)
 

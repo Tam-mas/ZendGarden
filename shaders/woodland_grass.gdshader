@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap;
 uniform float motion;
+uniform bool bloom=false;
+uniform bool stone=false;
 uniform float wet;
 uniform float snow;
 uniform int season;
@@ -15,7 +17,8 @@ void vertex() {
     float gust=sin(wave+TIME*1.36)+.46*sin(wave*1.7+TIME*2.09);
     vec3 bend=vec3(.032,-.008*gust,.013)*gust*motion*tip;
     // Account for the different rotations of each clump.
-    VERTEX += transpose(mat3(MODEL_MATRIX))*bend;
+    if(bloom && season==3) VERTEX.y *= .12;
+    if(!stone) VERTEX += transpose(mat3(MODEL_MATRIX))*bend;
 }
 void fragment() {
     vec3 grass = COLOR.rgb;
@@ -27,4 +30,8 @@ void fragment() {
     ROUGHNESS = .92-wet*.37;
     SPECULAR = .16;
     BACKLIGHT = ALBEDO*.18;
+    if(stone){
+        ALBEDO=mix(COLOR.rgb*(1.-wet*.26),vec3(.79,.86,.94),snow*smoothstep(.0,.48,tip));
+        BACKLIGHT=vec3(0.);
+    }
 }

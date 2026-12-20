@@ -1,3 +1,9 @@
+### [2026-12-20] Wildflowers along the walk — desktop release 78
+
+**Tech:** Scatter seven shared mesh types across ten habitats using the planting margins and curved meadow walk. Keep off the mapped routes and water. Register the batches with the rake and terrain tools, check their placement and export the prototypes and transforms to Blender.
+
+**Plain:** Find drifts of wildflowers along the winding pollinator walk, sedges by the water and stones and grasses on the alpine slope.
+
 ### [2026-12-20] Lanterns and ironwork — desktop release 77
 
 **Tech:** Batch the glasshouse fanlights, gutters, downpipes, arch fittings and shared pier lamps by finish. Drive lamp emission from the night cycle and share the local light budget with placed furniture. Export all 15 fittings to the Blender assembly. Share precipitation and season uniforms across paving, habitat surfaces, editable soil, lawns and mountain terrain. Preserve collision and garden saves.

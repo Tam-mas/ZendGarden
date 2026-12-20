@@ -2,10 +2,18 @@ class_name GardenAreaTransitions
 extends RefCounted
 
 static var routes: Dictionary={}
+static var bridge_bounds:Array[Rect2]=[]
 static var blue_material: ShaderMaterial
 
 static func route_data() -> Dictionary:
- if routes.is_empty():routes=JSON.parse_string(FileAccess.get_file_as_string("res://assets/areas/routes.json"))
+ if routes.is_empty():
+  routes=JSON.parse_string(FileAccess.get_file_as_string("res://assets/areas/routes.json"))
+  bridge_bounds.clear()
+  # Reject distant links before scanning hundreds of segments per clump.
+  for route in routes.bridge_links:
+   var bounds=Rect2(Vector2(route[0][0],route[0][1]),Vector2.ZERO)
+   for point in route:bounds=bounds.expand(Vector2(point[0],point[1]))
+   bridge_bounds.append(bounds.grow(1.11))
  return routes
 
 static func approach(index: int,t: float) -> Vector2:
@@ -21,8 +29,10 @@ static func near_route(points: Array,p: Vector2,margin: float) -> bool:
  return false
 
 static func on_path(index: int,pos: Vector3) -> bool:
- for route in route_data().bridge_links:
-  if near_route(route,Vector2(pos.x,pos.z),1.1):return true
+ var links=route_data().bridge_links
+ var world=Vector2(pos.x,pos.z)
+ for i in links.size():
+  if bridge_bounds[i].has_point(world) and near_route(links[i],world,1.1):return true
  var p=pos-GardenAreaCatalogue.center(index)
  if absf(p.x-(12 if index%2==0 else -12))<1.03:return true
  if index==0 and near_route(route_data().eastern_link,Vector2(pos.x,pos.z),1.10):return true
