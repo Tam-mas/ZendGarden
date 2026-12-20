@@ -4,6 +4,7 @@ uniform sampler2D stone : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform vec4 stone_tint : source_color = vec4(.54,.55,.51,1.);
 uniform vec4 joint_tint : source_color = vec4(.527,.501,.449,1.);
+#include "res://shaders/garden_weather.gdshaderinc"
 varying vec3 world;
 
 float slab_random(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
@@ -27,6 +28,9 @@ void fragment() {
  basalt*=mix(.88,1.,smoothstep(.004,.013,edge));
  ALBEDO=mix(basalt,joint_tint.rgb,joint);
  ROUGHNESS=mix(.79+.12*grain,.97,joint);
+ float powder=powder_cover(garden_drift(world.xz),grain)*mix(.46,.84,joint);
+ ALBEDO=garden_finish(ALBEDO,powder,grain);
+ ROUGHNESS=mix(ROUGHNESS-.23*garden_weather.x,.94,powder);
  SPECULAR=.24;
  NORMAL_MAP=texture(relief,world.xz/1.15).rgb;
  NORMAL_MAP_DEPTH=.38*(1.-joint);

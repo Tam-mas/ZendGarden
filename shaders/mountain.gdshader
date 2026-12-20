@@ -4,6 +4,7 @@ render_mode diffuse_burley, specular_disabled;
 uniform sampler2D strata : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D rock_normal : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform float rock_scale = .065;
+#include "res://shaders/garden_weather.gdshaderinc"
 varying vec3 world;
 varying vec3 slope_normal;
 
@@ -55,6 +56,10 @@ void fragment() {
  float snow=smoothstep(680.0,825.0,elevation+patch*60.0)*(1.0-smoothstep(.25,.58,1.0-abs(normal.y)));
  float wind_scour=smoothstep(.35,.70,noise(world.xz*.019+world.y*.001));
  snow*=.65+.35*wind_scour;
+ float fresh=garden_weather.y*smoothstep(.37,.86,normal.y+.21*(weathering-.5));
+ snow=max(snow,fresh*(.68+.32*wind_scour));
+ base*=1.-garden_weather.x*.19;
+ base*=mix(vec3(1.),vec3(1.27,.90,.70),garden_weather.z*(1.-cliff)*(1.-alpine));
  ALBEDO=mix(base,mix(vec3(.57,.64,.68),vec3(.82,.85,.83),patch),snow);
  ROUGHNESS=mix(.97,.83,snow);
  // World-aligned normal detail remains continuous across all terrain grid seams.

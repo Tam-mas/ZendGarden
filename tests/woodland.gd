@@ -35,7 +35,7 @@ static func seasons(g,failures:Array) -> void:
   failures.append("Incorrect winter canopy")
  for i in 4:
   Woods.weather(i*12+1,.5,1. if i==3 else 0.,true)
-  if Woods.bank_material.get_shader_parameter("snow")!=float(i==3):failures.append("Snow on banks")
+  if Woods.surface_weather!=Vector4(.5,float(i==3),float(i==2),float(i==3)):failures.append("Landscape weather")
   for mat in [leaves,evergreen,grass]:
    if mat.get_shader_parameter("season")!=i or mat.get_shader_parameter("motion")!=0.:
     failures.append("Season or reduced motion")
@@ -44,6 +44,24 @@ static func seasons(g,failures:Array) -> void:
  Woods.weather(1,0.,0.,false)
  if grass.get_shader_parameter("motion")<=0.:failures.append("Wind failed to resume")
  g.climate.apply(g)
+
+# Flatten the separate habitat parents while keeping shared lantern meshes.
+static func export_ironwork(trim:Array) -> Error:
+ var root=Node3D.new()
+ root.name="GardenIronwork"
+ for item in trim:
+  var part=MeshInstance3D.new()
+  part.mesh=item.mesh
+  part.name=item.name
+  part.transform=item.global_transform
+  root.add_child(part,true)
+  part.owner=root
+ var doc=GLTFDocument.new()
+ var state=GLTFState.new()
+ var result=doc.append_from_scene(root,state)
+ if result==OK:result=doc.write_to_filesystem(state,"res://build/woodland/Ironwork.glb")
+ root.free()
+ return result
 
 static func run(g) -> void:
  g.set_process(false)
@@ -75,6 +93,25 @@ static func run(g) -> void:
   if GardenRavine.walkable(p) or GardenRavine.bridge_at(p,3.75)>=0 or p.y<=GardenRavine.stream(p.z).y:
    failures.append("Unsafe placement "+str(p))
   trees.append(record(item.model,item.transform))
+ var trim=g.get_tree().get_nodes_in_group("garden_ironwork")
+ if g.get_tree().get_nodes_in_group("fixed_lanterns").size()!=13:failures.append("Missing lamp lights")
+ if trim.size()!=15:failures.append("Incomplete garden ironwork")
+ for item in trim:
+  if not item.mesh.get_aabb().has_volume():failures.append("Empty ornament")
+  if str(item.name).begins_with("PierLamp"):
+   if item.mesh.get_aabb().end.y>1.:failures.append("Unexpected bracket on pier lamp")
+   var pos=item.global_position
+   var crossing=GardenRavine.bridge_at(pos,1.65)
+   if crossing<0 or GardenRavine.bridge_at(pos,1.49)>=0 or not is_equal_approx(pos.y,GardenRavine.deck(pos.x,GardenRavine.BRIDGES[crossing])+1.10):
+    failures.append("Misaligned pier lantern")
+ var pane=preload("res://scripts/garden_ironwork.gd").pane
+ var clock=g.clock_time
+ for hour in [.5,.9]:
+  g.clock_time=hour
+  g.update_lighting()
+  if not pane or (pane.emission_energy_multiplier>0.)!=(hour>.5):failures.append("Lantern cycle")
+ g.clock_time=clock
+ g.update_lighting()
  seasons(g,failures)
  var banks=trees.size()
  if banks<65 or woods.get_child_count()<8:failures.append("Incomplete forest")
@@ -86,6 +123,7 @@ static func run(g) -> void:
   g.get_tree().quit(1)
   return
  DirAccess.make_dir_recursive_absolute("res://build/woodland")
+ if export_ironwork(trim)!=OK:failures.append("Ironwork export failed")
  var output=FileAccess.open("res://build/woodland/layout.json",FileAccess.WRITE)
  output.store_string(JSON.stringify(trees,"  "))
  output.close()
@@ -95,12 +133,28 @@ static func run(g) -> void:
   g.update_lighting();g.climate.apply(g);g.camera.fov=66
   g.camera.global_position=Vector3(34.7,3.6,6)
   g.camera.look_at(Vector3(35,.3,-11))
+  var structures_only="--structures-only" in OS.get_cmdline_user_args()
   for view in [["ravine",1,0.],["autumn",25,0.],["winter",37,1.]]:
+   if structures_only:continue
    g.day=view[1]
    g.climate.snow=view[2]
    g.update_lighting()
    g.climate.apply(g)
    for frame in range(2):await RenderingServer.frame_post_draw
    var path="res://build/woodland/"+view[0]+".png"
+   if g.get_viewport().get_texture().get_image().save_png(path)!=OK:failures.append(path)
+  for shot in [
+   ["glasshouse",Vector3(59,3.25,-61),Vector3(56,3.36,-71),.39,1,0.],
+   ["kitchen",Vector3(81,3.05,-37),Vector3(80,3.12,-43),.69,25,0.],
+   ["crossing",Vector3(26,2.9,6),Vector3(36,2.45,6),.755,25,0.],
+   ["frost",Vector3(26,2.9,6),Vector3(36,2.45,6),.39,37,1.],
+   ["meadow",Vector3(84,3.1,-17),Vector3(78,1.9,-26),.41,25,0.]]:
+   if structures_only and not shot[0] in ["crossing","frost","kitchen"]:continue
+   g.camera.global_position=shot[1]
+   g.camera.look_at(shot[2])
+   g.clock_time=shot[3];g.day=shot[4];g.climate.snow=shot[5]
+   g.update_lighting();g.climate.apply(g);g.night_lights.update_lights()
+   for frame in range(2):await RenderingServer.frame_post_draw
+   var path="res://build/woodland/"+shot[0]+".png"
    if g.get_viewport().get_texture().get_image().save_png(path)!=OK:failures.append(path)
  g.get_tree().quit(0 if failures.is_empty() else 1)

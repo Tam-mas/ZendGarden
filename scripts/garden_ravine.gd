@@ -81,6 +81,7 @@ static func build(g,root: Node3D) -> void:
   var mesh=MeshInstance3D.new();mesh.name="BridgeDeck%d"%j;mesh.mesh=st.commit();mesh.material_override=GardenAreaTransitions.bluestone()
   mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
   root.add_child(mesh);mesh.create_trimesh_collision()
+ if model and not OS.has_feature("web"):preload("res://scripts/garden_ironwork.gd").new().bridges(root)
  for reach in range(10):build_water(root,reach)
  build_fall(root)
 

@@ -4,6 +4,7 @@ extends RefCounted
 static func material(soil: bool) -> ShaderMaterial:
  var mat=ShaderMaterial.new()
  mat.shader=load("res://shaders/ground_detail.gdshader")
+ mat.set_shader_parameter("is_lawn",not soil)
  var texture_name="Garden_loam" if soil else "Meadow_earth"
  mat.set_shader_parameter("earth",load("res://assets/textures/"+texture_name+".webp"))
  mat.set_shader_parameter("relief",load("res://assets/textures/"+texture_name+"_normal.webp"))

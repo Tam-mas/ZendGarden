@@ -46,6 +46,10 @@ for area in areas:
     x, z = area['center']
     place(collection(name), load_meshes(root / f'assets/areas/{name}.glb'), Matrix.Translation((x,-z,0)), name)
 
+ironwork = load_meshes(out / 'Ironwork.glb')
+assert len(ironwork) == 15, 'Expected 13 lamps, one hook and the glasshouse fittings'
+place(collection('Garden ironwork'), ironwork, Matrix.Identity(4), 'Ironwork')
+
 # The game constructs these banks at runtime from its 25 cm elevation grid.
 grid = json.loads((root / 'assets/areas/ravine.json').read_text())
 rows = grid['ground']

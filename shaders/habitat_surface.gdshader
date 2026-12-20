@@ -16,14 +16,16 @@ uniform float base_height=0.;
 uniform float stain_height=.22;
 uniform int family=1;
 uniform bool is_flagstone=false;
+varying float facing_up;
 varying vec3 point;
+#include "res://shaders/garden_weather.gdshaderinc"
 varying vec3 world;
 float random2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float patina(vec2 p){
  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(random2(i),random2(i+vec2(1.,0.)),f.x),mix(random2(i+vec2(0.,1.)),random2(i+vec2(1.)),f.x),f.y);
 }
-void vertex(){point=VERTEX;world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
+void vertex(){facing_up=normalize(MODEL_NORMAL_MATRIX*NORMAL).y;point=VERTEX;world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment(){
  vec3 color=(has_pigment?texture(pigment,UV).rgb:vec3(1.))*tint.rgb;
  float patch=patina(world.xz*3.1+vec2(world.y*.8));
@@ -52,6 +54,15 @@ void fragment(){
  ALBEDO=color*mix(.98,1.02,grain);
  float rough=has_finish?texture(finish_map,UV).g*finish_factor:finish_factor;
  ROUGHNESS=clamp(rough+foot*.06,roughness_min,roughness_max);
+ float drift=garden_drift(world.xz);
+ if(family==1 && !is_flagstone){
+  float moss=smoothstep(.55,.93,.48*patch+.34*drift+.18*grain+.22*foot);
+  color=mix(ALBEDO,vec3(.095,.14,.047),moss*.48);
+  ALBEDO=color;
+ }
+ float powder=powder_cover(drift,grain)*smoothstep(.32,.91,facing_up)*(is_flagstone?.46:.94);
+ ALBEDO=garden_finish(ALBEDO,powder,grain);
+ ROUGHNESS=mix(ROUGHNESS-.23*garden_weather.x,.94,powder);
  METALLIC=metal;SPECULAR=surface_specular;
  if(has_relief){NORMAL_MAP=texture(relief,UV).rgb;NORMAL_MAP_DEPTH=relief_depth;}
 }

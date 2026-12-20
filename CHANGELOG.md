@@ -1,3 +1,9 @@
+### [2026-12-20] Lanterns and ironwork — desktop release 77
+
+**Tech:** Batch the glasshouse fanlights, gutters, downpipes, arch fittings and shared pier lamps by finish. Drive lamp emission from the night cycle and share the local light budget with placed furniture. Export all 15 fittings to the Blender assembly. Share precipitation and season uniforms across paving, habitat surfaces, editable soil, lawns and mountain terrain. Preserve collision and garden saves.
+
+**Plain:** Lanterns glow at dusk along the crossings and beneath the kitchen arch. Look for brass sunbursts above the glasshouse aisle, wet flagstones in the rain and fresh snow on the mountains.
+
 ### [2026-12-20] Seasons along the stream — desktop release 76
 
 **Tech:** Share canopy materials across individual ProcThreeTree landmarks and ravine batches. Use the game calendar, rain, snow and reduced-motion preference to drive foliage and ground shaders. Scatter 7,566 grass clumps in ten culling sections clear of bridges, trails and stream water. Check both source positions and rendered instance transforms.

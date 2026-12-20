@@ -34,6 +34,8 @@ static func update(g) -> void:
  var angle=(g.clock_time-.25)*TAU
  var direction=Vector3(cos(angle)*.45,sin(angle),cos(angle)*.89).normalized()
  var daylight=clampf(smoothstep(-.12,.30,direction.y),.025,1)
+ var pane=preload("res://scripts/garden_ironwork.gd").pane
+ if pane:pane.emission_energy_multiplier=2.4*GardenNightLights.night_amount(g.clock_time)
  var twilight=exp(-pow(direction.y/.19,2))
  var moon=GardenMoon.at(g.day,g.clock_time)
  var moonlight=GardenMoon.light_strength(moon,daylight)

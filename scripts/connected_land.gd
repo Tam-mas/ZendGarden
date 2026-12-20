@@ -23,7 +23,6 @@ static func build(g) -> void:
  mat.set_shader_parameter("relief",load("res://assets/textures/Meadow_earth_normal.webp"))
  mat.set_shader_parameter("rock",load("res://assets/textures/garden-path/split-sandstone.webp"))
  mat.set_shader_parameter("rock_normal",load("res://assets/textures/garden-path/split-sandstone-normal.webp"))
- preload("res://scripts/season_woods.gd").register_ground(mat)
  # Separate reaches keep collision and rendering bounds local to the camera.
  for reach in range(10):
   var st=SurfaceTool.new();st.begin(Mesh.PRIMITIVE_TRIANGLES)

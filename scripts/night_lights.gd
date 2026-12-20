@@ -125,6 +125,14 @@ func update_lights() -> void:
    light.visible=false;light.light_energy=0;light.shadow_enabled=false
    continue
   nearby.append({"light":light,"kind":obj.kind,"distance":distance})
+ # Fixed lamps share the local budget with player furniture and the torch.
+ for light in garden.get_tree().get_nodes_in_group("fixed_lanterns"):
+  var distance=light.global_position.distance_squared_to(position)
+  if amount<.001 or distance>32.*32. or not light.get_parent().is_visible_in_tree():
+   light.visible=false
+   light.light_energy=0.
+   continue
+  nearby.append({"light":light,"kind":"lantern","distance":distance})
  nearby.sort_custom(func(a,b):return a.distance<b.distance)
  var count=mini(maxi(0,MAX_LOCAL_LIGHTS-reserved),nearby.size())
  var shadow_budget=1 if torch_beam.visible else 2

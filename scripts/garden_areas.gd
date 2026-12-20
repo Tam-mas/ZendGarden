@@ -56,6 +56,9 @@ static func build(g) -> void:
   if model:GardenAreaMaterials.register_margins(model,index)
   if model:root.add_child(model);prepare_meshes(model,false,false,index+4)
   if model:GardenAreaMaterials.prepare(model)
+  if model and not OS.has_feature("web"):
+   if index==5:preload("res://scripts/garden_ironwork.gd").new().kitchen(root)
+   if index==6:preload("res://scripts/garden_ironwork.gd").new().glasshouse(root)
   GardenAreaFlora.build(g,root)
   var collection=Node3D.new();collection.name="LivingCollection";root.add_child(collection)
   g.area_roots.append(root)

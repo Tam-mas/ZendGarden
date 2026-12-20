@@ -29,22 +29,17 @@ static func dress(node:Node3D,key:String) -> void:
   last_weather.x=-1
  leaf.set_surface_override_material(0,foliage[key])
 
-static var bank_material: ShaderMaterial
-
-static func register_ground(mat:ShaderMaterial) -> void:
- bank_material=mat if enabled() else null
- last_weather.x=-1
+static var surface_weather=Vector4.ZERO
 
 static func weather(day:int,rain:float,snow:float,reduced:bool) -> void:
- if foliage.is_empty():return
+ if OS.has_feature("web"):return
  # Quantize the gradual climate transition to avoid uploading uniforms every frame.
  var season=GardenClimate.SEASONS.find(GardenClimate.season(day))
  var state=Vector4i(season,roundi(rain*64),roundi(snow*64),int(reduced))
  if state==last_weather:return
  last_weather=state
- if bank_material:
-  bank_material.set_shader_parameter("wet",state.y/64.)
-  bank_material.set_shader_parameter("snow",state.z/64.)
+ surface_weather=Vector4(state.y/64.,state.z/64.,float(season==2),float(season==3))
+ RenderingServer.global_shader_parameter_set("garden_weather",surface_weather)
  for mat in foliage.values():
   mat.set_shader_parameter("season",season)
   mat.set_shader_parameter("wet",state.y/64.)

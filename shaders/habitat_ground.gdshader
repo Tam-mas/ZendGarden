@@ -12,6 +12,7 @@ uniform sampler2D margin_soil : source_color,filter_linear_mipmap,repeat_enable;
 uniform sampler2D margin_normal : hint_normal,filter_linear_mipmap,repeat_enable;
 uniform int margin_count=0;
 uniform vec4 planted_margins[16];
+#include "res://shaders/garden_weather.gdshaderinc"
 varying vec3 world;
 void vertex(){world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment(){
@@ -19,6 +20,8 @@ void fragment(){
  vec3 grass=texture(meadow,world.xz*.6).rgb*vec3(.72,.86,.72);
  float luma=dot(grass,vec3(.22,.68,.10));
  grass=mix(grass,vec3(luma)*vec3(.83,.95,.72),.28)*.70;
+ float drift=garden_drift(world.xz);
+ grass=meadow_tone(grass,drift);
  vec3 common_lawn=grass;
  float broad=texture(meadow,world.xz*.091+vec2(.28,.39)).g;
  grass*=mix(.93,1.06,broad);
@@ -66,5 +69,11 @@ void fragment(){
  if(habitat_kind==2 || habitat_kind==8)soil=mix(soil,gravel,.30);
  ALBEDO=mix(mix(mix(grass,gravel,mask),common_lawn,border),soil,margin);ROUGHNESS=.97;SPECULAR=.18;
  NORMAL_MAP=mix(mix(mix(texture(meadow_normal,world.xz*.6).rgb,texture(relief,world.xz*texture_scale).rgb,mask),texture(meadow_normal,world.xz*.6).rgb,border),texture(margin_normal,world.xz*.72).rgb,margin);
- NORMAL_MAP_DEPTH=.5;
+ float powder=powder_cover(drift,broad)*(1.-.43*max(mask,margin));
+ // Keep the glasshouse floor sheltered inside the footprint of its bays.
+ float shelter=(habitat_kind==6)?1.-smoothstep(-.25,.15,max(abs(p.x)-4.4,abs(p.y)-5.5)):0.;
+ powder*=1.-shelter;
+ ALBEDO=mix(garden_finish(ALBEDO,powder,broad),ALBEDO,shelter);
+ ROUGHNESS=mix(.97-.30*garden_weather.x*(1.-shelter),.94,powder);
+ NORMAL_MAP_DEPTH=mix(.5,.2,powder);
 }
