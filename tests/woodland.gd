@@ -175,10 +175,11 @@ static func run(g) -> void:
   g.update_lighting();g.climate.apply(g);g.camera.fov=66
   g.camera.global_position=Vector3(34.7,3.6,6)
   g.camera.look_at(Vector3(35,.3,-11))
+  var paths_only="--paths-only" in OS.get_cmdline_user_args()
   var cover_only="--cover-only" in OS.get_cmdline_user_args()
   var structures_only="--structures-only" in OS.get_cmdline_user_args()
   for view in [["ravine",1,0.],["autumn",25,0.],["winter",37,1.]]:
-   if structures_only or cover_only:continue
+   if structures_only or cover_only or paths_only:continue
    g.day=view[1]
    g.climate.snow=view[2]
    g.update_lighting()
@@ -187,6 +188,11 @@ static func run(g) -> void:
    var path="res://build/woodland/"+view[0]+".png"
    if g.get_viewport().get_texture().get_image().save_png(path)!=OK:failures.append(path)
   for shot in [
+   ["reedwater-turn",Vector3(65.1,3.15,6.55),Vector3(63.8,1.37,5.1),.41,5,0.],
+   ["paving",Vector3(82.75,2.25,-19.5),Vector3(82.5,1.32,-21.5),.40,5,0.],
+   ["rainy-walk",Vector3(82.75,2.25,-19.5),Vector3(82.5,1.32,-21.5),.40,5,0.],
+   ["stepping",Vector3(-6,2.75,6.1),Vector3(-5.9,1.15,2.8),.43,5,0.],
+   ["bridge-walk",Vector3(27.1,2.75,6),Vector3(31,1.7,6),.40,5,0.],
    ["wildflowers",Vector3(82,2.39,-19),Vector3(81,1.55,-25),.41,5,0.],
    ["rockery",Vector3(58,6.2,-99),Vector3(61,2.8,-102),.41,5,0.],
    ["waterside",Vector3(61,2.6,3),Vector3(57,1.3,-2),.43,5,0.],
@@ -195,10 +201,12 @@ static func run(g) -> void:
    ["crossing",Vector3(26,2.9,6),Vector3(36,2.45,6),.755,25,0.],
    ["frost",Vector3(26,2.9,6),Vector3(36,2.45,6),.39,37,1.],
    ["meadow",Vector3(84,3.1,-17),Vector3(78,1.9,-26),.41,25,0.]]:
+   if paths_only and not shot[0] in ["reedwater-turn","wildflowers","paving","rainy-walk","stepping","bridge-walk"]:continue
    if cover_only and not shot[0] in ["wildflowers","rockery","waterside","meadow"]:continue
    if structures_only and not shot[0] in ["crossing","frost","kitchen"]:continue
    g.camera.global_position=shot[1]
    g.camera.look_at(shot[2])
+   g.climate.current=Vector3(1,1,.35) if shot[0]=="rainy-walk" else Vector3.ZERO
    g.clock_time=shot[3];g.day=shot[4];g.climate.snow=shot[5]
    g.update_lighting();g.climate.apply(g);g.night_lights.update_lights()
    for frame in range(2):await RenderingServer.frame_post_draw

@@ -4,7 +4,7 @@
 
 [**Enter the garden →**](https://zend.garden)
 
-**Current source release: 78 — Wildflowers along the walk.** See the [player update history](scripts/player_updates.gd).
+**Current source release: 79 — Weathered garden paths.** See the [player update history](scripts/player_updates.gd).
 
 This branch starts the **In Season desktop upgrade** in the full game. See the [woodland build guide](tools/treegen/README.md) for downloads, generation and the Blender and Unreal workflow.
 

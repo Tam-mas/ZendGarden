@@ -1,3 +1,9 @@
+### [2026-12-21] Weathered garden paths — release 79
+
+**Tech:** Unify fitted paving and connecting trails with one world-space stone shader. Fill the folded Reedwater bend using its existing cut vertices in Godot and the Blender assembly. Bake the signed distance to the paths from the actual meshes and trail polygons. Share this map and periodic grass, grit and mineral detail across lawns, banks, soil and paving. Rebuild both data textures with `python3 art_source/path_fields.py` after changing path geometry. The generator requires NumPy, SciPy and Pillow.
+
+**Plain:** Stone varies from slab to slab, with worn edges, grit and scattered moss. Fine grass and exposed soil soften the transition from lawn to path.
+
 ### [2026-12-20] Wildflowers along the walk — desktop release 78
 
 **Tech:** Scatter seven shared mesh types across ten habitats using the planting margins and curved meadow walk. Keep off the mapped routes and water. Register the batches with the rake and terrain tools, check their placement and export the prototypes and transforms to Blender.

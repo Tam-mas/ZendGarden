@@ -44,6 +44,7 @@ static func on_path(index: int,pos: Vector3) -> bool:
 static func bluestone() -> ShaderMaterial:
  if not blue_material:
   blue_material=ShaderMaterial.new();blue_material.shader=load("res://shaders/bluestone.gdshader")
+  GardenGroundFinish.detail(blue_material)
   blue_material.set_shader_parameter("stone",load("res://assets/textures/garden-path/split-sandstone.webp"))
   blue_material.set_shader_parameter("relief",load("res://assets/textures/garden-path/split-sandstone-normal.webp"))
   blue_material.set_shader_parameter("stone_tint",Color(.54,.55,.51))
@@ -97,3 +98,21 @@ static func build(g) -> void:
   sign.rotation.y=-PI/2;sign.set_meta("terrain_anchor",true)
   g.Art.set_sign_text(sign,"WEST · "+GardenAreaCatalogue.entry(j*2).name+"\nEAST · "+GardenAreaCatalogue.entry(j*2+1).name)
   GardenAreaMaterials.prepare(sign)
+
+# The two inside cross-sections of the exported Reedwater bend fold over
+# each other. Bridge the missing wedge using its actual cut edge vertices.
+static func finish_reedwater(model:Node3D) -> void:
+ var path=GardenAreas.find(model,"Arrival path fitted network")
+ var fan=JSON.parse_string(FileAccess.get_file_as_string("res://assets/areas/reedwater_turn.json"))
+ var st=SurfaceTool.new()
+ st.begin(Mesh.PRIMITIVE_TRIANGLES)
+ for i in fan.rim.size():
+  for v in [fan.center,fan.rim[i-1],fan.rim[i]]:
+   st.set_uv(Vector2(v[0],v[2]))
+   st.add_vertex(Vector3(v[0],v[1],v[2]))
+ st.generate_normals()
+ st.generate_tangents()
+ var part=MeshInstance3D.new()
+ part.name="ReedwaterTurn"
+ part.mesh=st.commit()
+ path.add_child(part)

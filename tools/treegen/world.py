@@ -52,6 +52,22 @@ ironwork = load_meshes(out / 'Ironwork.glb')
 assert len(ironwork) == 15, 'Expected 13 lamps, one hook and the glasshouse fittings'
 place(collection('Garden ironwork'), ironwork, Matrix.Identity(4), 'Ironwork')
 
+# Match the fitted insert between the boardwalk and the tight stone bend.
+turn = json.loads((root/'assets/areas/reedwater_turn.json').read_text())
+ox, oz = areas[0]['center']
+verts = [(ox+x, -oz-z, y) for x, y, z in turn['rim'] + [turn['center']]]
+count = len(verts)-1
+insert = bpy.data.meshes.new('Reedwater turn')
+insert.from_pydata(verts, [], [(count, i, (i-1) % count) for i in range(count)])
+flags = next(obj for obj in scene.objects if obj.type == 'MESH'
+             and obj.name.startswith('reedwater_') and 'cut garden flagstone' in obj.name)
+insert.materials.append(flags.data.materials[0])
+uv = insert.uv_layers.new()
+for loop in insert.loops:
+    x, y, _ = verts[loop.vertex_index]
+    uv.data[loop.index].uv = (x/1.15, y/1.15)
+flags.users_collection[0].objects.link(bpy.data.objects.new('Reedwater turn', insert))
+
 # The game constructs these banks at runtime from its 25 cm elevation grid.
 grid = json.loads((root / 'assets/areas/ravine.json').read_text())
 rows = grid['ground']

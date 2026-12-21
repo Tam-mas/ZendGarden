@@ -4,6 +4,7 @@ uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D rock : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D rock_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 #include "res://shaders/garden_weather.gdshaderinc"
+#include "res://shaders/terrain_grain.gdshaderinc"
 varying vec3 world;
 varying float slope;
 varying vec3 rock_axis;
@@ -33,6 +34,9 @@ void fragment(){
  NORMAL_MAP=mix(texture(relief,p*.72).rgb,texture(relief,p*.6).rgb,blend);
  NORMAL_MAP=mix(NORMAL_MAP,texture(rock_normal,world.xz*.59+world.y*.18).rgb,max(exposure,damp*.8));
  // Let exposed ledges hold snow while steep faces keep their stone colour.
+ vec3 grain=ground_grain(world.xz);
+ ALBEDO=natural_floor(ALBEDO,world.xz,grain,1.-exposure);
+ NORMAL_MAP.xy=clamp(NORMAL_MAP.xy+vec2(grain.g-.46,grain.b-.5)*.52,vec2(.06),vec2(.94));
  float powder = powder_cover(drift,flecks)*smoothstep(.28,.85,rock_axis.y+flecks*.35-.12);
  ALBEDO = garden_finish(ALBEDO,powder,flecks);
  ROUGHNESS = mix(ROUGHNESS-.32*garden_weather.x,.94,powder);

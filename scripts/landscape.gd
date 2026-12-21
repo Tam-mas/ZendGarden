@@ -205,6 +205,10 @@ static func recede_landscape(node: Node) -> void:
    opened.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
    opened.surface_set_material(surface,node.mesh.surface_get_material(surface))
   node.mesh=opened
+  var limestone=GardenAreaTransitions.bluestone().duplicate()
+  limestone.set_shader_parameter("stepping_stones",true)
+  limestone.set_shader_parameter("stone_tint",Color("aaa18d"))
+  node.material_override=limestone
  if node is MeshInstance3D and str(node.name)=="HilltopMeadow":
   # Keep the playable plateau fixed; carry the outer slope below the lake surface.
   var original: Mesh=node.mesh

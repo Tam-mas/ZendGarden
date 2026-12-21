@@ -39,3 +39,9 @@ Run the Python step in a fresh Python 3.13 environment with bpy 5.2.6. Follow AG
 Open build/woodland/Valley.blend in Blender, or import Valley.glb into a new empty UE5 level using **Import Into Level**. Keep the hierarchy, metre-to-centimetre conversion and shared meshes. Verify 120 metres along the ravine and inspect leaf opacity masks and two-sided shading. The comparison project in tools/in_season/Unreal can host the level. Its bench.py script is only for the old test plot.
 
 This static scene assembles the lake landscape, ten habitat models, ravine and procedural bank surface plus the generated trees. Runtime terrain cuts, dynamic planting, water effects, gameplay, collision and save data are outside this export. Review overlapping source terrain before building a shipping map. UE5 import and performance remain unverified. Review LICENSING.md before distribution.
+
+## Path surfaces
+
+Use `--paths-only` after `--woodland-test` to capture the same meadow walk in dry and wet conditions, the Reedwater bend, the original stepping stones and a bridge. The Godot materials use a signed distance field across the fixed route network and a separate repeating grass, grit and mineral map. Both are linear data textures. After editing paths, run `python3 art_source/path_fields.py` with NumPy, SciPy and Pillow, then `python3 tests/check_path_fields.py` and `python3 tests/check_path_paving.py`. Reimport the maps in Godot.
+
+The original Reedwater export has a gap where adjacent cross-sections double back. The game and Blender assembly use `assets/areas/reedwater_turn.json` to fill it. Its coordinates are local to Reedwater. If replacing the original export with continuous paving, remove the insert from the assembly, game and distance bake together. The static GLB carries the fitted geometry and existing source materials. The weather, worn edges and close-up ground detail run in the Godot shaders.

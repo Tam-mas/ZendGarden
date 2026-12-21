@@ -22,6 +22,7 @@ static func ground_margins(material: ShaderMaterial,index: int) -> void:
  # keeps it attached when the ground is divided or reshaped by the hoe.
  var profiles: Array[Vector4]=[]
  profiles.assign(planted_margins.get(index,[]))
+ GardenGroundFinish.detail(material)
  material.set_shader_parameter("margin_count",profiles.size())
  profiles.resize(16)
  material.set_shader_parameter("planted_margins",profiles)
@@ -70,7 +71,6 @@ static func prepare(node: Node) -> void:
     var tone=original.albedo_color
     var label=original.resource_name.to_lower()
     if "weathered limestone" in label:tone*=Color(.48,.46,.40)
-    if "cut garden flagstone" in label:tone*=Color(.54,.55,.51)
     if "bank mossrock" in label:tone*=Color(.27,.31,.25)
     if "alpine granite" in label:tone*=Color(.36,.39,.36)
     mat.set_shader_parameter("tint",tone)
@@ -82,6 +82,5 @@ static func prepare(node: Node) -> void:
     mat.set_shader_parameter("relief_depth",.40 if kind in [0,3] else .52)
     mat.set_shader_parameter("base_height",low);mat.set_shader_parameter("stain_height",stain)
     mat.set_shader_parameter("family",kind);cache[key]=mat
-    mat.set_shader_parameter("is_flagstone","cut garden flagstone" in original.resource_name.to_lower())
    node.set_surface_override_material(surface,cache[key])
  for child in node.get_children():prepare(child)

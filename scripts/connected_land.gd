@@ -19,6 +19,7 @@ static func surface(pos: Vector3) -> Vector3:
 static func build(g) -> void:
  var root=Node3D.new();root.name="ConnectedGardenLand";g.world_root.add_child(root)
  var mat=ShaderMaterial.new();mat.shader=load("res://shaders/connected_ground.gdshader")
+ GardenGroundFinish.detail(mat)
  mat.set_shader_parameter("earth",load("res://assets/textures/Meadow_earth.webp"))
  mat.set_shader_parameter("relief",load("res://assets/textures/Meadow_earth_normal.webp"))
  mat.set_shader_parameter("rock",load("res://assets/textures/garden-path/split-sandstone.webp"))

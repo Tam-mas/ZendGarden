@@ -1,10 +1,15 @@
 class_name GardenGroundFinish
 extends RefCounted
 
+static func detail(mat:ShaderMaterial) -> void:
+ mat.set_shader_parameter("path_distance",preload("res://assets/textures/garden-path/path-distance.png"))
+ mat.set_shader_parameter("terrain_grain",preload("res://assets/textures/garden-path/terrain-grain.png"))
+
 static func material(soil: bool) -> ShaderMaterial:
  var mat=ShaderMaterial.new()
  mat.shader=load("res://shaders/ground_detail.gdshader")
  mat.set_shader_parameter("is_lawn",not soil)
+ detail(mat)
  var texture_name="Garden_loam" if soil else "Meadow_earth"
  mat.set_shader_parameter("earth",load("res://assets/textures/"+texture_name+".webp"))
  mat.set_shader_parameter("relief",load("res://assets/textures/"+texture_name+"_normal.webp"))

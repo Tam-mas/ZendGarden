@@ -6,6 +6,7 @@ uniform float texture_scale = .72;
 uniform bool is_lawn=false;
 uniform float broad_mix = .32;
 #include "res://shaders/garden_weather.gdshaderinc"
+#include "res://shaders/terrain_grain.gdshaderinc"
 varying vec3 world;
 void vertex(){world=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;}
 void fragment(){
@@ -18,6 +19,9 @@ void fragment(){
  NORMAL_MAP=texture(relief,p*texture_scale).rgb;
  float drift=garden_drift(p);
  if(is_lawn) ALBEDO=meadow_tone(ALBEDO,drift);
+ vec3 grain=ground_grain(world.xz);
+ ALBEDO=natural_floor(ALBEDO,world.xz,grain,is_lawn?1.:0.);
+ NORMAL_MAP.xy=clamp(NORMAL_MAP.xy+vec2(grain.g-.46,grain.b-.5)*.52,vec2(.06),vec2(.94));
  float powder=powder_cover(drift,flecks)*(is_lawn?1.:.53);
  ALBEDO=garden_finish(ALBEDO,powder,flecks);
  ROUGHNESS=mix(ROUGHNESS-.3*garden_weather.x,.94,powder);

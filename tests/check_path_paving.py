@@ -61,6 +61,14 @@ def read(path,baseline,prefixes=('Arrival path','Fitted garden path')):
 def audit(index,baseline):
     path=ROOT/'assets/areas'/f'{KINDS[index]}.glb';triangles,points=read(path,baseline)
     assert triangles,(path,'missing paving')
+    if index == 0 and not baseline:
+        turn = json.loads((ROOT/'assets/areas/reedwater_turn.json').read_text())
+        rim = turn['rim']
+        points.extend(rim + [turn['center']])
+        for i, vertex in enumerate(rim):
+            face = [(x, z) for x, y, z in [turn['center'], rim[i-1], vertex]]
+            assert cross(*face) > 0, 'Inverted boardwalk paving'
+            triangles.append(face)
     buckets={};overlaps=[]
     for j,tri in enumerate(triangles):
         xmin=min(p[0] for p in tri);xmax=max(p[0] for p in tri);zmin=min(p[1] for p in tri);zmax=max(p[1] for p in tri)

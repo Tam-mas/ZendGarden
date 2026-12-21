@@ -53,6 +53,7 @@ static func build(g) -> void:
   var root=Node3D.new();root.name="Habitat_"+info.kind
   g.world_root.add_child(root);root.position=GardenAreaCatalogue.center(index)
   var model=instantiate("res://assets/areas/"+info.kind+".glb")
+  if model and index==0:GardenAreaTransitions.finish_reedwater(model)
   if model:GardenAreaMaterials.register_margins(model,index)
   if model:root.add_child(model);prepare_meshes(model,false,false,index+4)
   if model:GardenAreaMaterials.prepare(model)
@@ -131,6 +132,7 @@ static func prepare_meshes(node: Node, ground: bool=false, solid: bool=false,bed
    node.set_meta("editable_ground",true)
    if paving:
     node.set_meta("fitted_paving",true)
+    node.material_override=GardenAreaTransitions.bluestone()
     node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
    if not paving and bed_plot in [8,9] and (str(node.name).contains("potting loam") or bed_plot==8 and str(node.name).contains("Area grass")):
     node.set_meta("area_bed_plot",bed_plot);node.material_override=GardenBedSurfaces.area_material(bed_plot,"soil")

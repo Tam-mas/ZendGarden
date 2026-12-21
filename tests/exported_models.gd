@@ -25,7 +25,7 @@ func _initialize() -> void:
  var routes=transitions.route_data()
  if not routes.get("approaches") is Array or routes.approaches.size()!=10 or routes.get("eastern_link",[]).size()<2:failures.append("Garden entrance routes missing from exported game")
  var paving=transitions.bluestone()
- for channel in ["stone","relief"]:
+ for channel in ["stone","relief","terrain_grain","path_distance"]:
   var texture=paving.get_shader_parameter(channel) as Texture2D
   if not texture or texture.get_width()==0:failures.append("Bluestone "+channel+" texture missing from exported game")
  if texture_count==0:failures.append("No exported textures found")

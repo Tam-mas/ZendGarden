@@ -3,7 +3,7 @@ extends RefCounted
 static func paving_material(node: Node,failures: Array,title: String) -> void:
  if node is MeshInstance3D:
   var mat=node.get_active_material(0)
-  if not mat is ShaderMaterial or mat.shader.resource_path!="res://shaders/habitat_surface.gdshader":
+  if mat!=GardenAreaTransitions.bluestone() or not mat.get_shader_parameter("path_distance") or not mat.get_shader_parameter("terrain_grain"):
    failures.append("Paving lost its stone finish in "+title)
  for child in node.get_children():
   if not child is StaticBody3D:paving_material(child,failures,title)
