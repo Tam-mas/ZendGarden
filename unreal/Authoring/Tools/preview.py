@@ -118,7 +118,7 @@ else:
     sky.sun_elevation=.58
 bg=s.world.node_tree.nodes.get('Background')
 s.world.node_tree.links.new(sky.outputs[0],bg.inputs['Color'])
-bg.inputs[1].default_value=5.1
+bg.inputs[1].default_value=1.2
 if dusk:
     s.world.node_tree.links.remove(bg.inputs[0].links[0])
     bg.inputs[0].default_value=(.11,.19,.35,1)
@@ -137,20 +137,26 @@ else:
 nodes=comp.nodes
 layers=nodes.get('Render Layers') or nodes.new('CompositorNodeRLayers')
 layers.scene=s
-mix=nodes.new('CompositorNodeMixRGB')
-depth=nodes.new('CompositorNodeMapRange')
+if bpy.app.version >= (5,0,0):
+    # Blender 5 uses the shared shader math and mix nodes in compositor trees.
+    mix=nodes.new('ShaderNodeMix');mix.data_type='RGBA'
+    depth=nodes.new('ShaderNodeMapRange');depth.clamp=True
+    factor, foreground, haze, result = mix.inputs[0], mix.inputs[6], mix.inputs[7], mix.outputs[2]
+else:
+    mix=nodes.new('CompositorNodeMixRGB')
+    depth=nodes.new('CompositorNodeMapRange');depth.use_clamp=True
+    factor, foreground, haze, result = mix.inputs[0], mix.inputs[1], mix.inputs[2], mix.outputs[0]
 depth.inputs[1].default_value=9
 depth.inputs[2].default_value=163
 depth.inputs[3].default_value=0
 depth.inputs[4].default_value=.59
-depth.use_clamp=True
-mix.inputs[2].default_value=(.11,.21,.36,1) if dusk else (1.13,1.37,1.48,1)
+haze.default_value=(.11,.21,.36,1) if dusk else (.55,.68,.76,1)
 link=comp.links.new
 link(layers.outputs['Depth'],depth.inputs[0])
-link(depth.outputs[0],mix.inputs[0])
-link(layers.outputs[0],mix.inputs[1])
-link(mix.outputs[0],output.inputs[0])
-s.view_settings.exposure=.95
+link(depth.outputs[0],factor)
+link(layers.outputs[0],foreground)
+link(result,output.inputs[0])
+s.view_settings.exposure=-.35
 s.cycles.samples=int(os.getenv('SAMPLES','64'))
 s.cycles.sample_clamp_indirect=3
 s.cycles.adaptive_threshold=.02

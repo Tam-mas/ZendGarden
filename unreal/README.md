@@ -5,7 +5,7 @@ A first-person Unreal Engine 5.7 prototype in a 20 × 20 metre lakeside garden. 
 ![Spring study with the wren on the birdbath](Previews/Spring.jpg)
 ![Autumn study with lanterns on the slate walk](Previews/Autumn.jpg)
 
-These are Blender Cycles renders of the source geometry at 1280 × 720 with separate lighting and a depth haze pass. The Unreal lighting, wind, audio, input and frame rate still need a desktop test. The standalone simulation, asset validator and Blender CPU render have run on Linux. The UE module and importer have not yet been built or run.
+These are Blender Cycles renders of the source geometry at 1280 × 720 with separate lighting and a depth haze pass. The Unreal lighting, wind, audio, input and frame rate still need a desktop test. The standalone simulation and asset validator pass on Linux; Blender 5.2.2 rendered the studies with OptiX on an RTX 5070 Ti and RTX 3060. The UE module and importer have not yet been built or run.
 
 ## First launch on Linux
 
@@ -32,7 +32,7 @@ The timing lines measure 180 consecutive game frames after a warm-up at each fix
 | Control | Action |
 | --- | --- |
 | WASD and mouse | Walk and look. The clear bed is just before the bath. |
-| 1–5, hold left mouse | Sweep in daisies, cosmos, forest grass, ferns or lavender. One undo removes a stroke. |
+| 1–5, hold left mouse | Sweep in daisies, cosmos, forest grass, ferns or lavender. Quick sweeps fill the spaces between frames; one undo removes a stroke. |
 | Hold right mouse with seeds | See your plants grown to full size. Release to return to today. |
 | 6, hold left mouse | Water a patch. Watered plants grow faster the following morning. |
 | 7, click | Lift one of your own plants. The established border stays in place. |
@@ -55,7 +55,7 @@ DUSK=1 WIDTH=1920 SAMPLES=128 ./garden.sh gpu
 
 Blender runs as a separate background process. It tries OptiX first, then CUDA and other supported backends, enabling all devices of the first available GPU type. Check the logged device names. The gpu command fails explicitly if no card is found. The preview command allows a CPU fallback. Each pass replaces Authoring/Work/Birdbath.png, so copy it before the next pass. BLEND=1 also writes an editable Birdbath.blend there. Keep the SourceArt folder with the file for linked textures.
 
-If regenerating the entire plant library, run Authoring/Tools/wildlife.py with Python 3 **after** the original Blender garden.py generator. It adds the bird, articulated flight feathers and open ripple ring to the layout. Run the checks before importing.
+To regenerate the botanical library, use a separate ProcThreeTree checkout at commit `514ea2f9926d839d377fef7f5620336e8c9c1f63` with its Three.js dependency installed. From `unreal/`, run `node Authoring/Tools/grow.mjs /path/to/ProcThreeTree`. The output is written to the ignored `Authoring/Work` directory. Then run `Authoring/Tools/garden.py` in a background Blender Python environment with NumPy and Pillow available, followed by `python3 Authoring/Tools/wildlife.py`. These steps replace source meshes, textures and the layout; use a copy for experiments. At this revision, the regenerated botanical meshes and texture pixels match the checked-in versions. Run the checks before importing.
 
 ## First desktop playtest
 

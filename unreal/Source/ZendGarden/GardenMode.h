@@ -81,11 +81,12 @@ private:
     FRotator View = FRotator(-5.75,3.78,0);
     FRotator WalkView;
     FVector Target = FVector::ZeroVector;
+    FVector StrokeTarget = FVector::ZeroVector;
     FVector Landing = FVector::ZeroVector;
     FVector Departure = FVector::ZeroVector;
     float Clock=0, Flight=0, MessageTime=0, SaveIn=0, Rest=0, Guide=15;
     int32 Tool=0, Focus=-1, Preview=-1, Stop=-1;
-    bool Smoke=false, Ready=false, Seated=false, Quiet=false, Reach=false, Stroke=false;
+    bool Smoke=false, Ready=false, Seated=false, Quiet=false, Reach=false, Stroke=false, StrokeTargetValid=false;
     bool Dirty=false, ProtectSave=false, Grown=false;
     FString Message;
 };

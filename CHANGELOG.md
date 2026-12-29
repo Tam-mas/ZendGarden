@@ -1,3 +1,13 @@
+### [2026-12-29 20:11] Fixed
+
+**Tech:** In Season stroke sampling, ProcThreeTree regeneration and Blender 5.2 preview lighting.
+
+**Dev:** Sample cursor movement between frames at bounded intervals, preserve a single undo snapshot across a held gesture, and break interpolation when the cursor leaves reach. Add standalone tests for fast sweeps, watering, undo and invalid coordinates. Existing plot format is unchanged. Fix removed Blender 5 compositor nodes, rebalance the preview lighting and haze, and refresh spring and dusk studies. Regenerate all eight botanical recipes with ProcThreeTree; 19 botanical meshes, 22 texture images by pixels, and the layout matched the existing assets. Blender 5.2.2 OptiX renders used both NVIDIA cards. Unreal 5.7 was not found, so the editor build and Unreal captures remain unverified.
+
+**Plain:** Fast planting and watering sweeps cover the ground more consistently, and the garden studies show clearer colour and surface detail.
+
+**Why:** Gardening gestures should remain predictable even when frames are far apart.
+
 ### [2026-12-29 20:01] Added
 
 **Tech:** Linux installation selection and desktop verification for the separate In Season prototype.

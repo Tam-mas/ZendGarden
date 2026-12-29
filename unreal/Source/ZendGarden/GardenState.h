@@ -95,6 +95,23 @@ struct Garden
             }
         return Any;
     }
+    // Sample the whole cursor movement so quick sweeps do not leave gaps at low frame rates.
+    // Take one undo snapshot for the first successful sample of the entire gesture.
+    bool Sweep(float X0,float Y0,float X1,float Y1,int Kind,bool First)
+    {
+        if (!std::isfinite(X0) || !std::isfinite(Y0) || !std::isfinite(X1) || !std::isfinite(Y1)) return false;
+        const float Length=std::sqrt(Distance2(X0,Y0,X1,Y1));
+        if (!std::isfinite(Length) || Length>2000) return false;
+        const int Steps=std::max(1,int(std::ceil(Length/12.f)));
+        bool Any=false;
+        for (int I=1; I<=Steps; ++I)
+        {
+            const float T=float(I)/Steps, X=X0+(X1-X0)*T, Y=Y0+(Y1-Y0)*T;
+            const bool Did=Kind==5 ? Water(X,Y,First && !Any) : Plant(X,Y,Kind,First && !Any);
+            Any=Any || Did;
+        }
+        return Any;
+    }
     bool Lift(float X,float Y)
     {
         const int I=Nearest(X,Y,46);

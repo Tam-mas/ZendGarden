@@ -5,6 +5,7 @@ extends RefCounted
 # Keep technical work in CHANGELOG.md. Never renumber previously shipped entries.
 # Notice 73 was folded into 72 by request; reserve 73 for saved dismissal state.
 const RELEASES=[
+ {"version":76,"date":"29 December 2026","title":"Smoother sweeps in In Season","note":"In the experimental In Season garden, quick planting and watering sweeps follow the ground more smoothly. Undo still restores the whole sweep at once."},
  {"version":75,"date":"4 November 2026","title":"Three potatoes for the kitchen garden","note":"Grow Kennebec, Red Pontiac and Purple Majesty potatoes. Watch their leafy plants develop and gather their differently coloured tubers when they are ready."},
  {"version":74,"date":"18 October 2026","title":"A little light for night walks","note":"Carry a torch with T or the touch tool tray and follow its beam while you explore or garden. Shop → Lighting now has path lanterns, tall lampposts and tripod floodlights alongside stone lanterns. Place them around your garden, aim floodlights where you need them, and watch them switch on at dusk."},
  {"version":72,"date":"16 October 2026","title":"A little woodland of mushrooms","note":"20 mushrooms have been added to the garden, from red-spotted fly agarics, pink oyster fans and honeycomb morels to striped turkey tails, scarlet elf cups, spiny puffballs, earthstars and branching golden coral. Plant them in shady corners and watch their young shapes develop."},

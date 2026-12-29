@@ -405,7 +405,7 @@ void ASeasonPawn::Tend(APlayerController* PC)
     if (Tap(EKeys::F1)) { Quiet=false; Guide=Guide>0 ? 0 : 25; }
     const FKey Keys[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,
                        EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight};
-    for (int I=0; I<8; ++I) if (Tap(Keys[I])) { Tool=I; Stroke=false; Quiet=false; }
+    for (int I=0; I<8; ++I) if (Tap(Keys[I])) { Tool=I; Stroke=false; StrokeTargetValid=false; Quiet=false; }
     const bool Show=!Quiet && PC->IsInputKeyDown(EKeys::RightMouseButton);
     const int NextPreview=Show && Tool==7 ? Focus : -1;
     const bool NextGrown=Show && Tool<5;
@@ -417,14 +417,14 @@ void ASeasonPawn::Tend(APlayerController* PC)
     }
     if (Quiet || Show || PC->WasInputKeyJustReleased(EKeys::RightMouseButton))
     {
-        Stroke=false;
+        Stroke=false; StrokeTargetValid=false;
         return;
     }
     auto& P=Garden.Current;
     if (Tap(EKeys::Z))
     {
         if (Garden.Undo()) { Changed(); Sky(); Hint(TEXT("Undone")); }
-        Stroke=false;
+        Stroke=false; StrokeTargetValid=false;
         return;
     }
     if (Tap(EKeys::G) || Tap(EKeys::R) || Tap(EKeys::T) || Tap(EKeys::C))
@@ -439,10 +439,10 @@ void ASeasonPawn::Tend(APlayerController* PC)
         }
         Changed();
         Sky();
-        Stroke=false;
+        Stroke=false; StrokeTargetValid=false;
         return;
     }
-    if (!PC->IsInputKeyDown(EKeys::LeftMouseButton)) { Stroke=false; return; }
+    if (!PC->IsInputKeyDown(EKeys::LeftMouseButton)) { Stroke=false; StrokeTargetValid=false; return; }
     if (Tool==7)
     {
         if (Tap(EKeys::LeftMouseButton) && Garden.Prune(Focus))
@@ -452,10 +452,15 @@ void ASeasonPawn::Tend(APlayerController* PC)
         }
         return;
     }
-    if (Seated || !Reach) return;
+    if (Seated || !Reach) { StrokeTargetValid=false; return; }
     bool Did=false;
-    if (Tool<5) Did=Garden.Plant(Target.X,Target.Y,Tool,!Stroke);
-    else if (Tool==5) Did=Garden.Water(Target.X,Target.Y,!Stroke);
+    if (Tool<=5)
+    {
+        const FVector Start=StrokeTargetValid ? StrokeTarget : Target;
+        Did=Garden.Sweep(Start.X,Start.Y,Target.X,Target.Y,Tool,!Stroke);
+        StrokeTarget=Target;
+        StrokeTargetValid=true;
+    }
     else if (Tap(EKeys::LeftMouseButton)) Did=Garden.Lift(Target.X,Target.Y);
     if (Did) { Stroke=true; Changed(); }
     else if (!Stroke && Tap(EKeys::LeftMouseButton))
