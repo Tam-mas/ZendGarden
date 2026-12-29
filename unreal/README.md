@@ -37,7 +37,7 @@ The five-scene and original twenty-view timing lines measure 600 consecutive gam
 
 Add `-ZendScenes` to `verify` or `capture` to include three more views: a winter view from the bench with bare trees and resting flower borders, a summer view beneath the pergola, and a close birdbath study. The expanded sequence also checks transplant undo, preview cancellation without changing the plot, seasonal border visibility and the return to clear weather. All scenes use a disposable plot.
 
-On the tested dual-GPU Linux desktop, the RTX 5070 Ti can render offscreen while the RTX 3060 presents the desktop window. For the five-scene run:
+On the tested dual-GPU Linux desktop, the RTX 5070 Ti can render offscreen while the RTX 3060 presents the desktop window. For visible play after using the test environment, run `env -u MESA_VK_DEVICE_SELECT ./garden.sh play`; forcing the offscreen adapter can produce a Vulkan surface-presentation dialog. For the five-scene run:
 
 ```bash
 UE_ROOT=/media/biggie/500/ZendGarden/Engines/UE_5.9 \
