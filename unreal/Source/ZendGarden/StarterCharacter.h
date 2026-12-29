@@ -1,0 +1,69 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/HUD.h"
+#include "StarterState.h"
+#include "StarterCharacter.generated.h"
+class UCameraComponent;class UInstancedStaticMeshComponent;class UBoxComponent;class UPointLightComponent;class USpotLightComponent;class ASeasonPawn;
+UCLASS()
+class AStarterHUD:public AHUD {
+    GENERATED_BODY()
+public: virtual void DrawHUD() override; virtual void NotifyHitBoxClick(FName BoxName) override;
+};
+UCLASS()
+class AStarterCharacter:public ACharacter {
+    GENERATED_BODY()
+public:
+    AStarterCharacter();
+    virtual void BeginPlay() override;
+    virtual void Tick(float Seconds) override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    void MenuAction(FName Action);
+    friend class AStarterHUD;
+private:
+    using Batch=UInstancedStaticMeshComponent;
+    UPROPERTY() TObjectPtr<UCameraComponent> Eye;
+    UPROPERTY() TObjectPtr<USpotLightComponent> Torch;
+    UPROPERTY() TObjectPtr<AActor> WorldActor;
+    UPROPERTY() TObjectPtr<ASeasonPawn> Environment;
+    TMap<FString,Batch*> Batches;
+    TArray<UBoxComponent*> PropColliders,TerrainColliders;
+    TArray<UPointLightComponent*> PropLights;
+    Batch* Preview=nullptr;
+    Zend::Starter::Garden Garden;
+    Zend::GrowthMotion Growth;
+    std::vector<int> VisualIDs;
+    bool Ready=false,Menu=false,Quiet=false,Seated=false,HoeRaise=true,ProtectSave=false,Dirty=false,Test=false,TestResume=false,Reach=false,Stroke=false,AwaitRelease=false;
+    int Tool=1,Seed=1,Layer=-1,MenuPage=0,SeedPage=0,BuildKind=-1,MovingPlant=0,MovingProp=0,StoredIndex=-1;
+    float BuildYaw=0,PruneWidth=130,Cooldown=0,SaveTimer=0,MessageTime=0,Elapsed=0;
+    FString Message,SaveFile,TestFolder;
+    FVector Target=FVector::ZeroVector,StandPosition=FVector::ZeroVector;
+    int TestChecks=0,TestStep=0,TestTicks=0,TestFailures=0,TestScreens=0;
+    float TestTime=0,TestStartX=0,TestPeak=0;
+    FString TestPendingShot;
+    void BuildWorld();
+    Batch* GetBatch(const FString& Key,const FString& Material=TEXT(""));
+    UBoxComponent* Box(FVector At,FVector Extent,FRotator Rotation=FRotator::ZeroRotator,int UID=0);
+    void Add(const FString& Key,const FTransform& Pose,const FString& Material=TEXT(""));
+    void Cube(const FString& Key,FVector At,FVector Size,const FString& Material,FRotator Rotation=FRotator::ZeroRotator);
+    void Label(const FString& Text,FVector At,float Size=18);
+    void Sync(bool Animate=false);
+    void RenderPlants();
+    float PlantZ(const Zend::Starter::Plant& P) const;
+    void ReadInput(float Delta);
+    void Aim();
+    void ShowCursor();
+    bool Action(bool First=true);
+    void SetTool(int Value);
+    void Changed(bool Animate=false);
+    void Tell(const FString& Text);
+    void OpenMenu(int Page=-1);
+    void Cancel();
+    void Sit();
+    void RestorePose();
+    bool Save();
+    bool RestoreBackup();
+    void TestTick(float Delta);
+    void Check(bool Condition,const TCHAR* Name);
+    void TestShot(const TCHAR* Name,FVector At,FVector Subject);
+};

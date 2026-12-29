@@ -42,6 +42,10 @@ public:
     virtual void Tick(float Seconds) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     friend class AGardenHUD;
+    UMaterialInterface* StarterMaterial(UMaterialInterface* Original) const;
+    int StarterBranch(FVector From,FVector Direction) const;
+    bool EnvironmentOnly=false;
+    void SetEnvironment(int Day,bool Rain,bool Dusk,unsigned Cut,const FVector& Observer,bool Sitting);
 private:
     using Batch = UInstancedStaticMeshComponent;
     template<class T> T* Part();

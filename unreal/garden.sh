@@ -13,8 +13,11 @@ case "$mode" in
     trap 'rm -f -- "$binary"' EXIT
     "${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -pedantic Tests/GardenState.cpp -o "$binary"
     "$binary"
+    "${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -pedantic Tests/StarterState.cpp -o "$binary"
+    "$binary"
     python3 -B Tests/engine_selection.py
     python3 Tests/check_art.py
+    python3 Tools/starter_catalogue.py --check
     exit 0 ;;
   preview|gpu)
     if [[ $mode == gpu ]]; then export REQUIRE_GPU=1; fi
@@ -43,8 +46,8 @@ case "$mode" in
     fi
     echo "Desktop run: $report"
     exit "$result" ;;
-  build|import|play|editor|smoke|capture|motion) ;;
-  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion]' >&2; exit 2 ;;
+  build|import|play|editor|smoke|capture|motion|starter-test) ;;
+  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|starter-test]' >&2; exit 2 ;;
 esac
 
 UE_ROOT=$(python3 Tools/engine.py)
@@ -77,6 +80,15 @@ case "$mode" in
   import) exit 0 ;;
   editor) exec "$editor" "$project" "$@" ;;
   play) exec "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 "$@" ;;
+  starter-test)
+    report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
+    echo "Starter test: $report"
+    timeout 10m "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 -vulkan -unattended -nosplash \
+      -ZendStarterTest "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
+    python3 Tests/check_starter.py "$report"
+    timeout 10m "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 -vulkan -unattended -nosplash \
+      -ZendStarterTest -ZendStarterResume "-abslog=$report/resume.log" "-ZendRun=$(basename "$report")" "$@"
+    python3 Tests/check_starter.py "$report" --resume ;;
   capture|motion)
     report=${1:?Missing verification directory}
     shift

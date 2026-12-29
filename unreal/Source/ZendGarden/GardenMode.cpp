@@ -1,4 +1,5 @@
 #include "GardenMode.h"
+#include "StarterCharacter.h"
 #include "PlotFile.h"
 #include "Camera/CameraComponent.h"
 #include "Components/AudioComponent.h"
@@ -44,8 +45,9 @@ FVector Position(const TArray<TSharedPtr<FJsonValue>>& Row)
 
 AGardenMode::AGardenMode()
 {
-    DefaultPawnClass=ASeasonPawn::StaticClass();
-    HUDClass=AGardenHUD::StaticClass();
+    const bool Legacy=FParse::Param(FCommandLine::Get(),TEXT("ZendLegacy")) || FParse::Param(FCommandLine::Get(),TEXT("ZendSmoke"));
+    DefaultPawnClass=Legacy ? ASeasonPawn::StaticClass() : AStarterCharacter::StaticClass();
+    HUDClass=Legacy ? AGardenHUD::StaticClass() : AStarterHUD::StaticClass();
 }
 
 ASeasonPawn::ASeasonPawn()
@@ -68,7 +70,8 @@ template<class T> T* ASeasonPawn::Part()
 
 ASeasonPawn::Batch* ASeasonPawn::MakeBatch(const FString& Key)
 {
-    const FString Path=TEXT("/Game/InSeason/SM_")+Key+TEXT(".SM_")+Key;
+    const FString AssetKey=EnvironmentOnly&&Key.StartsWith(TEXT("Meadow"))?TEXT("Starter")+Key:Key;
+    const FString Path=TEXT("/Game/InSeason/SM_")+AssetKey+TEXT(".SM_")+AssetKey;
     UStaticMesh* Mesh=LoadObject<UStaticMesh>(nullptr,*Path);
     if (!Mesh || !Mesh->GetMaterial(0))
     {
@@ -108,6 +111,11 @@ bool ASeasonPawn::Build()
         if (Row.Num()!=6) return false;
         const FString Key=Row[0]->AsString();
         if (!Beds.Contains(Key)) return false;
+        if(EnvironmentOnly) {
+            const FVector At=Position(Row);
+            const bool GroundPlant=Key==TEXT("Needle") || Key==TEXT("GrassLeaf") || Key==TEXT("FernLeaf") || Key==TEXT("DaisyLeaf") || Key==TEXT("CosmosLeaf") || Key==TEXT("LavenderLeaf");
+            if((GroundPlant || Key==TEXT("Lamp") || Key==TEXT("Glow")) && Zend::Starter::WorkArea(At.X,At.Y))continue;
+        }
         Groups.FindOrAdd(Key).Emplace(FRotator(0,-Row[5]->AsNumber(),0),Position(Row),FVector(Row[4]->AsNumber()));
         if (Key==TEXT("Glow"))
         {
@@ -151,8 +159,8 @@ void ASeasonPawn::BeginPlay()
     Super::BeginPlay();
     SetActorTransform(FTransform::Identity);
     Eye->SetWorldLocationAndRotation(Feet+FVector(0,0,154),View);
-    Smoke=FParse::Param(FCommandLine::Get(),TEXT("ZendSmoke"));
-    if (Smoke && FParse::Param(FCommandLine::Get(),TEXT("ZendCapture")))
+    Smoke=EnvironmentOnly || FParse::Param(FCommandLine::Get(),TEXT("ZendSmoke"));
+    if (!EnvironmentOnly && Smoke && FParse::Param(FCommandLine::Get(),TEXT("ZendCapture")))
     {
         FString Run;
         if (!FParse::Value(FCommandLine::Get(),TEXT("ZendRun="),Run)
@@ -205,6 +213,18 @@ void ASeasonPawn::BeginPlay()
     Ready=true;
     Refresh();
     Sky();
+}
+
+void ASeasonPawn::SetEnvironment(int Day,bool Rain,bool Dusk,unsigned Cut,const FVector& Observer,bool Sitting)
+{
+    Feet=Observer;Seated=Sitting;Eye->SetWorldLocation(Observer+FVector(0,0,154));
+    if (!Ready) return;
+    const int Season=((Day-1)/12)%4;
+    if (Garden.Current.Season!=Season || Garden.Current.Rain!=Rain || Garden.Current.Dusk!=Dusk || Garden.Current.Cut!=Cut)
+    {
+        Garden.Current.Season=Season;Garden.Current.Day=Day;Garden.Current.Rain=Rain;Garden.Current.Dusk=Dusk;Garden.Current.Cut=Cut;
+        Refresh();Sky();
+    }
 }
 
 void ASeasonPawn::Save()
@@ -582,7 +602,7 @@ void ASeasonPawn::Tick(float Seconds)
     Visit(Delta);
     if (!StudyFolder.IsEmpty())
     { if (FParse::Param(FCommandLine::Get(),TEXT("ZendMotion"))) CaptureMotion(); else CaptureStudy(); return; }
-    if (Smoke && Clock>3)
+    if (Smoke && !EnvironmentOnly && Clock>3)
     {
         if (GetController() && Eye->IsActive() && Beds[TEXT("Wren")]->GetInstanceCount()==1)
             UE_LOG(LogTemp,Display,TEXT("In Season ready. Loaded %d meshes and %d perches."),Beds.Num(),Perches.Num());
@@ -968,4 +988,15 @@ void AGardenHUD::DrawHUD()
     }
     if (P->MessageTime>0) Line(P->Message,H-85*K);
     Line(FString::Printf(TEXT("%s   /   Day %d       %s       F1"),Seasons[Plot.Season],Plot.Day,*Label),H-47*K);
+}
+
+int ASeasonPawn::StarterBranch(FVector From,FVector Direction) const {
+    float Along[4],Side[4];if(Perches.Num()<4)return -1;
+    for(int I=0;I<4;++I){const FVector V=Perches[I]-From;Along[I]=FVector::DotProduct(V,Direction);Side[I]=(V-Direction*Along[I]).Size();}
+    return Garden.Aim(Along,Side,-1);
+}
+
+UMaterialInterface* ASeasonPawn::StarterMaterial(UMaterialInterface* Original) const {
+    if(Original){if(auto* Found=Surfaces.Find(Original->GetName()))return *Found;}
+    return Original;
 }

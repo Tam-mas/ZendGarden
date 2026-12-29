@@ -1,13 +1,17 @@
 # Zend Garden · In Season
 
-A first-person prototype in a 20 × 20 metre lakeside garden, built and tested with Unreal Engine 5.9. Try planting a strip of lavender, then sit down and see how much of the maple you would like to keep.
+A playable starter garden in a 20 × 20 metre lakeside setting, built and tested with Unreal Engine 5.9. Grow two cosmos for Hazel, gather your first basket, then buy a chair and find somewhere peaceful to sit. Movement, planting, watering, harvesting and pruning follow the original Godot game, adapted to Unreal character collision and the new botanical models.
+
+![The playable starter garden](Previews/Starter/Mature.jpg)
+
+[Starter screenshots and test report](Previews/Starter.md) · [Nine-view gameplay gallery](Previews/Starter/index.html)
 
 ![Spring in Unreal Engine](Previews/UnrealSpring.jpg)
 ![Autumn rain in Unreal Engine](Previews/UnrealAutumnRain.jpg)
 
 These are actual Unreal 5.9 game-camera captures on the RTX 5070 Ti, reduced from 2560 × 1440 for this page. The five-scene run also covers the [winter bench](Previews/WinterBench.jpg), [summer pergola](Previews/SummerPergola.jpg) and [birdbath close-up](Previews/BirdbathClose.jpg). See the [scene test report](Previews/Scenes.md) for settings, gameplay checks and measured performance. Interactive controls, audio and longer play sessions still need a desktop playtest.
 
-The [plant growth gallery](Previews/Plants/index.html) and [growth study notes](Previews/Plants.md) compare all twenty-five plantable species over three watered mornings. See the [continuous-growth videos](Previews/Growth/index.html), [nine object studies](Previews/Objects/index.html), and the [starter-area mechanics plan](Docs/StarterArea.md).
+The [plant growth gallery](Previews/Plants/index.html) and [growth study notes](Previews/Plants.md) compare all twenty-five plantable species over three watered mornings. See the [continuous-growth videos](Previews/Growth/index.html), [nine object studies](Previews/Objects/index.html), and the [starter-area implementation and parity notes](Docs/StarterArea.md).
 
 The earlier [spring](Previews/Spring.jpg) and [autumn](Previews/Autumn.jpg) source studies are Blender Cycles renders with separate lighting and a depth haze pass. Blender 5.2.2 rendered those studies using OptiX on the RTX 5070 Ti and RTX 3060.
 
@@ -61,25 +65,40 @@ After a successful twenty-view run, build the labelled JPEG sheets and local int
 
 ## A first visit
 
+`./garden.sh play` starts the new starter area. Begin with two cosmos in the sunny bed, water them, advance mornings with **G**, then gather with **5** and deliver through **Tab → Basket**. The game waits for your next morning; it does not grow while closed.
+
 | Control | Action |
 | --- | --- |
-| WASD and mouse | Walk and look. The clear bed is just before the bath. |
-| Hold left Ctrl | Kneel for a closer look and move slowly between plants. Release to stand. |
-| 1–5, hold left mouse | Sweep in daisies, cosmos, forest grass, ferns or lavender. Quick sweeps fill the spaces between frames; one undo removes a stroke. |
-| [ / ] | Browse all 25 plants: flowers, ferns, grasses and crops. This selects the planting tool. |
-| Hold right mouse with seeds | See your plants grown to full size. Release to return to today. |
-| 6, hold left mouse | Water a patch. Aim near your plant to see its growth stage, water state and next-morning growth. Watered plants grow faster. |
-| 7, click | Lift one of your own plants. The established border stays in place. |
-| 8, aim at a maple marker | Hold right mouse to preview removing the bough. Release, then left click to cut. The wren chooses a surviving perch or the pergola. Approach the birdbath and it retreats to the pergola; step back or sit down to let it return. |
-| 9, click | Pick up one of your own plants, preview a new position and click to settle it. Right click or Esc cancels. Growth and water are kept; Z undoes the move. |
-| B | Sit at the bench or return to your last position. Try pruning from here. |
-| G, C, T, R | Next morning, change season, toggle dusk or toggle rain. Twelve mornings advance a season. |
-| Z | Undo up to 32 edits during this visit. |
-| H, F1 | Hide the tools and enjoy the view, or toggle the guide. |
+| WASD / arrows, mouse | Walk and look. Shift sprints; Space jumps twice. |
+| Hold left Ctrl | Kneel and move slowly for close inspection. |
+| 1–9 | Walk, plant, water, prune, gather, move, remove/pack, rake, hoe. |
+| Left mouse | Use the selected tool. Hold to plant, water, gather, rake or hoe. |
+| Tab / Escape | Garden book: seeds, shop, basket, guide, settings and stored plants. Escape cancels a placement first. |
+| [ / ] | Choose among 25 seeds; with Prune selected, adjust its square width. |
+| L | Target all layers/objects, groundcover, flowers or shrubs. |
+| 6, click twice | Select a plant or object and choose its new position. A moved pot keeps its living plant. |
+| Q / E | Rotate an object preview. E also opens the shop beside the potting bench. |
+| Right mouse | Cancel a purchase, transplant or move without spending or changing it. |
+| 7, click | Lift a plant or pack an object for its full purchase price; contained plants go into storage. |
+| R | Switch the hoe between raising and lowering the marked earth patch. |
+| G / Z | Next morning / undo the last action or held stroke, up to 32 actions. |
+| B / F | Sit beside a bench or chair / shape an aimed maple bough. |
+| T / H | Toggle the torch / hide tools and HUD. |
 
-Young plants use distinct ProcThreeTree forms: fewer shoots and buds, unfurling fern fronds, and a leafy lavender crown before its green spikes and purple bloom. Growth advances with the next morning and unfolds visually over six seconds. Size eases continuously; masked coverage blends the young/developing forms across 40–60% growth and developing/mature across 75–95%. The forms have different topology, so this is temporal-dither blending rather than vertex morphing. Mature preview preserves the running animation; undo restores the previous model state immediately. Saved progress records the final morning result, so closing during the animation never loses a morning.
+Water reserves, stress, site and season determine maturity using the Godot care rules. Gather mature plants to fill the basket and leave them to regrow. Pruning also gathers ripe produce and relieves stress. Three cuts clear plants outside beds, while plants in beds recover. Smooth growth uses six-second scale and temporal-dither coverage blending between authored forms, rather than vertex morphing. Settings can make the transitions instant without changing plant state.
 
-The clock waits for you. The prototype saves up to 256 player plants, growth, cuts, weather and calendar in Saved/SaveGames/InSeason.plot. Unreadable saves are protected from overwrite. The writer uses plot format v2 for 25 stable species IDs and still accepts v1 saves with the original five IDs. An existing Godot save is never opened. This experiment covers the birdbath corner. The full catalogue, other trails, breeding, terrain tools, vine training and Challenge Garden remain in Godot.
+The starter writes `Saved/SaveGames/Starter.plot` and its `.bak` backup. It stores growth, care, inventory, furniture, terrain, upgrades, settings and player position. Invalid existing files are protected from overwrite; Settings can restore the previous valid save while retaining the replaced file. Godot saves are never opened. The earlier `InSeason.plot` remains available with `./garden.sh play -ZendLegacy`; its visual-study controls and accelerated growth are separate from the starter.
+
+Run the full starter test with the explicit engine/GPU configuration:
+
+```bash
+UE_ROOT=/media/biggie/500/ZendGarden/Engines/UE_5.9 \
+MESA_VK_DEVICE_SELECT=10de:2c05 \
+./garden.sh starter-test -RenderOffScreen \
+  '-ExecCmds=r.ScreenPercentage 100,r.VSync 0,t.MaxFPS 60'
+```
+
+This exercises a disposable garden, records eight actual game screenshots, then starts Unreal again to verify reload and capture a ninth view. See the [starter test report](Previews/Starter.md) and [scope and Godot mapping](Docs/StarterArea.md). The full world, progression, companions, breeding, irrigation and Challenge Garden remain future work.
 
 ## Blender and TreeGen
 
@@ -96,10 +115,10 @@ To regenerate the botanical library, use a separate ProcThreeTree checkout at co
 
 ## First desktop playtest
 
-1. Walk to the bath in daylight. Check thin leaf edges, ground contacts, first-person movement and shader errors.
-2. Plant and water a curve. Check the mature preview leaves the day unchanged. Advance one morning, undo, then reload the garden.
-3. Remove the marked perch while watching from the bench. Try all four cuts and undo. Check the wren reaches the pergola and returns to the maple.
-4. Alternate clear light, rain and dusk. Look for missing material masks, motion trails, harsh exposure and audio clicks.
-5. Transplant a watered plant with **9**, cancel a preview, then settle it elsewhere and undo. Check its growth and wet patch.
-6. Hold **left Ctrl** to kneel and inspect a plant. Water it, check the next-morning forecast, then press **G**. Compare its new form and undo.
-7. Run `./garden.sh play -ResX=2560 -ResY=1440 -ExecCmds="stat unit,stat gpu"` after shaders settle. Record internal resolution, GPU model, driver and frame times. The 60 fps goal is a target, not a benchmark result.
+1. Walk, sprint, double jump, kneel and use the ramp and steps. Check the bath and purchased furniture block movement.
+2. Grow two cosmos, prune and gather them, deliver Hazel's request, then undo and repeat. Try a different habitat and season.
+3. Buy, rotate and move a chair. Cancel a preview, pack it for a refund, and check the basket and petals.
+4. Plant a strawberry in the free pot. Move the pot, pack it and replant the stored plant. Check its care and growth survived.
+5. Rake a path, shape the earth patch and undo. Quit, reopen and verify your position and garden.
+6. Sit near the bath, shape a maple bough and watch the bird. Check rain, dusk, torch, audio and reduced motion.
+7. Run `./garden.sh play -ResX=2560 -ResY=1440 -ExecCmds="stat unit,stat gpu"` after shaders settle. Assess moving-camera growth blends and record frame times. The 60 FPS goal is not yet met garden-wide.

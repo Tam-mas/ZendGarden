@@ -1,6 +1,6 @@
 # Five garden scenes and nine object studies
 
-These are actual Unreal 5.9 game-camera captures on the RTX 5070 Ti, after the final timber grain, vessel texture and lantern lighting refinements. The latest disposable run is `Saved/verify-lo5qTgiK/`.
+These are actual Unreal 5.9 game-camera captures on the RTX 5070 Ti, after the final timber grain, vessel texture and lantern lighting refinements. The latest combined object-study run is `Saved/verify-lo5qTgiK/`. A subsequent five-scene regression for the playable starter passed in `Saved/verify-i778cax8/`; see the [starter report](Starter.md) for its updated timings.
 
 All fourteen captures passed PNG integrity, distinctness, resolution and runtime assertions. The five garden views exercise planting, watering, morning growth, maple pruning, transplant preview/cancellation/undo, seasonal border visibility, rain and weather restoration. Nine additional views load and assemble the reviewed furniture and garden objects. The separate 89-view run also validates all 75 plant stages; see [the growth studies](Plants.md).
 

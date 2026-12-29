@@ -4,6 +4,7 @@ import array
 import ast
 import json
 import math
+import re
 import struct
 import sys
 import zlib
@@ -11,7 +12,9 @@ import zlib
 root = Path(__file__).resolve().parents[1]
 art = root/'Authoring/SourceArt'
 layout = json.loads((root/'Content/Garden/layout.json').read_text())
-surfaces = layout['surfaces']
+surfaces = dict(layout['surfaces'])
+starter_lawn = json.loads((root/'Content/Garden/starter_lawn.json').read_text())
+surfaces.update(starter_lawn['surfaces'])
 sounds = ['day','night','rain','bath_birds']
 if '--imported' in sys.argv:
     directory = root/'Content/InSeason'
@@ -84,3 +87,16 @@ for obj in objects:
     for key,x,y,z,scale in obj['parts']:
         assert key in surfaces and scale>0 and all(map(math.isfinite,(x,y,z,scale)))
 print('Passed stable plant catalogue and nine object assemblies.')
+
+for mesh in starter_lawn['meshes']:
+    raw = zlib.decompress((art/(mesh['key']+'.zmesh')).read_bytes()[4:])
+    n, count = struct.unpack_from('<II', raw)
+    assert count//3 == mesh['triangles'] and mesh['removed'] > 0
+    for v in struct.iter_unpack('<11f',raw[8:8+44*n]):
+        x,y = v[1]*100,v[0]*100
+        assert not any(a<=x<=b and c<=y<=d for a,b,c,d in starter_lawn['areas_cm'])
+print('Passed four clipped starter lawns; no grass vertices occupy the work areas.')
+
+work_area = (root/'Source/ZendGarden/StarterState.h').read_text().split('inline bool WorkArea',1)[1].split('\n}',1)[0]
+rectangles = [[float(n) for n in r] for r in re.findall(r'Inside\(X,Y,(-?\d+),(-?\d+),(-?\d+),(-?\d+)\)',work_area)]
+assert rectangles == starter_lawn['areas_cm'], 'Regenerate starter_lawn.py after changing the work areas'

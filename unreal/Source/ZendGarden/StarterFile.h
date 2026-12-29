@@ -1,0 +1,56 @@
+#pragma once
+#include "StarterState.h"
+#include <iomanip>
+#include <limits>
+#include <locale>
+#include <sstream>
+#include <set>
+namespace Zend::Starter {
+inline std::string Encode(const State& P) {
+    std::ostringstream S;S.imbue(std::locale::classic());S<<std::setprecision(std::numeric_limits<float>::max_digits10);
+    S<<"ZENDSTARTER 1 "<<P.Day<<' '<<P.Coins<<' '<<P.NextUID<<' '<<P.Orders<<' '<<P.RakePetals<<' '<<P.Cut<<' '<<P.Rain<<' '<<P.Dusk<<' '<<P.ReducedMotion<<' '<<P.Sensitivity<<' '<<P.PlayerX<<' '<<P.PlayerY<<' '<<P.ViewYaw<<' '<<P.ViewPitch<<'\n';
+    for(const auto& Values:{std::vector<int>(P.Upgrades.begin(),P.Upgrades.end()),std::vector<int>(P.Basket.begin(),P.Basket.end()),std::vector<int>(P.Terrain.begin(),P.Terrain.end())}) { for(auto V:Values)S<<V<<' '; S<<'\n'; }
+    S<<P.Plants.size()<<' '<<P.Stored.size()<<' '<<P.Props.size()<<' '<<P.Wet.size()<<' '<<P.Paths.size()<<'\n';
+    for(const auto* List:{&P.Plants,&P.Stored})for(const auto& F:*List)S<<F.UID<<' '<<F.Kind<<' '<<F.Container<<' '<<F.X<<' '<<F.Y<<' '<<F.Age<<' '<<F.Water<<' '<<F.Stress<<' '<<F.Pruned<<' '<<F.Cuts<<' '<<F.LastGather<<' '<<F.Wild<<'\n';
+    for(const auto& O:P.Props)S<<O.UID<<' '<<O.Kind<<' '<<O.Price<<' '<<O.X<<' '<<O.Y<<' '<<O.Yaw<<'\n';
+    for(const auto& W:P.Wet)S<<W.X<<' '<<W.Y<<' '<<W.Radius<<' '<<W.Until<<'\n';
+    for(const auto& R:P.Paths)S<<R.X<<' '<<R.Y<<' '<<R.Width<<'\n';
+    return S.str();
+}
+inline bool Decode(const std::string& Bytes,State& Dest) {
+    if(Bytes.size()>524288)return false;
+    std::istringstream S(Bytes);S.imbue(std::locale::classic());State P;
+    std::string Magic;int Version;
+    if(!(S>>Magic>>Version>>P.Day>>P.Coins>>P.NextUID>>P.Orders>>P.RakePetals>>P.Cut>>P.Rain>>P.Dusk>>P.ReducedMotion>>P.Sensitivity>>P.PlayerX>>P.PlayerY>>P.ViewYaw>>P.ViewPitch)
+        ||Magic!="ZENDSTARTER"||Version!=1||P.Day<1||P.Day>1000000||P.Coins<0||P.Coins>100000000||P.NextUID<1||P.NextUID>100000000||P.Orders<0||P.Orders>1000000||P.RakePetals<0||P.RakePetals>4||P.Cut>15||!Finite(P.Sensitivity)||P.Sensitivity<.03f||P.Sensitivity>.4f)return false;
+    if(!Finite(P.PlayerX)||!Finite(P.PlayerY)||std::abs(P.PlayerX)>970||std::abs(P.PlayerY)>970||!Finite(P.ViewYaw)||std::abs(P.ViewYaw)>180||!Finite(P.ViewPitch)||std::abs(P.ViewPitch)>85)return false;
+    for(auto& V:P.Upgrades)if(!(S>>V)||V<0||V>2)return false;
+    for(auto& V:P.Basket)if(!(S>>V)||V<0||V>1000000)return false;
+    for(auto& V:P.Terrain)if(!(S>>V)||V<0||V>50||V%10)return false;
+    int N,M,O,W,R;if(!(S>>N>>M>>O>>W>>R)||N<0||N>256||M<0||M>256||N+M>512||O<0||O>48||W<0||W>256||R<0||R>64)return false;
+    std::set<int> IDs;
+    auto Position=[](float X,float Y){return Finite(X)&&Finite(Y)&&std::abs(X)<=955&&std::abs(Y)<=955;};
+    for(int L=0;L<2;++L)for(int I=0;I<(L?M:N);++I) {
+        Plant F;if(!(S>>F.UID>>F.Kind>>F.Container>>F.X>>F.Y>>F.Age>>F.Water>>F.Stress>>F.Pruned>>F.Cuts>>F.LastGather>>F.Wild)
+            ||F.UID<1||F.UID>=P.NextUID||!IDs.insert(F.UID).second||F.Kind<0||F.Kind>=PlantCount||F.Container<0||!Position(F.X,F.Y)
+            ||!Finite(F.Age)||F.Age<0||F.Age>Profiles[F.Kind].Days||!Finite(F.Water)||F.Water<0||F.Water>5
+            ||!Finite(F.Stress)||F.Stress<0||F.Stress>1||!Finite(F.Pruned)||F.Pruned<0||F.Pruned>1||F.Cuts<0||F.Cuts>3
+            ||F.LastGather<0||F.LastGather>P.Day||(L&&(F.Container||F.Wild))||(!F.Wild&&F.Cuts>=3))return false;
+        (L?P.Stored:P.Plants).push_back(F);
+    }
+    for(int I=0;I<O;++I) {
+        Object F;if(!(S>>F.UID>>F.Kind>>F.Price>>F.X>>F.Y>>F.Yaw)||F.UID<1||F.UID>=P.NextUID||!IDs.insert(F.UID).second||F.Kind<0||F.Kind>=ObjectCount||!Position(F.X,F.Y)||!Finite(F.Yaw)||F.Yaw<0||F.Yaw>=360||F.Price<0||F.Price>Objects[F.Kind].Price)return false;
+        P.Props.push_back(F);
+    }
+    for(int I=0;I<W;++I){Patch F;if(!(S>>F.X>>F.Y>>F.Radius>>F.Until)||!Position(F.X,F.Y)||!Finite(F.Radius)||F.Radius<65||F.Radius>315||F.Until!=P.Day+1)return false;P.Wet.push_back(F);}
+    for(int I=0;I<R;++I){Path F;if(!(S>>F.X>>F.Y>>F.Width)||!Position(F.X,F.Y)||!Finite(F.Width)||F.Width<110||F.Width>190)return false;P.Paths.push_back(F);}
+    // Referential integrity prevents planted pockets from detaching or duplicating on load.
+    std::set<int> Occupied;
+    for(const auto& F:P.Plants)if(F.Container){
+        const auto It=std::find_if(P.Props.begin(),P.Props.end(),[&](const Object& V){return V.UID==F.Container;});
+        if(It==P.Props.end()||!Objects[It->Kind].Container||!Occupied.insert(F.Container).second||Distance2(F.X,F.Y,It->X,It->Y)>.01f||Profiles[F.Kind].Layer>1||Profiles[F.Kind].Height>.95f)return false;
+    }
+    for(int C=0;C<16;++C)for(int I:{C+1,C+4})if(I<16&&(I/4==C/4||I%4==C%4)&&std::abs(P.Terrain[C]-P.Terrain[I])>20)return false;
+    S>>std::ws;if(!S.eof())return false;Dest=std::move(P);return true;
+}
+}

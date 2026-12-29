@@ -1,3 +1,13 @@
+### [2026-12-30 00:23] Added
+
+**Tech:** Playable Unreal starter area with Godot-derived gardening mechanics, character collision, shop placement and protected persistence.
+
+**Dev:** Make the starter character the default while retaining the earlier scene/capture mode. Add three labelled beds, a free plantable pot, wild picking fixtures, a potting bench, ramp/steps and a bounded terrain patch. Clip four existing lawn meshes around work areas without changing the original scenes. Bridge all 25 stable Unreal species to current Godot maturity, habitat, season and care profiles, with explicit defaults for four new low ferns. Add gathering/regrowth, pruning/recovery, layered planting, basket requests and reserved spare sales, six purchasable objects, five upgrades, live container storage, raking/hoeing, undo, readable menus, torch and seated view. Persist rich state and player pose in a separate validated Starter.plot with atomic replacement, backup recovery and damaged-file protection. Add strict model/parser tests, input/runtime automation, fresh-process reload verification and a nine-view review gallery. Unreal 5.9 compiled; standalone/art/import checks, ASan/UBSan, 83 gameplay/input assertions, 7 restart assertions, all five legacy GPU scenes and the isolated Godot update-notice test passed. Native-1440p scene averages were 39.95–94.61 FPS; the garden-wide 60 FPS target remains unmet. Document starter adaptations and remaining systems rather than claiming full Godot parity. Human feel/audio and moving-camera visual review remain a world-expansion gate.
+
+**Plain:** Tend your first In Season garden: walk, sprint and double jump; plant, water, prune and gather; deliver a basket and buy furniture. Move planted pots, store their plants safely, rake paths and shape a small earth patch. Tab opens the garden book, and your starter progress saves separately from earlier gardens.
+
+**Why:** Establish a playable and verifiable gardening loop in Unreal before building the larger world.
+
 ### [2026-12-29 23:25] Added
 
 **Tech:** Continuous Unreal botanical growth, twenty additional species, object studies and a Godot starter-area parity plan.

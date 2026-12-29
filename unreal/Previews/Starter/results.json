@@ -1,0 +1,14 @@
+{
+  "runtime": {
+    "checks": 83,
+    "failures": 0,
+    "screenshots": 8,
+    "engine": "5.9"
+  },
+  "restart": {
+    "checks": 7,
+    "failures": 0,
+    "screenshots": 1
+  },
+  "run": "verify-E6y2XMzp"
+}

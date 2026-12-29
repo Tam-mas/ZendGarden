@@ -1,0 +1,78 @@
+{
+  "surfaces": {
+    "StarterMeadow0": "Meadow",
+    "StarterMeadow1": "Meadow",
+    "StarterMeadow2": "Meadow",
+    "StarterMeadow3": "Meadow"
+  },
+  "areas_cm": [
+    [
+      -710.0,
+      -180.0,
+      -580.0,
+      40.0
+    ],
+    [
+      -140.0,
+      360.0,
+      -760.0,
+      -460.0
+    ],
+    [
+      390.0,
+      810.0,
+      -660.0,
+      -240.0
+    ],
+    [
+      -900.0,
+      -650.0,
+      -780.0,
+      450.0
+    ],
+    [
+      -900.0,
+      -70.0,
+      500.0,
+      870.0
+    ],
+    [
+      -590.0,
+      -250.0,
+      330.0,
+      470.0
+    ],
+    [
+      350.0,
+      850.0,
+      250.0,
+      500.0
+    ]
+  ],
+  "meshes": [
+    {
+      "key": "StarterMeadow0",
+      "source": "Meadow0",
+      "triangles": 33286,
+      "removed": 31738
+    },
+    {
+      "key": "StarterMeadow1",
+      "source": "Meadow1",
+      "triangles": 29394,
+      "removed": 32046
+    },
+    {
+      "key": "StarterMeadow2",
+      "source": "Meadow2",
+      "triangles": 47099,
+      "removed": 18949
+    },
+    {
+      "key": "StarterMeadow3",
+      "source": "Meadow3",
+      "triangles": 53269,
+      "removed": 8875
+    }
+  ]
+}

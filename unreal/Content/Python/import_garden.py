@@ -10,6 +10,7 @@ editor=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
 graph=u.MaterialEditingLibrary
 layout=json.loads((root/'Content/Garden/layout.json').read_text())
+layout['surfaces'].update(json.loads((root/'Content/Garden/starter_lawn.json').read_text())['surfaces'])
 editor.make_directory(target)
 
 def imported(path):

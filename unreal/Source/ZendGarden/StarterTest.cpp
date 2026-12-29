@@ -1,0 +1,201 @@
+#include "StarterCharacter.h"
+#include "StarterFile.h"
+#include "GardenMode.h"
+#include "Camera/CameraComponent.h"
+#include "Components/BoxComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "Engine/World.h"
+#include "UnrealClient.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "HAL/FileManager.h"
+#include "InputKeyEventArgs.h"
+using namespace Zend::Starter;
+void AStarterCharacter::Check(bool Condition,const TCHAR* Name) {
+    ++TestChecks;
+    if(Condition){UE_LOG(LogTemp,Display,TEXT("Starter PASS: %s"),Name);}
+    else {++TestFailures;UE_LOG(LogTemp,Error,TEXT("Starter FAIL: %s"),Name);}
+}
+void AStarterCharacter::TestShot(const TCHAR* Name,FVector At,FVector Subject) {
+    GetCharacterMovement()->StopMovementImmediately();GetCharacterMovement()->DisableMovement();
+    SetActorLocation(At-FVector(0,0,74));if(auto* PC=Cast<APlayerController>(GetController()))PC->SetControlRotation((Subject-At).Rotation());
+    TestPendingShot=TestFolder/(FString(Name)+TEXT(".png"));TestTicks=0;TestTime=0;Reach=false;
+}
+void AStarterCharacter::TestTick(float Delta) {
+    TestTime+=Delta;
+    if(Growth.Advance(Delta))RenderPlants();
+    auto Next=[&](){++TestStep;TestTime=0;};
+    auto Place=[&](FVector At){GetCharacterMovement()->StopMovementImmediately();SetActorLocation(At);GetCharacterMovement()->SetMovementMode(MOVE_Walking);};
+    auto Do=[&](int T,float X,float Y){SetTool(T);Target=FVector(X,Y,Garden.Height(X,Y));Reach=true;const bool Did=Action();if(Did)Changed();return Did;};
+    if(Elapsed>240){Check(false,TEXT("Runtime timeout"));FPlatformMisc::RequestExit(false);return;}
+    if(!TestPendingShot.IsEmpty()) {
+        if(TestTime<2)return;
+        if(!TestTicks){FScreenshotRequest::RequestScreenshot(TestPendingShot,true,false);TestTicks=1;return;}
+        if(IFileManager::Get().FileSize(*TestPendingShot)>1000){++TestScreens;TestPendingShot.Empty();TestTime=0;return;}
+        if(TestTime>15){Check(false,TEXT("Screenshot written"));TestPendingShot.Empty();TestTime=0;}
+        return;
+    }
+    if(TestResume){
+        if(TestStep==0){
+            if(TestTime<2)return;
+            Check(!ProtectSave,TEXT("Restart opens the valid starter save"));
+            Check(Garden.Current.Orders==1&&Garden.Current.Coins==60,TEXT("Restart retains the earned economy and request progress"));
+            Check(Garden.Current.Plants.size()==6&&Garden.Current.Stored.empty(),TEXT("Restart retains all plants after container replanting"));
+            Check(Garden.Current.Props.size()==1&&Garden.Current.Props[0].Kind==1,TEXT("Restart rebuilds the purchased chair"));
+            Check(Garden.Current.Terrain[0]==20&&Garden.Current.Paths.size()==1,TEXT("Restart rebuilds shaped terrain and the raked path"));
+            Check(FVector::Dist2D(GetActorLocation(),FVector(350,-500,0))<1,TEXT("Restart restores the saved player position"));
+            Check(PropColliders.Num()==1&&TerrainColliders.Num()==16,TEXT("Restart rebuilds physical collision"));
+            TestShot(TEXT("StarterResume"),FVector(-210,-660,250),FVector(-450,-390,40));Next();return;
+        }
+        const FString Report=FString::Printf(TEXT("{\"checks\":%d,\"failures\":%d,\"screenshots\":%d}\n"),TestChecks,TestFailures,TestScreens);
+        FFileHelper::SaveStringToFile(Report,*(TestFolder/TEXT("starter-resume.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+        UE_LOG(LogTemp,Display,TEXT("Starter restart ready. %d checks, %d failures."),TestChecks,TestFailures);FPlatformMisc::RequestExit(false);return;
+    }
+    auto* PC=Cast<APlayerController>(GetController());
+    auto Key=[&](FKey K,bool Down){PC->InputKey(FInputKeyEventArgs::CreateSimulated(K,Down?IE_Pressed:IE_Released,Down?1.f:0.f));};
+    if(TestStep>=16&&TestStep<=27){Aim();ReadInput(Delta);}
+    switch(TestStep) {
+    case 0:
+        if(TestTime<2)return;
+        Check(GetController()&&Cast<AStarterHUD>(Cast<APlayerController>(GetController())->GetHUD()),TEXT("Starter character possessed and HUD active"));
+        Check(TerrainColliders.Num()==16&&PropColliders.Num()==1,TEXT("Starter terrain and free pot collision built"));
+        Check(Batches.Num()>=80,TEXT("Botanical stage meshes available"));
+        Place(FVector(-800,850,92));GetCharacterMovement()->MaxWalkSpeed=320;TestStartX=GetActorLocation().X;Next();break;
+    case 1:
+        if(TestTime<1.5f){AddMovementInput(FVector::ForwardVector,1);return;}
+        Check(GetActorLocation().X-TestStartX>400&&GetActorLocation().X-TestStartX<505,TEXT("Walking travels at Godot 3.2 m/s"));
+        Place(FVector(-800,850,92));GetCharacterMovement()->MaxWalkSpeed=550;TestStartX=GetActorLocation().X;Next();break;
+    case 2:
+        if(TestTime<1.2f){AddMovementInput(FVector::ForwardVector,1);return;}
+        Check(GetActorLocation().X-TestStartX>530&&GetActorLocation().X-TestStartX<680,TEXT("Sprint travels at Godot 5.5 m/s"));
+        Place(FVector(-500,850,92));TestTicks=0;TestPeak=0;Next();break;
+    case 3:
+        TestPeak=FMath::Max(TestPeak,float(GetActorLocation().Z));
+        if(TestTicks==0&&TestTime>.1){Jump();TestTicks=1;}
+        if(TestTicks==1&&TestTime>.32){StopJumping();Jump();TestTicks=2;}
+        if(TestTicks==2&&TestTime>.55){StopJumping();Jump();TestTicks=3;}
+        if(TestTime<2.2f)return;
+        Check(TestPeak>240&&TestPeak<340,TEXT("Double jump rises and rejects a third jump"));
+        Check(GetCharacterMovement()->IsMovingOnGround()&&JumpCurrentCount==0,TEXT("Landing restores the jump count"));StopJumping();
+        Place(FVector(-330,-83,92));GetCharacterMovement()->MaxWalkSpeed=320;Next();break;
+    case 4:
+        if(TestTime<1.2){AddMovementInput(FVector::ForwardVector,1);return;}
+        Check(GetActorLocation().X>-200&&GetActorLocation().X<-168,TEXT("Capsule cannot walk through the birdbath"));
+        Place(FVector(-845,650,92));TestPeak=0;Next();break;
+    case 5:
+        TestPeak=FMath::Max(TestPeak,float(GetActorLocation().Z));
+        if(TestTime<1.15){AddMovementInput(FVector::ForwardVector,1);return;}
+        Check(GetActorLocation().X>-540&&TestPeak>113,TEXT("Character climbs the shallow practice ramp"));
+        Place(FVector(-500,650,92));TestPeak=0;Next();break;
+    case 6:
+        TestPeak=FMath::Max(TestPeak,float(GetActorLocation().Z));
+        if(TestTime<1.1){AddMovementInput(FVector::ForwardVector,1);return;}
+        Check(GetActorLocation().X>-210&&TestPeak>115,TEXT("Character steps over the three practice steps"));
+        Place(FVector(-750,-400,92));Garden.New();Seed=1;
+        Check(Do(1,-500,-400)&&Do(1,-420,-400),TEXT("Plant tool creates two cosmos in the sunny bed"));
+        Check(!Do(1,-500,-400),TEXT("Plant tool rejects occupied layer"));
+        Check(Do(2,-460,-400),TEXT("Water tool wets soil and fills reserves"));
+        Check(Save(),TEXT("First starter save written"));
+        TestShot(TEXT("StarterYoung"),FVector(-740,-350,185),FVector(-455,-390,35));Next();break;
+    case 7:
+        Garden.Morning();Changed(true);
+        Check(FMath::IsNearlyEqual(Garden.Current.Plants[3].Age,1.2f),TEXT("Morning applies the original wet soil growth rate"));
+        Check(Growth.Shown[3]<Fraction(Garden.Current.Plants[3]),TEXT("Growth animation starts from the previous displayed age"));
+        TestShot(TEXT("StarterGrowing"),FVector(-740,-350,185),FVector(-455,-390,35));Next();break;
+    case 8:
+        if(TestTime<6.2)return;
+        Check(FMath::IsNearlyEqual(Growth.Shown[3],Fraction(Garden.Current.Plants[3])),TEXT("Smooth growth reaches the exact model value"));
+        for(int N=0;N<36&&!Garden.Ready(Garden.Current.Plants[3]);++N){Do(2,-460,-400);Garden.Morning();}
+        Sync();Check(Garden.Ready(Garden.Current.Plants[3])&&Garden.Ready(Garden.Current.Plants[4]),TEXT("Care loop reaches maturity without accelerated prototype rates"));
+        TestShot(TEXT("StarterMature"),FVector(-740,-350,185),FVector(-455,-390,35));Next();break;
+    case 9: {
+        Check(Do(4,-460,-400)&&Garden.Current.Basket[1]==2,TEXT("Gather fills the basket with both mature cosmos"));
+        Check(!Do(4,-460,-400)&&Garden.Current.Basket[1]==2,TEXT("Repeat gather cannot duplicate produce"));
+        Check(Garden.Current.Plants[3].Age==2.5f,TEXT("Gather removes 1.5 days of maturity for regrowth"));
+        Check(Do(3,-500,-400)&&Garden.Current.Plants[3].Pruned==1&&Garden.Current.Plants[3].Stress<.46f,TEXT("Pruning relieves stress and changes the rendered plant"));
+        MenuAction(TEXT("deliver"));Check(Garden.Current.Orders==1&&Garden.Current.Coins==104,TEXT("Basket menu delivers Hazel's first order"));
+        Seed=20;Check(Do(1,-700,-410),TEXT("Plant tool fills a compact container"));const int UID=Garden.Current.Plants.back().UID;
+        Place(FVector(-850,-350,92));Do(5,-700,-410);Target=FVector(-700,-300,0);BuildYaw=90;
+        Check(Action()&&Garden.Current.Plants.back().Y==-300,TEXT("Move tool carries a pot and its living plant"));Sync();
+        Check(Do(6,-700,-300)&&Garden.Current.Stored.size()==1,TEXT("Packing a planted pot stores the plant"));
+        StoredIndex=0;Target=FVector(-550,-100,2);Check(Action()&&Garden.Current.Plants.back().UID==UID,TEXT("Stored plant replants with the same identity"));Sync();
+        const auto Before=Encode(Garden.Current);Menu=true;MenuAction(TEXT("buy1"));Target=FVector(-500,-400,2);Reach=true;
+        Check(!Action()&&Encode(Garden.Current)==Before,TEXT("Invalid shop placement spends nothing"));Cancel();Check(Encode(Garden.Current)==Before,TEXT("Cancelling purchase changes no state"));
+        Menu=true;MenuAction(TEXT("buy1"));Target=FVector(500,400,0);Reach=true;Check(Action()&&Garden.Current.Coins==59,TEXT("Chair placement charges the exact price"));Changed();
+        Place(FVector(300,400,92));GetCharacterMovement()->MaxWalkSpeed=320;Next();break;
+    }
+    case 10:
+        if(TestTime<1.1){AddMovementInput(FVector::ForwardVector,1);return;}
+        Check(GetActorLocation().X>410&&GetActorLocation().X<442,TEXT("Purchased chair blocks the character"));
+        Do(5,500,400);Target=FVector(650,400,0);BuildYaw=45;Check(Action(),TEXT("Purchased chair can be rotated and moved"));Changed();
+        Check(Do(6,650,400)&&Garden.Current.Coins==104,TEXT("Packing refunds the chair in full"));
+        // Exercise every shop object through the same placement/render/packing route.
+        for(int K=0;K<ObjectCount;++K){Menu=true;MenuAction(FName(*FString::Printf(TEXT("buy%d"),K)));Target=FVector(650,400,0);Reach=true;Check(Action(),TEXT("Shop object purchases on valid lawn"));Sync();Check(PropColliders.Num()==int(Garden.Current.Props.size()),TEXT("Shop collision matches placed objects"));Check(Do(6,650,400),TEXT("Shop object packs safely"));}
+        Check(Garden.Current.Coins==104,TEXT("All six shop refunds balance"));
+        Menu=true;MenuAction(TEXT("buy1"));Target=FVector(650,400,0);Reach=true;Check(Action(),TEXT("Chair retained for the starter garden"));Changed();
+        OpenMenu(1);TestShot(TEXT("StarterShop"),FVector(420,230,190),FVector(650,400,70));Next();break;
+    case 11: {
+        if(Menu)OpenMenu();Place(FVector(350,-500,92));
+        Check(Do(8,490,-560)&&Do(8,490,-560),TEXT("Hoe raises the bounded practice square"));
+        Check(!Do(8,490,-560),TEXT("Hoe prevents unsafe neighbouring height differences"));
+        FHitResult Hit;FCollisionQueryParams Params;Params.AddIgnoredActor(this);
+        Check(GetWorld()->LineTraceSingleByChannel(Hit,FVector(490,-560,200),FVector(490,-560,-50),ECC_Visibility,Params)&&FMath::IsNearlyEqual(float(Hit.ImpactPoint.Z),20.f,.2f),TEXT("Terrain collision matches the raised visual surface"));
+        Check(Do(7,400,-100)&&Garden.OnPath(400,-100),TEXT("Rake makes a protected path and earns petals"));
+        const auto Before=Encode(Garden.Current);Check(Garden.Undo()&&!Garden.OnPath(400,-100),TEXT("Undo restores terrain/path state and economy"));Garden.Rake(400,-100);Check(Encode(Garden.Current)==Before,TEXT("Repeating undone action gives identical state"));Sync();
+        Check(Save(),TEXT("Progress save creates a valid previous backup"));
+        const auto Saved=Encode(Garden.Current);Garden.Morning();Check(Save(),TEXT("Subsequent save updates backup"));
+        Check(FFileHelper::SaveStringToFile(TEXT("damaged-test-save"),*SaveFile),TEXT("Disposable damaged-save fixture written"));
+        Check(!Save()&&ProtectSave,TEXT("Invalid existing save is protected from overwrite"));
+        Check(RestoreBackup()&&Encode(Garden.Current)==Saved,TEXT("Backup recovery restores exact progress"));
+        FString Original;FFileHelper::LoadFileToString(Original,*(SaveFile+TEXT(".replaced")));Check(Original==TEXT("damaged-test-save"),TEXT("Recovery retains the replaced file"));
+        FString Bytes;State Loaded;FFileHelper::LoadFileToString(Bytes,*SaveFile);Check(Decode(TCHAR_TO_UTF8(*Bytes),Loaded)&&Encode(Loaded)==Saved,TEXT("Fresh decoder reloads the saved garden exactly"));
+        Garden.Current=Loaded;Sync();MenuAction(TEXT("motion"));Check(Garden.Current.ReducedMotion,TEXT("Reduced-motion preference is applied"));MenuAction(TEXT("motion"));
+        Place(FVector(-80,-280,92));Sit();Check(Seated&&GetCharacterMovement()->MovementMode==MOVE_None,TEXT("Bench sitting stops movement"));Check(Eye->GetComponentLocation().Z<140,TEXT("Sitting lowers the viewpoint to seated eye height"));Sit();Check(!Seated&&GetCharacterMovement()->MovementMode==MOVE_Walking,TEXT("Standing restores character movement"));
+        TestShot(TEXT("StarterTerrain"),FVector(300,-780,320),FVector(570,-470,0));Next();break;
+    }
+    case 12:
+        Garden.Current.Rain=true;Garden.Current.Dusk=false;Sync();TestShot(TEXT("StarterRain"),FVector(-800,-680,260),FVector(-280,-340,60));Next();break;
+    case 13:
+        Garden.Current.Rain=false;Garden.Current.Dusk=true;Sync();TestShot(TEXT("StarterDusk"),FVector(-630,290,205),FVector(20,-85,80));Next();break;
+    case 14:
+        OpenMenu(3);TestShot(TEXT("StarterGuide"),FVector(-700,-300,220),FVector(-450,-390,30));Next();break;
+    case 15:
+        Key(EKeys::Tab,true);Next();break;
+    case 16:
+        if(TestTime<.15)return;Check(!Menu,TEXT("Tab input closes the garden book"));Key(EKeys::Tab,false);Key(EKeys::Nine,true);Next();break;
+    case 17:
+        if(TestTime<.15)return;Check(Tool==8,TEXT("Number-key input selects the hoe"));Key(EKeys::Nine,false);Key(EKeys::R,true);Next();break;
+    case 18:
+        if(TestTime<.15)return;Check(!HoeRaise,TEXT("R input switches the hoe direction"));Key(EKeys::R,false);Key(EKeys::Two,true);Next();break;
+    case 19:
+        if(TestTime<.15)return;Check(Tool==1,TEXT("Number-key input selects planting"));Key(EKeys::Two,false);Key(EKeys::LeftControl,true);Place(FVector(-800,850,92));PC->SetControlRotation(FRotator::ZeroRotator);Next();break;
+    case 20:
+        if(TestTime<.4)return;Check(GetCharacterMovement()->MaxWalkSpeed==90&&Eye->GetRelativeLocation().Z<0,TEXT("Ctrl input kneels and slows movement"));Key(EKeys::LeftControl,false);Key(EKeys::W,true);TestStartX=GetActorLocation().X;Next();break;
+    case 21:
+        if(TestTime<1)return;Check(GetActorLocation().X-TestStartX>240,TEXT("W input moves the character through the real control handler"));Key(EKeys::W,false);Key(EKeys::Tab,true);Next();break;
+    case 22:
+        if(TestTime<.15)return;Check(Menu,TEXT("Tab input opens the garden book"));Key(EKeys::Tab,false);
+        Cast<AStarterHUD>(PC->GetHUD())->NotifyHitBoxClick(TEXT("tab0"));Cast<AStarterHUD>(PC->GetHUD())->NotifyHitBoxClick(TEXT("seed24"));
+        Check(!Menu&&Tool==1&&Seed==24,TEXT("HUD button events select seeds and resume control"));Next();break;
+    case 23:
+        Place(FVector(-750,-400,92));PC->SetControlRotation((FVector(-600,-400,2)-Eye->GetComponentLocation()).Rotation());Seed=0;Key(EKeys::LeftMouseButton,true);Next();break;
+    case 24:
+        if(TestTime<.8)return;Check(Garden.Current.Plants.size()==7,TEXT("Held mouse input plants once on traced soil without duplicates"));Key(EKeys::LeftMouseButton,false);Key(EKeys::Three,true);Next();break;
+    case 25:
+        if(TestTime<.15)return;Check(Tool==2&&Reach,TEXT("Water key and world trace select reachable soil"));Key(EKeys::Three,false);Key(EKeys::LeftMouseButton,true);Next();break;
+    case 26:
+        if(TestTime<.8)return;Check(Garden.Current.Plants.back().Water==2,TEXT("Held mouse input waters the targeted plant"));Key(EKeys::LeftMouseButton,false);Key(EKeys::Tab,true);Next();break;
+    case 27:
+        if(TestTime<.15)return;Check(Menu,TEXT("Menu remains usable after gardening inputs"));Key(EKeys::Tab,false);Next();break;
+    case 28: {
+        Check(TestScreens==8,TEXT("All eight starter screenshots captured"));
+        const FString Report=FString::Printf(TEXT("{\"checks\":%d,\"failures\":%d,\"screenshots\":%d,\"engine\":\"5.9\"}\n"),TestChecks,TestFailures,TestScreens);
+        FFileHelper::SaveStringToFile(Report,*(TestFolder/TEXT("starter-results.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+        UE_LOG(LogTemp,Display,TEXT("Starter ready. %d checks, %d failures, %d screenshots."),TestChecks,TestFailures,TestScreens);
+        ++TestStep;FPlatformMisc::RequestExit(false);break;
+    }
+    default:break;
+    }
+}
