@@ -1,0 +1,12 @@
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+*.sln
+*.xcworkspace
+*.xcodeproj
+*.uasset
+*.umap
+Authoring/Work/
+*.blend

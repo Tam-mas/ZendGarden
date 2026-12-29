@@ -1,0 +1,126 @@
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <vector>
+
+// No wall clock. Growth only advances when the gardener invites another morning.
+namespace Zend
+{
+struct Flower
+{
+    float X, Y;
+    int Kind;
+    float Growth;
+    bool Watered;
+};
+struct Plot
+{
+    std::vector<Flower> Flowers;
+    unsigned Cut=0;
+    int Day=1;
+    bool Rain=false;
+    bool Dusk=false;
+    int Season=0;
+};
+inline float Distance2(float X,float Y,float U,float V)
+{
+    return (X-U)*(X-U)+(Y-V)*(Y-V);
+}
+inline bool Open(float X,float Y)
+{
+    if (std::abs(X)>955 || std::abs(Y)>955) return false;
+    if (Distance2(X,Y,-95,-83)<55*55 || Distance2(X,Y,-35,375)<37*37 ||
+        Distance2(X,Y,115,-390)<38*38 || Distance2(X,Y,800,560)<46*46 ||
+        Distance2(X,Y,600,-960)<40*40 || Distance2(X,Y,-700,-900)<40*40)
+        return false;
+    if (std::abs(X-65)<65 && std::abs(Y+280)<112) return false;
+    for (int A : {79,403})
+        for (int B : {130,386})
+            if (Distance2(X,Y,float(A),float(B))<18*18) return false;
+    return true;
+}
+inline bool Bed(float X,float Y)
+{
+    return Open(X,Y) && std::abs(Y-(127+92*std::sin(X*.0043f+.64f)))>58;
+}
+struct Garden
+{
+    Plot Current;
+    std::vector<Plot> History;
+    static constexpr int Capacity=256;
+    void Before()
+    {
+        if (History.size()==32) History.erase(History.begin());
+        History.push_back(Current);
+    }
+    bool Undo()
+    {
+        if (History.empty()) return false;
+        Current=History.back();
+        History.pop_back();
+        return true;
+    }
+    int Nearest(float X,float Y,float Radius) const
+    {
+        int Found=-1;
+        float Best=Radius*Radius;
+        for (int I=0; I<int(Current.Flowers.size()); I++)
+        {
+            const auto& F=Current.Flowers[I];
+            const float D=Distance2(X,Y,F.X,F.Y);
+            if (D<Best) { Best=D; Found=I; }
+        }
+        return Found;
+    }
+    bool CanPlace(float X,float Y) const
+    {
+        return Bed(X,Y) && Current.Flowers.size()<Capacity && Nearest(X,Y,24)<0;
+    }
+    bool Plant(float X,float Y,int Kind,bool First=true)
+    {
+        if (Kind<0 || Kind>=5 || !CanPlace(X,Y)) return false;
+        if (First) Before();
+        Current.Flowers.push_back({X,Y,Kind,.28f,Current.Rain});
+        return true;
+    }
+    bool Water(float X,float Y,bool First=true)
+    {
+        bool Any=false;
+        for (auto& F:Current.Flowers)
+            if (!F.Watered && Distance2(X,Y,F.X,F.Y)<76*76)
+            {
+                if (!Any && First) Before();
+                F.Watered=true; Any=true;
+            }
+        return Any;
+    }
+    bool Lift(float X,float Y)
+    {
+        const int I=Nearest(X,Y,46);
+        if (I<0) return false;
+        Before();Current.Flowers.erase(Current.Flowers.begin()+I);return true;
+    }
+    bool Prune(int I)
+    {
+        if (I<0 || I>3 || (Current.Cut & (1u<<I))) return false;
+        Before();Current.Cut|=1u<<I;return true;
+    }
+    int Perch() const
+    {
+        for (int I=0; I<4; I++) if (!(Current.Cut & (1u<<I))) return I;
+        return -1;
+    }
+    void Morning()
+    {
+        Before();
+        Current.Day++;Current.Dusk=false;
+        if ((Current.Day-1)%12==0) Current.Season=(Current.Season+1)%4;
+        for (auto& F:Current.Flowers)
+        {
+            F.Growth=std::min(1.f,F.Growth+((F.Watered || Current.Rain)?.36f:.18f));
+            F.Watered=Current.Rain;
+        }
+    }
+};
+}
