@@ -2,10 +2,12 @@
 
 A first-person Unreal Engine 5.7 prototype in a 20 × 20 metre lakeside garden. Try planting a strip of lavender, then sit down and see how much of the maple you would like to keep.
 
-![Spring study with the wren on the birdbath](Previews/Spring.jpg)
-![Autumn study with lanterns on the slate walk](Previews/Autumn.jpg)
+![Spring in Unreal Engine](Previews/UnrealSpring.jpg)
+![Autumn rain in Unreal Engine](Previews/UnrealAutumnRain.jpg)
 
-These are Blender Cycles renders of the source geometry at 1280 × 720 with separate lighting and a depth haze pass. The standalone simulation and asset validator pass on Linux; Blender 5.2.2 rendered the studies with OptiX on an RTX 5070 Ti and RTX 3060. The module and importer have also been built and the disposable capture sequence run with Unreal 5.9 on Linux. Interactive controls, audio and longer play sessions still need a desktop playtest.
+These are actual Unreal 5.9 game-camera captures on the RTX 5070 Ti, reduced from 2560 × 1440 for this page. The five-scene run also covers the [winter bench](Previews/WinterBench.jpg), [summer pergola](Previews/SummerPergola.jpg) and [birdbath close-up](Previews/BirdbathClose.jpg). See the [scene test report](Previews/Scenes.md) for settings, gameplay checks and measured performance. Interactive controls, audio and longer play sessions still need a desktop playtest.
+
+The earlier [spring](Previews/Spring.jpg) and [autumn](Previews/Autumn.jpg) source studies are Blender Cycles renders with separate lighting and a depth haze pass. Blender 5.2.2 rendered those studies using OptiX on the RTX 5070 Ti and RTX 3060.
 
 ## First launch on Linux
 
@@ -25,7 +27,19 @@ From the unreal directory, run `./garden.sh verify` in a graphical session. The 
 
 Each run gets its own local `Saved/verify-*` directory. Check the Blender device list in blender.log and the Vulkan adapter in engine.log. Birdbath.png is the Blender render. Spring.png and AutumnRain.png come from the game camera, with the HUD hidden. The second view follows a planting, watering, morning advance, maple cut and a switch to autumn rain at dusk. The checker reports the actual image dimensions, which can be smaller than requested on a small display.
 
-The timing lines measure 180 consecutive game frames after a warm-up at each fixed viewpoint. They report average frames per second and the 95th percentile frame interval. They include any frame cap, CPU stalls and shader compilation. Use them for an initial comparison only. These are local logs and images, with no automatic upload.
+The timing lines measure 600 consecutive game frames after an eight-second warm-up at each fixed viewpoint. Render scale, VSync and frame cap are logged alongside the timings. They report average frames per second and the 95th percentile frame interval. They include any frame cap, CPU stalls and shader compilation. Use them for an initial comparison only. These are local logs and images, with no automatic upload.
+
+Add `-ZendScenes` to `verify` or `capture` to include three more views: a winter view from the bench with bare trees and resting flower borders, a summer view beneath the pergola, and a close birdbath study. The expanded sequence also checks transplant undo, preview cancellation without changing the plot, seasonal border visibility and the return to clear weather. All scenes use a disposable plot.
+
+On the tested dual-GPU Linux desktop, the RTX 5070 Ti can render offscreen while the RTX 3060 presents the desktop window. For the five-scene run:
+
+```bash
+UE_ROOT=/media/biggie/500/ZendGarden/Engines/UE_5.9 \
+BLENDER=/home/biggie/Downloads/blender-5.2.2-linux-x64/blender \
+MESA_VK_DEVICE_SELECT=10de:2c05 \
+./garden.sh verify -RenderOffScreen -ZendScenes \
+  '-ExecCmds=r.ScreenPercentage 100,r.VSync 0,t.MaxFPS 0'
+```
 
 ## A first visit
 
@@ -37,6 +51,7 @@ The timing lines measure 180 consecutive game frames after a warm-up at each fix
 | 6, hold left mouse | Water a patch. Watered plants grow faster the following morning. |
 | 7, click | Lift one of your own plants. The established border stays in place. |
 | 8, aim at a maple marker | Hold right mouse to preview removing the bough. Release, then left click to cut. The wren chooses a surviving perch or the pergola. Approach the birdbath and it retreats to the pergola; step back or sit down to let it return. |
+| 9, click | Pick up one of your own plants, preview a new position and click to settle it. Right click or Esc cancels. Growth and water are kept; Z undoes the move. |
 | B | Sit at the bench or return to your last position. Try pruning from here. |
 | G, C, T, R | Next morning, change season, toggle dusk or toggle rain. Twelve mornings advance a season. |
 | Z | Undo up to 32 edits during this visit. |
@@ -63,4 +78,5 @@ To regenerate the botanical library, use a separate ProcThreeTree checkout at co
 2. Plant and water a curve. Check the mature preview leaves the day unchanged. Advance one morning, undo, then reload the garden.
 3. Remove the marked perch while watching from the bench. Try all four cuts and undo. Check the wren reaches the pergola and returns to the maple.
 4. Alternate clear light, rain and dusk. Look for missing material masks, motion trails, harsh exposure and audio clicks.
-5. Run `./garden.sh play -ResX=2560 -ResY=1440 -ExecCmds="stat unit,stat gpu"` after shaders settle. Record internal resolution, GPU model, driver and frame times. The 60 fps goal is a target, not a benchmark result.
+5. Transplant a watered plant with **9**, cancel a preview, then settle it elsewhere and undo. Check its growth and wet patch.
+6. Run `./garden.sh play -ResX=2560 -ResY=1440 -ExecCmds="stat unit,stat gpu"` after shaders settle. Record internal resolution, GPU model, driver and frame times. The 60 fps goal is a target, not a benchmark result.

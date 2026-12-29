@@ -119,6 +119,22 @@ struct Garden
         }
         return Any;
     }
+    bool CanMove(int Index,float X,float Y) const
+    {
+        if (Index<0 || Index>=int(Current.Flowers.size()) || !Bed(X,Y)) return false;
+        for (int I=0; I<int(Current.Flowers.size()); ++I)
+            if (I!=Index && Distance2(X,Y,Current.Flowers[I].X,Current.Flowers[I].Y)<24*24) return false;
+        return true;
+    }
+    bool Move(int Index,float X,float Y)
+    {
+        if (!CanMove(Index,X,Y)) return false;
+        auto& F=Current.Flowers[Index];
+        if (Distance2(X,Y,F.X,F.Y)<1) return false;
+        Before();
+        F.X=X; F.Y=Y;
+        return true;
+    }
     bool Lift(float X,float Y)
     {
         const int I=Nearest(X,Y,46);

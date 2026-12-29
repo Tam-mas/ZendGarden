@@ -1,3 +1,13 @@
+### [2026-12-29 22:00] Added
+
+**Tech:** In Season transplant tool, material detail and five-scene Unreal verification.
+
+**Dev:** Add tool 9 with an immutable move preview, matching wet-soil preview, cancellation and undo while preserving growth and watering state. Cover invalid moves in standalone tests and rendered preview restoration in the disposable capture sequence. Add stable per-instance ProcThreeTree leaf variation, texture-driven surface roughness, translucent fading birdbath ripples, seasonal sun elevation and winter rest for established flowering borders. Expand capture coverage to spring, autumn rain, winter bench, summer pergola and birdbath close-up. Record 600-frame timings, render scale, VSync and frame cap; retain the separate strict performance gate. Build and import passed on Unreal 5.9.0, and all five 2560 × 1440 captures and gameplay assertions passed on the RTX 5070 Ti. Native uncapped averages ranged from 41.16 to 97.47 FPS; the 60 FPS / p95 16.67 ms target remains unmet across the garden. Add actual Unreal previews and a reproducible scene report. Human input and audio playtesting remain outstanding.
+
+**Plain:** Move a plant without losing its growth or water, preview its new place and undo freely. Stone and foliage show subtler variation, the birdbath ripple fades gently, and winter opens the view beneath bare trees.
+
+**Why:** Make arranging the garden more forgiving and compare its materials and seasonal atmosphere from several real game viewpoints.
+
 ### [2026-12-29 21:08] Fixed
 
 **Tech:** Unreal 5.9 build, material importer, Linux engine discovery and In Season wildlife.

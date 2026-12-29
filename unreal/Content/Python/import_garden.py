@@ -33,7 +33,8 @@ def surface(key):
     leaf=key.endswith('Leaf')
     sways=leaf or key=='Meadow'
     m.set_editor_property('two_sided',sways or key in ['Pine','Ridge','Water'])
-    m.set_editor_property('blend_mode',u.BlendMode.BLEND_MASKED if leaf else u.BlendMode.BLEND_OPAQUE)
+    m.set_editor_property('blend_mode',u.BlendMode.BLEND_TRANSLUCENT if key=='Ripple' else
+                          u.BlendMode.BLEND_MASKED if leaf else u.BlendMode.BLEND_OPAQUE)
     m.set_editor_property('shading_model',u.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE if sways else u.MaterialShadingModel.MSM_DEFAULT_LIT)
     graph.set_material_usage(m,u.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
     def node(kind,x,y,**props):
@@ -76,9 +77,23 @@ def surface(key):
         tex=constant({'Pine':(.036,.095,.064),'Glow':(1,.61,.21),'Ripple':(.4,.6,.69)}.get(key,(1,1,1)),-1300,0)
     tint=node('VectorParameter',-940,-450,parameter_name='Tint',default_value=u.LinearColor(1,1,1,1))
     base=mul(mul(tex,vc,-930,-80),tint,-640,-80)
+    if leaf:
+        # Shared ProcThreeTree geometry retains small, stable differences between specimens.
+        variation=node('LinearInterpolate',-480,-380,const_a=.88,const_b=1.06)
+        connect(node('PerInstanceRandom',-720,-580),variation,'Alpha')
+        base=mul(base,variation,-250,-80)
     output(base,'BASE_COLOR')
-    output(node('ScalarParameter',-400,260,parameter_name='Roughness',
-        default_value={'Water':.11,'Slate':.38,'Bronze':.31,'Granite':.61}.get(key,.72)),'ROUGHNESS')
+    rough=node('ScalarParameter',-400,260,parameter_name='Roughness',
+        default_value={'Water':.11,'Slate':.38,'Bronze':.31,'Granite':.61}.get(key,.72))
+    if key in ('Slate','Granite','Oak','Bronze','Soil') or key.endswith('Bark'):
+        grain=node('Desaturation',-1020,760)
+        connect(tex,grain,'Input')
+        variation=node('LinearInterpolate',-760,760,const_a=.72,const_b=1.22)
+        connect(grain,variation,'Alpha')
+        rough=mul(rough,variation,-220,300)
+    output(rough,'ROUGHNESS')
+    if key=='Ripple':
+        output(node('ScalarParameter',-420,500,parameter_name='WaveOpacity',default_value=.12),'OPACITY')
     if key in ('Glow','Ripple'):
         output(mul(base,node('ScalarParameter',-670,680,parameter_name='Light',default_value=.2),-270,650),'EMISSIVE_COLOR')
     if sways:

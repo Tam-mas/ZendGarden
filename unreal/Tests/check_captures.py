@@ -1,6 +1,7 @@
 """Check PNG transport and scene changes without any third-party image library."""
 from pathlib import Path
 import struct
+import re
 import sys
 import zlib
 
@@ -33,10 +34,36 @@ def read_frame(path):
     raise ValueError(f'Incomplete PNG in {path}')
 
 
+def check_performance(directory, dimensions):
+    log=(directory/'engine.log').read_text()
+    samples=re.findall(r'In Season timing (Spring|AutumnRain|WinterBench|SummerPergola|BirdbathClose) \| (\d+) frames \| ([\d.]+) fps \| p95 ([\d.]+) ms',log)
+    expected={'Spring','AutumnRain'}
+    if '--scenes' in sys.argv: expected.update(('WinterBench','SummerPergola','BirdbathClose'))
+    if dimensions != (2560,1440) or len(samples)!=len(expected) or {s[0] for s in samples}!=expected:
+        raise ValueError('Performance check needs every requested view at 2560 x 1440')
+    settings=re.findall(r'In Season settings \| screen ([\d.]+) \| vsync ([\d.]+) \| cap ([\d.]+)',log)
+    if len(settings)!=len(expected) or any(tuple(map(float,row))!=(100.,0.,0.) for row in settings):
+        raise ValueError('Performance check needs 100% render scale, VSync off and an uncapped run')
+    for label,frames,fps,p95 in samples:
+        print(f'{label}: {frames} frames, {fps} FPS, p95 {p95} ms')
+        if int(frames)<600 or float(fps)<60 or float(p95)>16.67:
+            raise ValueError(f'{label} did not meet the 60 FPS / p95 16.67 ms target')
+
+
 def check(directory):
     first,second = [read_frame(directory/name) for name in ('Spring.png','AutumnRain.png')]
     if first[0] != second[0] or first[1] == second[1]:
         raise ValueError('Expected two different frames at the same output resolution')
+    if '--scenes' in sys.argv:
+        seen={first[1],second[1]}
+        for name in ('WinterBench.png','SummerPergola.png','BirdbathClose.png'):
+            dims,pixels=read_frame(directory/name)
+            if dims!=first[0] or pixels in seen:
+                raise ValueError(f'Expected a distinct scene at the same resolution: {name}')
+            seen.add(pixels)
+        if 'Verified 5 scenes' not in (directory/'engine.log').read_text():
+            raise ValueError('The scene gameplay assertions did not pass')
+    if '--performance' in sys.argv: check_performance(directory,first[0])
 
 
 if __name__ == '__main__':

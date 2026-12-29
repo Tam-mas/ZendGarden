@@ -22,6 +22,7 @@
 #include "Misc/Parse.h"
 #include "HAL/PlatformMisc.h"
 #include "HAL/PlatformTime.h"
+#include "HAL/IConsoleManager.h"
 #include "UnrealClient.h"
 #include "Modules/ModuleManager.h"
 #include "Misc/Paths.h"
@@ -35,7 +36,7 @@ namespace
 const TCHAR* const Seeds[] = {TEXT("DaisyLeaf"), TEXT("CosmosLeaf"), TEXT("GrassLeaf"),
                               TEXT("FernLeaf"), TEXT("LavenderLeaf")};
 const TCHAR* const Tools[] = {TEXT("Oxeye daisy"), TEXT("Cosmos"), TEXT("Forest grass"),
-    TEXT("Painted fern"), TEXT("Lavender"), TEXT("Water"), TEXT("Lift"), TEXT("Secateurs")};
+    TEXT("Painted fern"), TEXT("Lavender"), TEXT("Water"), TEXT("Lift"), TEXT("Secateurs"), TEXT("Transplant")};
 FString PlotPath() { return FPaths::ProjectSavedDir()/TEXT("SaveGames/InSeason.plot"); }
 FVector Position(const TArray<TSharedPtr<FJsonValue>>& Row)
 {
@@ -85,6 +86,7 @@ ASeasonPawn::Batch* ASeasonPawn::MakeBatch(const FString& Key)
     if (!Mat) Mat=UMaterialInstanceDynamic::Create(Origin,this);
     B->SetMaterial(0,Mat);
     if (Key==TEXT("Drop") || Key==TEXT("Ripple")) B->SetCastShadow(false);
+    B->InstancingRandomSeed=156;
     return B;
 }
 
@@ -238,7 +240,8 @@ void ASeasonPawn::Sky()
 {
     const auto& P=Garden.Current;
     const bool Late=P.Dusk;
-    Sun->SetWorldRotation(FRotator(Late ? -5 : -35, Late ? -118 : -67,0));
+    const float SunHeight=P.Season==3 ? -19.f : P.Season==1 ? -48.f : -35.f;
+    Sun->SetWorldRotation(FRotator(Late ? -5.f : SunHeight, Late ? -118 : -67,0));
     Sun->SetIntensity((Late ? 1.15f : 7.f)*(P.Rain ? .42f : 1.f));
     Sun->SetLightColor(Late ? FLinearColor(1,.48f,.26f) : FLinearColor(1,.88f,.71f));
     Mist->SetFogDensity(P.Rain ? .065f : .027f);
@@ -289,6 +292,9 @@ void ASeasonPawn::Refresh()
         if (F.Watered) Wet->AddInstance(FTransform(Twist,At,FVector(.58)));
     }
     const bool Leaves=P.Season!=3;
+    // Established flowering borders rest in winter; player plants remain visible and editable.
+    for (const TCHAR* Key:{TEXT("DaisyLeaf"),TEXT("CosmosLeaf"),TEXT("LavenderLeaf")})
+        Beds[Key]->SetVisibility(Leaves);
     for (const TCHAR* Key:{TEXT("CherryLeaf"),TEXT("WillowLeaf"),TEXT("MapleLeaf")})
         Beds[Key]->SetVisibility(Leaves);
     for (int32 I=0; I<Forks.Num(); ++I)
@@ -342,7 +348,10 @@ void ASeasonPawn::Visit(float Delta)
     Birds->SetVolumeMultiplier(Drinking ? .21f : .001f);
     auto* Wave=Beds[TEXT("Ripple")];
     Wave->SetVisibility(Drinking || Garden.Current.Rain);
-    const double Size=.08+.9*FMath::Fmod(Clock*.61f,1.f);
+    const float Phase=FMath::Fmod(Clock*.61f,1.f);
+    const double Size=.08+.9*Phase;
+    Surfaces[TEXT("M_Ripple")]->SetScalarParameterValue(TEXT("WaveOpacity"),
+        .24f*(1.f-Phase)*(1.f-Phase)*FMath::Min(1.f,Phase*12.f));
     const FTransform Ring(FRotator::ZeroRotator,FVector(-95,-83,96.6),FVector(Size));
     if (!Wave->GetInstanceCount()) Wave->AddInstance(Ring);
     else Wave->UpdateInstanceTransform(0,Ring,false,true,true);
@@ -410,9 +419,13 @@ void ASeasonPawn::Tend(APlayerController* PC)
     if (Tap(EKeys::H)) Quiet=!Quiet;
     if (Tap(EKeys::F1)) { Quiet=false; Guide=Guide>0 ? 0 : 25; }
     const FKey Keys[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,
-                       EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight};
-    for (int I=0; I<8; ++I) if (Tap(Keys[I])) { Tool=I; Stroke=false; StrokeTargetValid=false; Quiet=false; }
-    const bool Show=!Quiet && PC->IsInputKeyDown(EKeys::RightMouseButton);
+                       EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine};
+    for (int I=0; I<9; ++I) if (Tap(Keys[I]))
+    { Moving=-1; Refresh(); Tool=I; Stroke=false; StrokeTargetValid=false; Quiet=false; }
+    if (Moving>=0 && (Quiet || Tap(EKeys::B) || Tap(EKeys::RightMouseButton) || Tap(EKeys::Escape)
+        || Tap(EKeys::Z) || Tap(EKeys::G) || Tap(EKeys::R) || Tap(EKeys::T) || Tap(EKeys::C)))
+    { Moving=-1; Refresh(); Hint(TEXT("Transplant cancelled")); return; }
+    const bool Show=!Quiet && Tool!=8 && PC->IsInputKeyDown(EKeys::RightMouseButton);
     const int NextPreview=Show && Tool==7 ? Focus : -1;
     const bool NextGrown=Show && Tool<5;
     if (NextPreview!=Preview || NextGrown!=Grown)
@@ -458,6 +471,19 @@ void ASeasonPawn::Tend(APlayerController* PC)
         }
         return;
     }
+    if (Tool==8)
+    {
+        if (!Tap(EKeys::LeftMouseButton) || Seated || !Reach) return;
+        if (Moving<0)
+        {
+            Moving=Garden.Nearest(Target.X,Target.Y,46);
+            Hint(Moving>=0 ? TEXT("Choose open soil    Click to settle    RMB to cancel") : TEXT("Choose a plant you added"));
+        }
+        else if (Garden.Move(Moving,Target.X,Target.Y))
+        { Moving=-1; Changed(); Hint(TEXT("Settled with its growth and water    Z   Undo")); }
+        else Hint(TEXT("Choose open soil with room to grow"));
+        return;
+    }
     if (Seated || !Reach) { StrokeTargetValid=false; return; }
     bool Did=false;
     if (Tool<=5)
@@ -471,6 +497,24 @@ void ASeasonPawn::Tend(APlayerController* PC)
     if (Did) { Stroke=true; Changed(); }
     else if (!Stroke && Tap(EKeys::LeftMouseButton))
         Hint(Tool<5 ? TEXT("Try open soil, away from the path") : TEXT("Aim at a plant you added"));
+}
+
+void ASeasonPawn::MovePreview()
+{
+    if (Moving<0 || Moving>=int(Garden.Current.Flowers.size())) return;
+    const auto& F=Garden.Current.Flowers[Moving];
+    int32 Instance=0;
+    for (int32 I=0; I<Moving; ++I) if (Garden.Current.Flowers[I].Kind==F.Kind) ++Instance;
+    const bool Valid=!Seated && Reach && Garden.CanMove(Moving,Target.X,Target.Y);
+    const FVector At=Valid ? FVector(Target.X,Target.Y,0) : FVector(F.X,F.Y,0);
+    const FRotator Twist(0,F.X*2.3+F.Y,0);
+    Plantings[F.Kind]->UpdateInstanceTransform(Instance,FTransform(Twist,At,FVector(F.Growth)),false,true,true);
+    if (F.Watered)
+    {
+        int32 WetInstance=0;
+        for (int32 I=0; I<Moving; ++I) if (Garden.Current.Flowers[I].Watered) ++WetInstance;
+        Beds[TEXT("Wet")]->UpdateInstanceTransform(WetInstance,FTransform(Twist,At,FVector(.58)),false,true,true);
+    }
 }
 
 void ASeasonPawn::Tick(float Seconds)
@@ -487,6 +531,7 @@ void ASeasonPawn::Tick(float Seconds)
         {
             Look(Delta,PC);
             Tend(PC);
+            MovePreview();
         }
     }
     Visit(Delta);
@@ -503,7 +548,10 @@ void ASeasonPawn::Tick(float Seconds)
 // Run with a fresh plot. Never read or write the player's save in this mode.
 void ASeasonPawn::CaptureStudy()
 {
-    const TCHAR* Label=StudyIndex==0 ? TEXT("Spring") : TEXT("AutumnRain");
+    static const TCHAR* Labels[]={TEXT("Spring"),TEXT("AutumnRain"),TEXT("WinterBench"),
+        TEXT("SummerPergola"),TEXT("BirdbathClose")};
+    const int32 SceneCount=FParse::Param(FCommandLine::Get(),TEXT("ZendScenes")) ? 5 : 2;
+    const TCHAR* Label=Labels[StudyIndex];
     const FString Shot=StudyFolder/(FString(Label)+TEXT(".png"));
     if (WaitingForShot)
     {
@@ -515,27 +563,84 @@ void ASeasonPawn::CaptureStudy()
             return;
         }
         if (StudyIndex==1)
-        {
-            if (GetController() && Eye->IsActive() && Beds[TEXT("Wren")]->GetInstanceCount()==1
+            StudyChecksPassed &= GetController() && Eye->IsActive()
+                && Beds[TEXT("Wren")]->GetInstanceCount()==1
                 && Beds[TEXT("Drop")]->GetInstanceCount()>0 && Garden.Perch()==1
                 && !Beds[TEXT("MapleBark")+Forks[0]]->IsVisible()
-                && Plantings[4]->GetInstanceCount()==1)
-            {
-                UE_LOG(LogTemp,Display,TEXT("In Season ready. Verified rain, planting and pruning."));
-            }
+                && Plantings[4]->GetInstanceCount()==1;
+        if (StudyIndex==2)
+            StudyChecksPassed &= !Beds[TEXT("MapleLeaf")]->IsVisible()
+                && !Beds[TEXT("CherryLeaf")]->IsVisible() && !Beds[TEXT("WillowLeaf")]->IsVisible()
+                && !Beds[TEXT("DaisyLeaf")]->IsVisible() && !Beds[TEXT("CosmosLeaf")]->IsVisible()
+                && !Beds[TEXT("LavenderLeaf")]->IsVisible();
+        if (StudyIndex==3)
+            StudyChecksPassed &= Beds[TEXT("MapleLeaf")]->IsVisible() && !Beds[TEXT("Drop")]->IsVisible()
+                && Beds[TEXT("DaisyLeaf")]->IsVisible() && Beds[TEXT("CosmosLeaf")]->IsVisible();
+        if (StudyIndex==SceneCount-1)
+        {
+            if (StudyChecksPassed)
+            { UE_LOG(LogTemp,Display,TEXT("In Season ready. Verified %d scenes, planting, growth, pruning and transplant undo."),SceneCount); }
+            else
+            { UE_LOG(LogTemp,Error,TEXT("In Season scene assertions failed")); }
             FPlatformMisc::RequestExit(false);
             return;
         }
-        Garden.Plant(-305,-84,4);
-        Garden.Water(-305,-84);
-        Garden.Morning();
-        Garden.Prune(0);
-        Garden.Current.Dusk=true;
-        Garden.Current.Season=2;
-        Garden.Current.Rain=true;
+        ++StudyIndex;
+        auto SetCamera=[this](FVector At,FVector Subject,float Lens)
+        {
+            Eye->SetWorldLocationAndRotation(At,(Subject-At).Rotation());
+            Eye->SetFieldOfView(Lens);
+            Feet=At-FVector(0,0,154);
+        };
+        if (StudyIndex==1)
+        {
+            StudyChecksPassed &= Garden.Plant(-305,-84,4) && Garden.Water(-305,-84);
+            Garden.Morning();
+            StudyChecksPassed &= Garden.Water(-305,-84);
+            Refresh();
+            const auto BeforePreview=Zend::Encode(Garden.Current);
+            Moving=0; Reach=true; Target=FVector(-365,-100,0);
+            MovePreview();
+            FTransform PreviewPlant,PreviewWet;
+            Plantings[4]->GetInstanceTransform(0,PreviewPlant);
+            Beds[TEXT("Wet")]->GetInstanceTransform(0,PreviewWet);
+            StudyChecksPassed &= PreviewPlant.GetLocation().Equals(Target,.01)
+                && PreviewWet.GetLocation().Equals(Target,.01)
+                && Zend::Encode(Garden.Current)==BeforePreview;
+            Moving=-1;
+            Refresh();
+            Plantings[4]->GetInstanceTransform(0,PreviewPlant);
+            Beds[TEXT("Wet")]->GetInstanceTransform(0,PreviewWet);
+            StudyChecksPassed &= PreviewPlant.GetLocation().Equals(FVector(-305,-84,0),.01)
+                && PreviewWet.GetLocation().Equals(FVector(-305,-84,0),.01);
+            const auto BeforeMove=Zend::Encode(Garden.Current);
+            StudyChecksPassed &= Garden.Move(0,-365,-100) && Garden.Undo()
+                && Zend::Encode(Garden.Current)==BeforeMove;
+            StudyChecksPassed &= Garden.Prune(0);
+            Garden.Current.Dusk=true;
+            Garden.Current.Season=2;
+            Garden.Current.Rain=true;
+        }
+        else if (StudyIndex==2)
+        {
+            Garden.Current.Season=3; Garden.Current.Rain=false; Garden.Current.Dusk=false;
+            Seated=true;
+            SetCamera(FVector(65,-280,119),FVector(220,180,155),76);
+        }
+        else if (StudyIndex==3)
+        {
+            Garden.Current.Season=1;
+            Seated=false;
+            SetCamera(FVector(210,260,148),FVector(1100,80,155),68);
+            StudyChecksPassed &= Garden.Move(0,-355,-100);
+        }
+        else if (StudyIndex==4)
+        {
+            Garden.Current.Season=0;
+            SetCamera(FVector(-275,-190,131),FVector(-95,-83,94),58);
+        }
         Refresh();
         Sky();
-        ++StudyIndex;
         WaitingForShot=false;
         FrameTimes.Reset();
         PreviousFrame=0;
@@ -543,16 +648,21 @@ void ASeasonPawn::CaptureStudy()
         return;
     }
     // Exclude setup and screenshot readback. Use real time, not the clamped animation step.
-    if (Clock<5) return;
+    if (Clock<8) return;
     const double Now=FPlatformTime::Seconds();
     if (PreviousFrame>0) FrameTimes.Add((Now-PreviousFrame)*1000.);
     PreviousFrame=Now;
-    if (FrameTimes.Num()<180) return;
+    if (FrameTimes.Num()<600) return;
     FrameTimes.Sort();
     double Total=0;
     for (double Millis:FrameTimes) Total+=Millis;
-    UE_LOG(LogTemp,Display,TEXT("In Season timing %s | 180 frames | %.2f fps | p95 %.2f ms"),
-           Label,180000./FMath::Max(0.001,Total),FrameTimes[170]);
+    UE_LOG(LogTemp,Display,TEXT("In Season timing %s | 600 frames | %.2f fps | p95 %.2f ms"),
+           Label,600000./FMath::Max(0.001,Total),FrameTimes[569]);
+    auto CVar=[](const TCHAR* Name) { auto* V=IConsoleManager::Get().FindConsoleVariable(Name); return V ? V->GetFloat() : -1.f; };
+    UE_LOG(LogTemp,Display,TEXT("In Season settings | screen %.1f | vsync %.0f | cap %.1f"),
+        CVar(TEXT("r.ScreenPercentage")),CVar(TEXT("r.VSync")),CVar(TEXT("t.MaxFPS")));
+    if (FParse::Param(FCommandLine::Get(),TEXT("ZendProfile")))
+        if (auto* PC=Cast<APlayerController>(GetController())) PC->ConsoleCommand(TEXT("profilegpu"));
     WaitingForShot=true;
     FScreenshotRequest::RequestScreenshot(Shot,false,false,false);
 }
@@ -581,14 +691,15 @@ void AGardenHUD::DrawHUD()
     if (P->Guide>0)
     {
         Line(TEXT("WASD  Walk     B  Bench     H  Hide     F1  Guide     Z  Undo"),H*.13f);
-        Line(TEXT("1-5  Plant     6  Water     7  Lift     8  Prune     Hold RMB  Preview"),H*.13f+30*K);
+        Line(TEXT("1-5  Plant   6  Water   7  Lift   8  Prune   9  Transplant   RMB  Preview"),H*.13f+30*K);
         Line(TEXT("G  Next morning     R  Rain     T  Light     C  Season"),H*.13f+60*K);
     }
-    if (!P->Seated && P->Tool<7 && P->Reach)
+    if (!P->Seated && P->Tool!=7 && P->Reach)
     {
         // Project the actual tool footprint onto the bed, without a depth trace per blade.
         const float Radius=P->Tool==5 ? 76 : P->Tool==6 ? 46 : 12;
-        const bool Allowed=P->Tool>=5 || P->Garden.CanPlace(P->Target.X,P->Target.Y);
+        const bool Allowed=P->Tool==8 && P->Moving>=0 ? P->Garden.CanMove(P->Moving,P->Target.X,P->Target.Y) :
+            P->Tool>=5 || P->Garden.CanPlace(P->Target.X,P->Target.Y);
         FVector2D Previous=FVector2D::ZeroVector;
         bool Last=false;
         for (int I=0; I<=40; ++I)
@@ -616,11 +727,15 @@ void AGardenHUD::DrawHUD()
         }
     }
     const bool Valid=P->Tool==7 ? P->Focus>=0 : !P->Seated && P->Reach &&
-        (P->Tool>=5 || P->Garden.CanPlace(P->Target.X,P->Target.Y));
+        (P->Tool==8 ? (P->Moving>=0 ? P->Garden.CanMove(P->Moving,P->Target.X,P->Target.Y) :
+            P->Garden.Nearest(P->Target.X,P->Target.Y,46)>=0) :
+            P->Tool>=5 || P->Garden.CanPlace(P->Target.X,P->Target.Y));
     DrawRect(Ink,W/2-3*K,H/2-3*K,6*K,6*K);
     DrawRect(Valid ? Mint : Paper,W/2-1.6f*K,H/2-1.6f*K,3.2f*K,3.2f*K);
     FString Label=Tools[P->Tool];
-    if (P->Grown) Label=TEXT("Mature size preview");
+    if (P->Moving>=0) Label=P->Reach && P->Garden.CanMove(P->Moving,P->Target.X,P->Target.Y) ?
+        TEXT("Transplant preview    Click to settle    RMB to cancel") : TEXT("Transplant    Choose open soil    RMB to cancel");
+    else if (P->Grown) Label=TEXT("Mature size preview");
     else if (P->Preview>=0) Label=TEXT("Preview only    Release to restore");
     else if (P->Tool==7 && P->Focus>=0) Label=P->Garden.Perch()==P->Focus ?
         TEXT("Wren perch    Hold RMB to preview") : TEXT("Prune bough    Hold RMB to preview");

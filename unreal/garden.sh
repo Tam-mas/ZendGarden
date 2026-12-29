@@ -85,7 +85,11 @@ case "$mode" in
       -ZendSmoke -ZendCapture "-abslog=$log" "-ZendRun=$(basename "$report")" "$@"
     grep -F 'In Season ready' "$log"
     grep -F 'In Season timing' "$log"
-    python3 Tests/check_captures.py "$report" ;;
+    checks=()
+    for arg in "$@"; do
+      if [[ $arg == -ZendScenes ]]; then checks+=(--scenes); fi
+    done
+    python3 Tests/check_captures.py "$report" "${checks[@]}" ;;
   smoke)
     log="$here/Saved/garden-smoke.log"
     rm -f "$log"
