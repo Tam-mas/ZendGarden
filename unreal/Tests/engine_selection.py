@@ -33,6 +33,17 @@ class Selection(unittest.TestCase):
         self.assertEqual(engine.select(str(a/'Engine'),[b],(5,7)), a)
         self.assertEqual(engine.select(str(c),[b],(5,7)), c)
 
+    def test_registered_engines_and_invalid_registry(self):
+        root = self.install(9,0)
+        config = self.base/'Install.ini'
+        config.write_text('[Installations]\nUE_5.9='+str(root)+'\n')
+        self.assertEqual(engine.registered(config), [root])
+        self.assertEqual(engine.select(str(root),engine.registered(config),(5,7)),root)
+        with self.assertRaisesRegex(ValueError, '5.9.0'):
+            engine.select('',engine.registered(config),(5,7))
+        config.write_text('[broken')
+        self.assertEqual(engine.registered(config), [])
+
     def test_no_silent_version_switch(self):
         with self.assertRaisesRegex(ValueError,'Detected installations'):
             engine.select('',[self.install(6,1)],(5,7))

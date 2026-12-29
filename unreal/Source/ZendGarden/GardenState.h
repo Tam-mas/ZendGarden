@@ -27,6 +27,13 @@ inline float Distance2(float X,float Y,float U,float V)
 {
     return (X-U)*(X-U)+(Y-V)*(Y-V);
 }
+// The bird keeps its distance until the visitor steps back, avoiding rapid reversals.
+inline bool BirdDisturbed(bool WasDisturbed,float X,float Y,bool Seated)
+{
+    if (Seated) return false;
+    const float Radius=WasDisturbed ? 270.f : 180.f;
+    return Distance2(X,Y,-95.f,-83.f)<Radius*Radius;
+}
 inline bool Open(float X,float Y)
 {
     if (!std::isfinite(X) || !std::isfinite(Y) || std::abs(X)>955 || std::abs(Y)>955) return false;

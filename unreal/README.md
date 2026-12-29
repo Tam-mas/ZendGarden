@@ -5,11 +5,11 @@ A first-person Unreal Engine 5.7 prototype in a 20 × 20 metre lakeside garden. 
 ![Spring study with the wren on the birdbath](Previews/Spring.jpg)
 ![Autumn study with lanterns on the slate walk](Previews/Autumn.jpg)
 
-These are Blender Cycles renders of the source geometry at 1280 × 720 with separate lighting and a depth haze pass. The Unreal lighting, wind, audio, input and frame rate still need a desktop test. The standalone simulation and asset validator pass on Linux; Blender 5.2.2 rendered the studies with OptiX on an RTX 5070 Ti and RTX 3060. The UE module and importer have not yet been built or run.
+These are Blender Cycles renders of the source geometry at 1280 × 720 with separate lighting and a depth haze pass. The standalone simulation and asset validator pass on Linux; Blender 5.2.2 rendered the studies with OptiX on an RTX 5070 Ti and RTX 3060. The module and importer have also been built and the disposable capture sequence run with Unreal 5.9 on Linux. Interactive controls, audio and longer play sessions still need a desktop playtest.
 
 ## First launch on Linux
 
-Use a checkout of this branch including the root assets directory. Close any editor session on this project before importing. You need a working Unreal Engine 5.7 Linux C++ build environment, Vulkan, Python 3 and a C++20 compiler. The launcher checks common home, /opt and /usr/local locations and UnrealEditor on PATH. It selects the highest installed patch matching the project's major and minor version. To select another installation, set UE_ROOT to its absolute folder containing Engine. Set BLENDER to the Blender executable if needed.
+Use a checkout of this branch including the root assets directory. Close any editor session on this project before importing. You need a working Unreal Engine Linux C++ build environment, Vulkan, Python 3 and a C++20 compiler. The project is associated with 5.7 and has also been built and tested with 5.9 using an explicit override. The launcher checks Unreal’s Linux installation registry, common home, /opt and /usr/local locations, and UnrealEditor on PATH. It selects the highest installed patch matching the project's major and minor version. To select another installation, set UE_ROOT to its absolute folder containing Engine. Set BLENDER to the Blender executable if needed. Unreal 5.9 can be selected explicitly with `UE_ROOT=/path/to/UE_5.9`; this does not change the project association.
 
 ```bash
 cd unreal
@@ -21,7 +21,7 @@ The play command builds ZendGardenEditor, imports the checked-in meshes, texture
 
 ## Verify on a GPU desktop
 
-From the unreal directory, run `./garden.sh verify` in a graphical session. The command runs the standalone tests and requests a 1920 × 1080 Blender render with GPU processing required. The Unreal build still runs if Cycles fails. The launcher asks Unreal for a 2560 × 1440 Vulkan window, starts a temporary garden without reading or writing your saved plot, then closes automatically.
+From the unreal directory, run `./garden.sh verify` in a graphical session. The command runs the standalone tests and requests a 1920 × 1080 Blender render with GPU processing required. The Unreal build still runs if Cycles fails. The launcher asks Unreal for a 2560 × 1440 Vulkan window, starts a temporary garden without reading or writing your saved plot, then closes automatically. Pass `-RenderOffScreen` to `verify` for a GPU that cannot present to the desktop; select a Vulkan device using your system’s normal adapter settings.
 
 Each run gets its own local `Saved/verify-*` directory. Check the Blender device list in blender.log and the Vulkan adapter in engine.log. Birdbath.png is the Blender render. Spring.png and AutumnRain.png come from the game camera, with the HUD hidden. The second view follows a planting, watering, morning advance, maple cut and a switch to autumn rain at dusk. The checker reports the actual image dimensions, which can be smaller than requested on a small display.
 
@@ -36,7 +36,7 @@ The timing lines measure 180 consecutive game frames after a warm-up at each fix
 | Hold right mouse with seeds | See your plants grown to full size. Release to return to today. |
 | 6, hold left mouse | Water a patch. Watered plants grow faster the following morning. |
 | 7, click | Lift one of your own plants. The established border stays in place. |
-| 8, aim at a maple marker | Hold right mouse to preview removing the bough. Release, then left click to cut. The wren chooses a surviving perch or the pergola. |
+| 8, aim at a maple marker | Hold right mouse to preview removing the bough. Release, then left click to cut. The wren chooses a surviving perch or the pergola. Approach the birdbath and it retreats to the pergola; step back or sit down to let it return. |
 | B | Sit at the bench or return to your last position. Try pruning from here. |
 | G, C, T, R | Next morning, change season, toggle dusk or toggle rain. Twelve mornings advance a season. |
 | Z | Undo up to 32 edits during this visit. |

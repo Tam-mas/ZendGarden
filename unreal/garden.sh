@@ -37,7 +37,7 @@ case "$mode" in
       echo "GPU render failed. Inspect $report/blender.log" >&2
       result=1
     fi
-    if ! bash "$here/garden.sh" capture "$report" 2>&1 | tee "$report/build.log"; then
+    if ! bash "$here/garden.sh" capture "$report" "$@" 2>&1 | tee "$report/build.log"; then
       echo "Unreal verification failed. Inspect $report/build.log and any engine log." >&2
       result=1
     fi
@@ -68,7 +68,7 @@ if [[ $mode == import || ! -f $marker || ! -f Saved/import.sha256 || $(cat Saved
   python3 Tests/check_art.py
   rm -f "$marker"
   "$editor" "$project" -run=pythonscript "-script=$here/Content/Python/import_garden.py" \
-    -unattended -nop4 -nosplash -stdout -FullStdOutLogOutput
+    -unattended -nop4 -nosplash -AllowCommandletRendering -vulkan -stdout -FullStdOutLogOutput
   [[ -s $marker ]] || { echo 'Garden import failed. Inspect Saved/Logs.' >&2; exit 1; }
   python3 Tests/check_art.py --imported
   echo "$key" > Saved/import.sha256
@@ -79,9 +79,10 @@ case "$mode" in
   play) exec "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 "$@" ;;
   capture)
     report=${1:?Missing verification directory}
+    shift
     log="$report/engine.log"
     timeout 15m "$editor" "$project" -game -windowed -ResX=2560 -ResY=1440 -vulkan -unattended -nosplash \
-      -ZendSmoke -ZendCapture "-abslog=$log" "-ZendRun=$(basename "$report")"
+      -ZendSmoke -ZendCapture "-abslog=$log" "-ZendRun=$(basename "$report")" "$@"
     grep -F 'In Season ready' "$log"
     grep -F 'In Season timing' "$log"
     python3 Tests/check_captures.py "$report" ;;

@@ -60,6 +60,11 @@ int main() {
     assert(!sweep.Sweep(NAN,0,0,0,0,true));
     assert(!sweep.Sweep(-5000,0,5000,0,0,true));
     assert(sweep.History.size()==history);
+    assert(Zend::BirdDisturbed(false,-95,-83,false));
+    assert(Zend::BirdDisturbed(true,-95+220,-83,false));
+    assert(!Zend::BirdDisturbed(false,-95+220,-83,false));
+    assert(!Zend::BirdDisturbed(true,-95+280,-83,false));
+    assert(!Zend::BirdDisturbed(true,-95,-83,true));
     Zend::Garden weather;
     weather.Current.Rain=true;
     assert(weather.Plant(-315.15f,-110.1f,4));

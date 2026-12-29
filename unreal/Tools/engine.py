@@ -1,4 +1,5 @@
 """Resolve a Linux Unreal install without changing any project associations."""
+import configparser
 import json
 import os
 from pathlib import Path
@@ -20,11 +21,22 @@ def usable(root):
             and (root/'Engine/Build/BatchFiles/Linux/Build.sh').is_file())
 
 
+def registered(config):
+    """Read Unreal's Linux installation registry, including engines on other drives."""
+    registry = configparser.ConfigParser(interpolation=None, strict=False)
+    try:
+        registry.read(config, encoding='utf-8-sig')
+        return [Path(value).expanduser() for _, value in registry.items('Installations') if value.strip()]
+    except (OSError, configparser.Error):
+        return []
+
+
 def candidates():
     exe = shutil.which('UnrealEditor')
     if exe:
         yield Path(exe).resolve().parents[3]
     home = Path.home()
+    yield from registered(home/'.config/Epic/UnrealEngine/Install.ini')
     for parent in (home, home/'Games', home/'Applications', home/'Unreal', home/'UnrealEngine',
                    Path('/opt'), Path('/opt/UnrealEngine'), Path('/usr/local')):
         for pattern in ('UE_5*', 'UE5*', 'UnrealEngine*', 'Linux_Unreal_Engine*'):

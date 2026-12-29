@@ -82,14 +82,14 @@ def surface(key):
     if key in ('Glow','Ripple'):
         output(mul(base,node('ScalarParameter',-670,680,parameter_name='Light',default_value=.2),-270,650),'EMISSIVE_COLOR')
     if sways:
-        output(mul(base,node('Constant',-710,180,c=.37),-380,85),'SUBSURFACE_COLOR')
+        output(mul(base,node('Constant',-710,180,r=.37),-380,85),'SUBSURFACE_COLOR')
         # A common world-space gust reaches nearby plants together. Vertex alpha pins the base.
         xyz=node('WorldPosition',-1600,-980)
         dot=node('DotProduct',-1220,-930)
         connect(xyz,dot,'A');connect(constant((.0017,.00076,.0004),-1600,-750),dot,'B')
         wave=node('Add',-935,-980)
         connect(dot,wave,'A')
-        connect(mul(node('Time',-1580,-1290),node('Constant',-1570,-1450,c=.19),-1210,-1230),wave,'B')
+        connect(mul(node('Time',-1580,-1290),node('Constant',-1570,-1450,r=.19),-1210,-1230),wave,'B')
         gust=node('Sine',-725,-940);connect(wave,gust,'Input')
         anchored=node('Multiply',-565,-925)
         connect(gust,anchored,'A');connect(vc,anchored,'B','A')

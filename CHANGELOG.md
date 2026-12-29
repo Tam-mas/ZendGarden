@@ -1,3 +1,13 @@
+### [2026-12-29 21:08] Fixed
+
+**Tech:** Unreal 5.9 build, material importer, Linux engine discovery and In Season wildlife.
+
+**Dev:** Discover registered Linux engine installations, preserve explicit version selection, fix 5.9 JSON key conversion and random-range compilation, enable renderer-backed commandlet material compilation, correct scalar node properties, and configure Enhanced Input. Add offscreen capture arguments and a wren retreat with distance hysteresis and continuous flight when rerouting. Lift dusk skylight. Build and import succeeded with UE 5.9.0; the complete offscreen verification passed on the RTX 5070 Ti at 2560 × 1440. The 180-frame spring and autumn-rain samples averaged 58.54 and 49.95 FPS respectively; these preliminary figures include any caps or compilation and do not meet the 60 FPS target in both views. Standalone and imported-asset checks passed. Interactive controls and audio still need a human playtest.
+
+**Plain:** The wren gives visitors space around the birdbath, and the dusk planting is easier to see.
+
+**Why:** Make the garden build and render on the installed engine, and make quiet observation feel more responsive.
+
 ### [2026-12-29 20:11] Fixed
 
 **Tech:** In Season stroke sampling, ProcThreeTree regeneration and Blender 5.2 preview lighting.

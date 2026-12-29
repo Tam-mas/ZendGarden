@@ -96,9 +96,10 @@ bool ASeasonPawn::Build()
         || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Data),Layout) || !Layout) return false;
     for (const auto& Pair:Layout->GetObjectField(TEXT("surfaces"))->Values)
     {
-        Batch* B=MakeBatch(Pair.Key);
+        const FString Key(*Pair.Key);
+        Batch* B=MakeBatch(Key);
         if (!B) return false;
-        Beds.Add(Pair.Key,B);
+        Beds.Add(Key,B);
     }
     TMap<FString,TArray<FTransform>> Groups;
     for (const auto& Value:Layout->GetArrayField(TEXT("instances")))
@@ -242,7 +243,7 @@ void ASeasonPawn::Sky()
     Sun->SetLightColor(Late ? FLinearColor(1,.48f,.26f) : FLinearColor(1,.88f,.71f));
     Mist->SetFogDensity(P.Rain ? .065f : .027f);
     Mist->SetFogInscatteringColor(Late ? FLinearColor(.15f,.23f,.44f) : FLinearColor(.62f,.75f,.84f));
-    Bounce->SetIntensity(Late ? .52f : 1.3f);
+    Bounce->SetIntensity(Late ? .8f : 1.3f);
     Bounce->RecaptureSky();
     for (auto* Lamp:Lamps) Lamp->SetIntensity(Late ? 800.f : 0.f);
     for (auto& Pair:Surfaces)
@@ -302,20 +303,25 @@ void ASeasonPawn::Visit(float Delta)
 {
     // Choose the next stop only at take-off. Reroute immediately if a limb is lost.
     const int32 Perch=Garden.Perch();
+    BirdShy=Zend::BirdDisturbed(BirdShy,Feet.X,Feet.Y,Seated);
     const bool Lost=Stop>=0 && (Garden.Current.Cut & (1u<<Stop));
-    if (Lost || Rest<=0)
+    const bool Retreat=BirdShy && Stop!=-2;
+    if (Lost || Retreat || (Rest<=0 && !(BirdShy && Stop==-2)))
     {
-        Departure=Landing;
-        Stop=(Stop==-1 && Perch>=0) ? Perch : (Stop==-1 ? -2 : -1);
+        // Continue from the current flight position if a perch disappears or a visitor approaches.
+        Departure=BirdPositionValid ? BirdPosition : Landing;
+        Stop=BirdShy ? -2 : (Stop==-1 && Perch>=0) ? Perch : (Stop==-1 ? -2 : -1);
         Landing=Stop>=0 ? Perches[Stop] : Stop==-1 ? FVector(-95,-38,99.5) : FVector(244,130,270);
         Flight=0;
-        Rest=FMath::FRandRange(7,15);
+        Rest=FMath::FRandRange(7.f,15.f);
     }
     Rest-=Delta;
     Flight=FMath::Min(1.f,Flight+Delta*.74f);
     FVector At=FMath::Lerp(Departure,Landing,double(Flight));
     At.Z+=FMath::Sin(Flight*UE_PI)*112;
     if (Flight==1 && Rest>2) At.Z+=.8*FMath::Max(0.f,FMath::Sin(Clock*4));
+    BirdPosition=At;
+    BirdPositionValid=true;
     const double Facing=Flight<1 ? (Landing-Departure).Rotation().Yaw : (Stop==-1 ? -96 : -78)+18*FMath::Sin(Clock*1.4);
     auto* Bird=Beds[TEXT("Wren")];
     const FTransform Pose(FRotator(0,Facing,0),At,FVector(1.25));
