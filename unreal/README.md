@@ -1,11 +1,13 @@
 # Zend Garden · In Season
 
-A first-person Unreal Engine 5.7 prototype in a 20 × 20 metre lakeside garden. Try planting a strip of lavender, then sit down and see how much of the maple you would like to keep.
+A first-person prototype in a 20 × 20 metre lakeside garden, built and tested with Unreal Engine 5.9. Try planting a strip of lavender, then sit down and see how much of the maple you would like to keep.
 
 ![Spring in Unreal Engine](Previews/UnrealSpring.jpg)
 ![Autumn rain in Unreal Engine](Previews/UnrealAutumnRain.jpg)
 
 These are actual Unreal 5.9 game-camera captures on the RTX 5070 Ti, reduced from 2560 × 1440 for this page. The five-scene run also covers the [winter bench](Previews/WinterBench.jpg), [summer pergola](Previews/SummerPergola.jpg) and [birdbath close-up](Previews/BirdbathClose.jpg). See the [scene test report](Previews/Scenes.md) for settings, gameplay checks and measured performance. Interactive controls, audio and longer play sessions still need a desktop playtest.
+
+The [plant growth gallery](Previews/Plants/index.html) and [growth study notes](Previews/Plants.md) compare all five plantable species over three watered mornings.
 
 The earlier [spring](Previews/Spring.jpg) and [autumn](Previews/Autumn.jpg) source studies are Blender Cycles renders with separate lighting and a depth haze pass. Blender 5.2.2 rendered those studies using OptiX on the RTX 5070 Ti and RTX 3060.
 
@@ -41,14 +43,27 @@ MESA_VK_DEVICE_SELECT=10de:2c05 \
   '-ExecCmds=r.ScreenPercentage 100,r.VSync 0,t.MaxFPS 0'
 ```
 
+Add `-ZendPlants` to run **20 views**: the five garden scenes above, followed by young, developing and mature close-ups of daisy, cosmos, forest grass, painted fern and lavender. Each plant is actually planted, watered and advanced through mornings; the sequence checks stage meshes, morning undo and restoration from mature preview. Macro cameras refocus for each stage, so the gallery labels growth and physical height instead of implying a fixed camera scale. This is the game's accelerated growth clock, not a botanical day-by-day simulation.
+
+```bash
+UE_ROOT=/media/biggie/500/ZendGarden/Engines/UE_5.9 \
+BLENDER=/home/biggie/Downloads/blender-5.2.2-linux-x64/blender \
+MESA_VK_DEVICE_SELECT=10de:2c05 \
+./garden.sh verify -RenderOffScreen -ZendPlants \
+  '-ExecCmds=r.ScreenPercentage 100,r.VSync 0,t.MaxFPS 0'
+```
+
+After a successful twenty-view run, build the labelled JPEG sheets and local interactive gallery with `python3 Tools/plant_gallery.py Saved/verify-XXXXXXXX` (requires Pillow). The full-resolution PNGs remain in that report directory; the gallery does not retouch them.
+
 ## A first visit
 
 | Control | Action |
 | --- | --- |
 | WASD and mouse | Walk and look. The clear bed is just before the bath. |
+| Hold left Ctrl | Kneel for a closer look and move slowly between plants. Release to stand. |
 | 1–5, hold left mouse | Sweep in daisies, cosmos, forest grass, ferns or lavender. Quick sweeps fill the spaces between frames; one undo removes a stroke. |
 | Hold right mouse with seeds | See your plants grown to full size. Release to return to today. |
-| 6, hold left mouse | Water a patch. Watered plants grow faster the following morning. |
+| 6, hold left mouse | Water a patch. Aim near your plant to see its growth stage, water state and next-morning growth. Watered plants grow faster. |
 | 7, click | Lift one of your own plants. The established border stays in place. |
 | 8, aim at a maple marker | Hold right mouse to preview removing the bough. Release, then left click to cut. The wren chooses a surviving perch or the pergola. Approach the birdbath and it retreats to the pergola; step back or sit down to let it return. |
 | 9, click | Pick up one of your own plants, preview a new position and click to settle it. Right click or Esc cancels. Growth and water are kept; Z undoes the move. |
@@ -56,6 +71,8 @@ MESA_VK_DEVICE_SELECT=10de:2c05 \
 | G, C, T, R | Next morning, change season, toggle dusk or toggle rain. Twelve mornings advance a season. |
 | Z | Undo up to 32 edits during this visit. |
 | H, F1 | Hide the tools and enjoy the view, or toggle the guide. |
+
+Young plants use distinct ProcThreeTree forms: fewer shoots and buds, unfurling fern fronds, and a leafy lavender crown before its green spikes and purple bloom. Growth still advances only with the next morning.
 
 The clock waits for you. The prototype saves up to 256 player plants, growth, cuts, weather and calendar in Saved/SaveGames/InSeason.plot. Unreadable saves are protected from overwrite. An existing Godot save is never opened. This experiment covers the birdbath corner. The full catalogue, other trails, breeding, terrain tools, vine training and Challenge Garden remain in Godot.
 
@@ -70,7 +87,7 @@ DUSK=1 WIDTH=1920 SAMPLES=128 ./garden.sh gpu
 
 Blender runs as a separate background process. It tries OptiX first, then CUDA and other supported backends, enabling all devices of the first available GPU type. Check the logged device names. The gpu command fails explicitly if no card is found. The preview command allows a CPU fallback. Each pass replaces Authoring/Work/Birdbath.png, so copy it before the next pass. BLEND=1 also writes an editable Birdbath.blend there. Keep the SourceArt folder with the file for linked textures.
 
-To regenerate the botanical library, use a separate ProcThreeTree checkout at commit `514ea2f9926d839d377fef7f5620336e8c9c1f63` with its Three.js dependency installed. From `unreal/`, run `node Authoring/Tools/grow.mjs /path/to/ProcThreeTree`. The output is written to the ignored `Authoring/Work` directory. Then run `Authoring/Tools/garden.py` in a background Blender Python environment with NumPy and Pillow available, followed by `python3 Authoring/Tools/wildlife.py`. These steps replace source meshes, textures and the layout; use a copy for experiments. At this revision, the regenerated botanical meshes and texture pixels match the checked-in versions. Run the checks before importing.
+To regenerate the botanical library, use a separate ProcThreeTree checkout at commit `514ea2f9926d839d377fef7f5620336e8c9c1f63` with its Three.js dependency installed. From `unreal/`, run `node Authoring/Tools/grow.mjs /path/to/ProcThreeTree`. The output is written to the ignored `Authoring/Work` directory. Then run `Authoring/Tools/garden.py` in a background Blender Python environment with NumPy and Pillow available, followed by `python3 Authoring/Tools/wildlife.py`. These steps replace source meshes, textures and the layout; use a copy for experiments. Then run `node Authoring/Tools/grow_stages.mjs /path/to/ProcThreeTree` to append the ten young/developing meshes and their matching texture atlases. The script preserves adult meshes and established placements, records the recipes and bounds in `Content/Garden/growth.json`, and derives lavender's juvenile crown from complete low leaves and refines the flower buds' rounded geometry. The generator checkout must match the documented revision. Existing saved growth values select the appropriate form without changing the save format. Run the checks before importing.
 
 ## First desktop playtest
 
@@ -79,4 +96,5 @@ To regenerate the botanical library, use a separate ProcThreeTree checkout at co
 3. Remove the marked perch while watching from the bench. Try all four cuts and undo. Check the wren reaches the pergola and returns to the maple.
 4. Alternate clear light, rain and dusk. Look for missing material masks, motion trails, harsh exposure and audio clicks.
 5. Transplant a watered plant with **9**, cancel a preview, then settle it elsewhere and undo. Check its growth and wet patch.
-6. Run `./garden.sh play -ResX=2560 -ResY=1440 -ExecCmds="stat unit,stat gpu"` after shaders settle. Record internal resolution, GPU model, driver and frame times. The 60 fps goal is a target, not a benchmark result.
+6. Hold **left Ctrl** to kneel and inspect a plant. Water it, check the next-morning forecast, then press **G**. Compare its new form and undo.
+7. Run `./garden.sh play -ResX=2560 -ResY=1440 -ExecCmds="stat unit,stat gpu"` after shaders settle. Record internal resolution, GPU model, driver and frame times. The 60 fps goal is a target, not a benchmark result.

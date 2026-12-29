@@ -1,3 +1,13 @@
+### [2026-12-29 22:35] Added
+
+**Tech:** Authored plant growth forms, kneeling inspection and twenty-view Unreal studies.
+
+**Dev:** Replace scaled adult-only player plants with three stage batches per species while preserving the plot format, seed IDs and saved growth. Generate ten young/developing meshes and matching atlases from pinned ProcThreeTree recipes; refine closed flower buds and retain complete leaf organs in the juvenile lavender crown. Record provenance and validate all 15 stage bounds. Keep transplant previews in the correct stage batch. Add smooth left-Ctrl kneeling, slower close inspection and a care readout with the next-morning growth forecast. Extend GPU captures to the five garden scenes and fifteen plant growth views, checking real watered morning progression, undo, mesh selection and restoration from mature preview. Refocus macro cameras with safe framing and f/16, publish labelled comparison sheets and an interactive gallery. Unreal 5.9 build/import, standalone checks, imported-asset checks and the final twenty-view run passed. Blender used both NVIDIA GPUs; Unreal used the RTX 5070 Ti. Uncapped 1440p averages were 41.17–96.15 FPS; the garden-wide 60 FPS/p95 target remains unmet. Human input and audio playtesting remain outstanding.
+
+**Plain:** Watch buds, fuller clumps and unfurling fronds develop as you tend the garden. Kneel to inspect your plants and see what watering will bring the next morning.
+
+**Why:** Young plants should have their own shapes, and close-up inspection should make growth and care easier to understand.
+
 ### [2026-12-29 22:00] Added
 
 **Tech:** In Season transplant tool, material detail and five-scene Unreal verification.

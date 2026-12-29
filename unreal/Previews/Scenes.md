@@ -2,7 +2,7 @@
 
 Built and imported with Unreal Engine 5.9.0 on Linux. Vulkan selected the NVIDIA GeForce RTX 5070 Ti (16 GB, driver 580.196.11). The scene uses the existing ProcThreeTree botanical meshes with per-instance leaf variation and texture-driven roughness.
 
-All five captures passed the image and runtime gameplay checks. Each PNG is 2560 × 1440. The checked-in JPEGs are 1280 × 720 reductions, without colour grading or retouching. Full-resolution captures and engine logs remain locally in `unreal/Saved/verify-GAqrbl9e/`.
+All five garden captures passed again as part of the expanded twenty-view run. The additional fifteen plant close-ups also passed their growth and preview checks; see the [growth study](Plants.md). Each PNG is 2560 × 1440. The checked-in JPEGs are 1280 × 720 reductions, without colour grading or retouching. Full-resolution captures and engine logs remain locally in `unreal/Saved/verify-oGWtcUpG/`.
 
 ## Timing
 
@@ -10,11 +10,11 @@ Each sample contains 600 consecutive frames after eight seconds of warm-up. Rend
 
 | Scene | Mean FPS | p95 frame interval |
 | --- | ---: | ---: |
-| Spring | 47.85 | 21.97 ms |
-| AutumnRain | 41.16 | 25.51 ms |
-| WinterBench | 61.23 | 17.20 ms |
-| SummerPergola | 97.47 | 13.38 ms |
-| BirdbathClose | 54.60 | 19.23 ms |
+| Spring | 48.31 | 21.99 ms |
+| AutumnRain | 41.17 | 25.22 ms |
+| WinterBench | 61.19 | 17.08 ms |
+| SummerPergola | 96.15 | 13.47 ms |
+| BirdbathClose | 54.60 | 19.17 ms |
 
 The 60 FPS / p95 16.67 ms performance target is not met across all scenes. Functional verification passing does not imply performance acceptance. Winter's average exceeds 60 FPS, but its p95 still misses the target.
 
@@ -25,7 +25,7 @@ The 60 FPS / p95 16.67 ms performance target is not met across all scenes. Funct
 - Settle a transplant, undo it and compare the full plot state. Standalone tests also cover occupied soil, invalid indices, non-finite positions, unchanged moves and growth/water preservation.
 - Check bare deciduous trees and resting established flower borders in winter; restore foliage and clear weather in summer. Player-grown plants remain visible and editable in winter.
 - Validate all five distinct screenshots at matching resolution.
-- Pass standalone simulation, engine discovery, source mesh and imported asset checks. The earlier full verification run also completed the Blender GPU study.
+- Pass standalone simulation, engine discovery, source mesh and imported asset checks. The Blender 5.2.2 GPU study also completed using OptiX on both the RTX 5070 Ti and RTX 3060; its log and render are in `unreal/Saved/verify-SW4op4mL/`.
 
 The sequence uses a disposable plot and does not load or write the player's saved garden. Automated checks do not replace a human keyboard/mouse and audio playtest.
 

@@ -78,6 +78,33 @@ int main() {
     assert(moving.Current.Flowers[0].Watered && moving.Current.Flowers[0].Growth==.28f);
     assert(Zend::Decode(Zend::Encode(moving.Current),copy));
     assert(moving.Undo() && Zend::Encode(moving.Current)==original);
+    // All five species use the same persisted growth clock, with three authored forms.
+    for (int kind=0;kind<5;++kind) {
+        Zend::Garden stages;
+        assert(stages.Plant(-330,-120,kind));
+        assert(Zend::GrowthStage(stages.Current.Flowers[0].Growth)==0);
+        assert(Zend::PlantBatch(kind,.28f)==kind*3);
+        assert(std::abs(Zend::NextGrowth(stages.Current.Flowers[0],false)-.46f)<.0001f);
+        for (int stage=1;stage<=2;++stage) {
+            assert(stages.Water(-330,-120));
+            const auto before=Zend::Encode(stages.Current);
+            const float forecast=Zend::NextGrowth(stages.Current.Flowers[0],false);
+            stages.Morning();
+            const auto after=Zend::Encode(stages.Current);
+            assert(stages.Current.Flowers[0].Growth==forecast);
+            assert(Zend::GrowthStage(forecast)==stage);
+            assert(Zend::PlantBatch(kind,forecast)==kind*3+stage);
+            assert(stages.Undo() && Zend::Encode(stages.Current)==before);
+            stages.Morning();
+            assert(Zend::Encode(stages.Current)==after);
+            assert(Zend::Decode(after,copy) && Zend::Encode(copy)==after);
+        }
+        assert(Zend::NextGrowth(stages.Current.Flowers[0],true)==1.f);
+        assert(stages.Move(0,-400,-120) && stages.Current.Flowers[0].Growth==1.f);
+        assert(stages.Undo() && stages.Current.Flowers[0].Growth==1.f);
+    }
+    assert(Zend::GrowthStage(.4999f)==0 && Zend::GrowthStage(.5f)==1);
+    assert(Zend::GrowthStage(.8499f)==1 && Zend::GrowthStage(.85f)==2);
     Zend::Garden weather;
     weather.Current.Rain=true;
     assert(weather.Plant(-315.15f,-110.1f,4));

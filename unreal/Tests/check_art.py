@@ -50,3 +50,22 @@ for key,material in surfaces.items():
             assert texture.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n',texture
 print(f"Passed garden state checks, {len(surfaces)} source meshes, {total:,} unique triangles, "
       f"{len(layout['instances']):,} placements and four maple forks.")
+
+# Stage provenance and bounds must match the actual exported geometry, not just filenames.
+growth=json.loads((root/'Content/Garden/growth.json').read_text())
+assert growth['thresholds']==[.5,.85] and len(growth['plants'])==5
+for plant in growth['plants']:
+    stages=plant['stages']
+    assert [s['stage'] for s in stages]==['Young','Developing','Mature']
+    assert stages[0]['triangles']<stages[2]['triangles']
+    for stage in stages:
+        key=stage['key']
+        assert key in surfaces
+        raw=zlib.decompress((art/(key+'.zmesh')).read_bytes()[4:])
+        n,count=struct.unpack_from('<II',raw)
+        assert count//3==stage['triangles']
+        vertices=list(struct.iter_unpack('<11f',raw[8:8+44*n]))
+        for axis in range(3):
+            assert abs(min(v[axis] for v in vertices)-stage['bounds']['min'][axis])<.0001,key
+            assert abs(max(v[axis] for v in vertices)-stage['bounds']['max'][axis])<.0001,key
+print('Passed all five botanical growth sequences and 15 authored stage bounds.')

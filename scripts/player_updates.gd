@@ -5,6 +5,7 @@ extends RefCounted
 # Keep technical work in CHANGELOG.md. Never renumber previously shipped entries.
 # Notice 73 was folded into 72 by request; reserve 73 for saved dismissal state.
 const RELEASES=[
+ {"version":79,"date":"29 December 2026","title":"Watch the garden take shape","note":"In the In Season garden, young plants now develop from smaller clumps and buds into fuller growth. Fern fronds unfurl and lavender grows leafy crowns before flowering. Hold left Ctrl to kneel for a closer look. Aim near a plant to see its growth, watering state and what the next morning will bring."},
  {"version":78,"date":"29 December 2026","title":"Find a new place to grow","note":"In the In Season garden, use 9 to preview moving a plant, then settle it without losing its growth or water. Cancel freely or undo the move. Stone, bark and leaves have subtler surface variation, ripples fade across the birdbath, and established flowers rest beneath winter’s lower sunlight."},
  {"version":77,"date":"29 December 2026","title":"A little space for the wren","note":"In the experimental In Season garden, the wren flies to the pergola when you approach its birdbath. Step back or sit down and it can return; its flight also continues smoothly if a perch is pruned. Dusk gives the planting a little more soft light."},
  {"version":76,"date":"29 December 2026","title":"Smoother sweeps in In Season","note":"In the experimental In Season garden, quick planting and watering sweeps follow the ground more smoothly. Undo still restores the whole sweep at once."},

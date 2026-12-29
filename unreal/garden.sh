@@ -88,6 +88,7 @@ case "$mode" in
     checks=()
     for arg in "$@"; do
       if [[ $arg == -ZendScenes ]]; then checks+=(--scenes); fi
+      if [[ $arg == -ZendPlants ]]; then checks+=(--plants); fi
     done
     python3 Tests/check_captures.py "$report" "${checks[@]}" ;;
   smoke)

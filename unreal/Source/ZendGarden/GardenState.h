@@ -14,6 +14,13 @@ struct Flower
     float Growth;
     bool Watered;
 };
+// Keep saved growth continuous; choose authored forms only at display time.
+inline int GrowthStage(float Growth) { return Growth<.5f ? 0 : Growth<.85f ? 1 : 2; }
+inline int PlantBatch(int Kind,float Growth) { return Kind*3+GrowthStage(Growth); }
+inline float NextGrowth(const Flower& F,bool Rain)
+{
+    return std::min(1.f,F.Growth+((F.Watered || Rain) ? .36f : .18f));
+}
 struct Plot
 {
     std::vector<Flower> Flowers;
@@ -172,7 +179,7 @@ struct Garden
         if ((Current.Day-1)%12==0) Current.Season=(Current.Season+1)%4;
         for (auto& F:Current.Flowers)
         {
-            F.Growth=std::min(1.f,F.Growth+((F.Watered || Current.Rain)?.36f:.18f));
+            F.Growth=NextGrowth(F,Current.Rain);
             F.Watered=Current.Rain;
         }
     }

@@ -4,6 +4,7 @@ import struct
 import re
 import sys
 import zlib
+from hashlib import sha256
 
 
 def read_frame(path):
@@ -34,11 +35,23 @@ def read_frame(path):
     raise ValueError(f'Incomplete PNG in {path}')
 
 
+PLANTS=('Daisy','Cosmos','Grass','Fern','Lavender')
+STAGES=('Young','Developing','Mature')
+
+
+def requested_views():
+    names=['Spring','AutumnRain']
+    if '--scenes' in sys.argv or '--plants' in sys.argv:
+        names+=['WinterBench','SummerPergola','BirdbathClose']
+    if '--plants' in sys.argv:
+        names += [plant+stage for plant in PLANTS for stage in STAGES]
+    return names
+
+
 def check_performance(directory, dimensions):
     log=(directory/'engine.log').read_text()
-    samples=re.findall(r'In Season timing (Spring|AutumnRain|WinterBench|SummerPergola|BirdbathClose) \| (\d+) frames \| ([\d.]+) fps \| p95 ([\d.]+) ms',log)
-    expected={'Spring','AutumnRain'}
-    if '--scenes' in sys.argv: expected.update(('WinterBench','SummerPergola','BirdbathClose'))
+    samples=re.findall(r'In Season timing (\w+) \| (\d+) frames \| ([\d.]+) fps \| p95 ([\d.]+) ms',log)
+    expected=set(requested_views())
     if dimensions != (2560,1440) or len(samples)!=len(expected) or {s[0] for s in samples}!=expected:
         raise ValueError('Performance check needs every requested view at 2560 x 1440')
     settings=re.findall(r'In Season settings \| screen ([\d.]+) \| vsync ([\d.]+) \| cap ([\d.]+)',log)
@@ -51,19 +64,29 @@ def check_performance(directory, dimensions):
 
 
 def check(directory):
-    first,second = [read_frame(directory/name) for name in ('Spring.png','AutumnRain.png')]
-    if first[0] != second[0] or first[1] == second[1]:
-        raise ValueError('Expected two different frames at the same output resolution')
-    if '--scenes' in sys.argv:
-        seen={first[1],second[1]}
-        for name in ('WinterBench.png','SummerPergola.png','BirdbathClose.png'):
-            dims,pixels=read_frame(directory/name)
-            if dims!=first[0] or pixels in seen:
-                raise ValueError(f'Expected a distinct scene at the same resolution: {name}')
-            seen.add(pixels)
-        if 'Verified 5 scenes' not in (directory/'engine.log').read_text():
-            raise ValueError('The scene gameplay assertions did not pass')
-    if '--performance' in sys.argv: check_performance(directory,first[0])
+    seen=set()
+    resolution=None
+    names=requested_views()
+    for name in names:
+        dims,pixels=read_frame(directory/(name+'.png'))
+        digest=sha256(pixels).digest()
+        if (resolution is not None and dims!=resolution) or digest in seen:
+            raise ValueError(f'Expected a distinct scene at the same resolution: {name}')
+        seen.add(digest)
+        resolution=dims
+    log=(directory/'engine.log').read_text()
+    if f'Verified {len(names)} scenes' not in log:
+        raise ValueError('The scene gameplay assertions did not pass')
+    if '--plants' in sys.argv:
+        growth=re.findall(r'In Season growth (\w+) \| day (\d+) \| growth ([\d.]+) \| stage (\d+) \| mesh (\w+)',log)
+        expected=[]
+        for plant in PLANTS:
+            for index,stage in enumerate(STAGES):
+                mesh='SM_'+plant+('' if index==2 else stage)+'Leaf'
+                expected.append((plant+stage,str(index+1),f'{.28+index*.36:.2f}',str(index),mesh))
+        if growth!=expected:
+            raise ValueError('Expected all five plants to progress through three real watered mornings and mesh forms')
+    if '--performance' in sys.argv: check_performance(directory,resolution)
 
 
 if __name__ == '__main__':
