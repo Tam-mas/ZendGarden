@@ -1,0 +1,7 @@
+// Generated from the original Godot portraits and catalogue.
+#pragma once
+namespace Zend {
+inline constexpr const char* PlantCategories[]={"Flowers","Flowers","Grasses","Ferns","Flowers","Flowers","Flowers","Flowers","Flowers","Flowers","Flowers","Flowers","Flowers","Flowers","Shrubs","Ferns","Ferns","Ferns","Grasses","Produce","Produce","Produce","Produce","Flowers","Flowers","Flowers","Flowers","Flowers","Flowers","Grasses","Grasses","Shrubs","Shrubs","Shrubs","Produce","Produce","Produce","Cacti & succulents","Cacti & succulents","Cacti & succulents","Cacti & succulents","Flowers","Shrubs","Flowers","Flowers"};
+inline constexpr const char* PlantWildlife[]={"butterflies","butterflies","butterflies","none","bees","butterflies","butterflies","butterflies","bees","bees","bees","birds","butterflies","bees","bees","none","none","none","birds","butterflies","bees","bees","bees","birds","bees","bees","butterflies","bees","butterflies","frogs","birds","bees","birds","birds","bees","butterflies","bees","birds","bees","bees","bees","bees","butterflies","butterflies","bees"};
+inline constexpr const char* PlantColours[]={"fff2d1","efb0ba","c5ba61","71963a","a894cc","c87aaa","ebba32","416cbd","ee8868","8156aa","6a72b7","f2bf53","7e87bd","352039","da8f9d","71963a","71963a","71963a","88b9b0","b9d2a0","e7999c","db8977","cb3f31","f2bf53","f0eee5","c287b9","a4bde2","e89aaa","dcb1d2","a4b978","c9a9ad","a0aed1","f1b8bd","8097bc","e9a364","b8cf88","e2a664","80a18b","c9b66e","79966b","669669","eed8c0","dd735f","dc6687","c477ca"};
+}

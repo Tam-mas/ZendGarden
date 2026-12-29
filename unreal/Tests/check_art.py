@@ -15,10 +15,13 @@ layout = json.loads((root/'Content/Garden/layout.json').read_text())
 surfaces = dict(layout['surfaces'])
 starter_lawn = json.loads((root/'Content/Garden/starter_lawn.json').read_text())
 surfaces.update(starter_lawn['surfaces'])
+scenery=json.loads((root/'Content/Garden/scenery.json').read_text())
+surfaces.update(scenery['surfaces'])
+interface=json.loads((root/'Content/Garden/interface.json').read_text())
 sounds = ['day','night','rain','bath_birds']
 if '--imported' in sys.argv:
     directory = root/'Content/InSeason'
-    keys = ['SM_'+k for k in surfaces]+['M_'+m for m in set(surfaces.values())]+sounds
+    keys = ['SM_'+k for k in surfaces]+['M_'+m for m in set(surfaces.values())]+sounds+interface['textures']+['GardenWind']
     missing = [k for k in keys if not (directory/(k+'.uasset')).is_file()]
     if missing:
         sys.exit('Missing imported assets including '+', '.join(missing[:4]))
@@ -56,7 +59,7 @@ print(f"Passed garden state checks, {len(surfaces)} source meshes, {total:,} uni
 
 # Stage provenance and bounds must match the actual exported geometry, not just filenames.
 growth=json.loads((root/'Content/Garden/growth.json').read_text())
-assert growth['thresholds']==[.5,.85] and len(growth['plants'])==25
+assert growth['thresholds']==[.5,.85] and len(growth['plants'])==45
 for plant in growth['plants']:
     stages=plant['stages']
     assert [s['stage'] for s in stages]==['Young','Developing','Mature']
@@ -71,12 +74,12 @@ for plant in growth['plants']:
         for axis in range(3):
             assert abs(min(v[axis] for v in vertices)-stage['bounds']['min'][axis])<.0001,key
             assert abs(max(v[axis] for v in vertices)-stage['bounds']['max'][axis])<.0001,key
-print('Passed all 25 botanical growth sequences and 75 authored stage bounds.')
+print('Passed all 45 botanical growth sequences and 135 authored stage bounds.')
 
 # Keep the data catalogue, runtime IDs and object assemblies in agreement.
 catalogue=json.loads((root/'Content/Garden/plants.json').read_text())
 assert [p[0] for p in catalogue]==[p['id'] for p in growth['plants']]
-assert len({p[0] for p in catalogue})==25
+assert len({p[0] for p in catalogue})==45
 assert [p[0] for p in catalogue[:5]]==['Daisy','Cosmos','Grass','Fern','Lavender']
 header=(root/'Source/ZendGarden/PlantCatalogue.h').read_text()
 for key,name in catalogue: assert '"'+key+'"' in header and '"'+name+'"' in header
@@ -100,3 +103,26 @@ print('Passed four clipped starter lawns; no grass vertices occupy the work area
 work_area = (root/'Source/ZendGarden/StarterState.h').read_text().split('inline bool WorkArea',1)[1].split('\n}',1)[0]
 rectangles = [[float(n) for n in r] for r in re.findall(r'Inside\(X,Y,(-?\d+),(-?\d+),(-?\d+),(-?\d+)\)',work_area)]
 assert rectangles == starter_lawn['areas_cm'], 'Regenerate starter_lawn.py after changing the work areas'
+
+# Original-photo provenance, shrub stems, and continuous surroundings are part of the build.
+assert len(interface['plants'])==45 and len(interface['textures'])==58
+assert sum(p['godot_id']<0 for p in interface['plants'])==4
+for key in interface['textures']:
+    assert (root/'Authoring/Interface'/(key+'.png')).read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
+for plant in growth['plants']:
+    for stage in plant['stages']:
+        if stage.get('stem_key'): assert stage['stem_key'] in surfaces
+assert 'WoodlandFloor' in scenery['surfaces'] and 'StarterGround' in scenery['surfaces']
+assert len(scenery['instances'])>400
+for key,x,y,z,scale,angle in scenery['instances']:
+    assert key in surfaces and scale>0 and all(map(math.isfinite,(x,y,z,scale,angle)))
+print('Passed original interface portraits, woody companions and expanded scenery.')
+
+for key in ('Valley0','Valley1','Valley2','Valley3'):
+    raw=zlib.decompress((art/(key+'.zmesh')).read_bytes()[4:]);n,count=struct.unpack_from('<II',raw)
+    vertices=list(struct.iter_unpack('<11f',raw[8:8+44*n]));indices=struct.unpack_from('<'+str(count)+'I',raw,8+44*n)
+    for i in range(0,count,300):
+        a,b,c=(vertices[indices[i+j]] for j in range(3));u=[b[j]-a[j] for j in range(3)];v=[c[j]-a[j] for j in range(3)]
+        normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
+        assert sum(normal[j]*a[j+3] for j in range(3))>0,key
+print('Passed ridge face winding against authored outward normals.')

@@ -7,6 +7,7 @@ rows=ast.literal_eval(s.split('const ROWS = ',1)[1].split('\nconst ',1)[0].strip
 days=ast.literal_eval(re.search(r'const GROWTH_DAYS=(\[.*?\])',s).group(1))
 seasons=ast.literal_eval(re.search(r'const SEASONAL=(\{.*?\})',s).group(1))
 names=['Daisy','Cosmos','Golden forest grass',None,'Lavender','Purple coneflower','Black-eyed Susan','Cornflower','Poppy','Purple lupin','English bluebell','Sunflower','Iris',"Tulip 'Queen of Night'",'Rose',None,None,None,'Blue fescue','Pea','Strawberry','Tomato','Capsicum','Sunflower','Lily of the valley']
+names+=['Foxglove','Hydrangea','Peony','Sweet pea','Sedge','Fountain grass','Rosemary','Camellia','Blueberry','Carrot','Lettuce','Pumpkin','Aloe vera','Golden barrel cactus','Prickly pear','Jade plant',"Dahlia 'Café au Lait'",'Tropical hibiscus','Zinnia','Cattleya orchid']
 growth=json.loads((root/'Content/Garden/growth.json').read_text())['plants']
 records=[]
 for (key,label),name,forms in zip(json.loads((root/'Content/Garden/plants.json').read_text()),names,growth):
@@ -21,4 +22,4 @@ outputs={'Source/ZendGarden/StarterCatalogue.h':text,'Docs/StarterCatalogue.json
 for name,data in outputs.items():
     if '--check' in sys.argv:assert (root/name).read_text()==data, f'Stale care profile: {name}; run Tools/starter_catalogue.py'
     else:(root/name).write_text(data)
-print('Mapped 25 plant care profiles; four new low ferns have explicit shade defaults.')
+print(f'Mapped {len(records)} plant care profiles; four new low ferns have explicit shade defaults.')

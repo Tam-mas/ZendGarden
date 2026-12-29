@@ -1,23 +1,23 @@
 # Zend Garden · In Season
 
-A playable starter garden in a 20 × 20 metre lakeside setting, built and tested with Unreal Engine 5.9. Grow two cosmos for Hazel, gather your first basket, then buy a chair and find somewhere peaceful to sit. Movement, planting, watering, harvesting and pruning follow the original Godot game, adapted to Unreal character collision and the new botanical models.
+A playable starter garden in a 40 × 32 metre lakeside setting, built and tested with Unreal Engine 5.9. Grow two cosmos for Hazel, gather your first basket, then buy a chair and find somewhere peaceful to sit. Movement, planting, watering, harvesting and pruning follow the original Godot game, adapted to Unreal character collision and the new botanical models.
 
 ![The playable starter garden](Previews/Starter/Mature.jpg)
 
-[Starter screenshots and test report](Previews/Starter.md) · [Nine-view gameplay gallery](Previews/Starter/index.html)
+[Expanded collection and original interface](Previews/Collection/index.html) · [Starter screenshots and test report](Previews/Starter.md) · [Nine-view gameplay gallery](Previews/Starter/index.html)
 
 ![Spring in Unreal Engine](Previews/UnrealSpring.jpg)
 ![Autumn rain in Unreal Engine](Previews/UnrealAutumnRain.jpg)
 
 These are actual Unreal 5.9 game-camera captures on the RTX 5070 Ti, reduced from 2560 × 1440 for this page. The five-scene run also covers the [winter bench](Previews/WinterBench.jpg), [summer pergola](Previews/SummerPergola.jpg) and [birdbath close-up](Previews/BirdbathClose.jpg). See the [scene test report](Previews/Scenes.md) for settings, gameplay checks and measured performance. Interactive controls, audio and longer play sessions still need a desktop playtest.
 
-The [plant growth gallery](Previews/Plants/index.html) and [growth study notes](Previews/Plants.md) compare all twenty-five plantable species over three watered mornings. See the [continuous-growth videos](Previews/Growth/index.html), [nine object studies](Previews/Objects/index.html), and the [starter-area implementation and parity notes](Docs/StarterArea.md).
+The [plant growth gallery](Previews/Plants/index.html) and [growth study notes](Previews/Plants.md) compare the earlier twenty-five plantable species over three watered mornings. See the [continuous-growth videos](Previews/Growth/index.html), [nine object studies](Previews/Objects/index.html), and the [starter-area implementation and parity notes](Docs/StarterArea.md).
 
 The earlier [spring](Previews/Spring.jpg) and [autumn](Previews/Autumn.jpg) source studies are Blender Cycles renders with separate lighting and a depth haze pass. Blender 5.2.2 rendered those studies using OptiX on the RTX 5070 Ti and RTX 3060.
 
 ## First launch on Linux
 
-Use a checkout of this branch including the root assets directory. Close any editor session on this project before importing. You need a working Unreal Engine Linux C++ build environment, Vulkan, Python 3 and a C++20 compiler. The project is associated with 5.7 and has also been built and tested with 5.9 using an explicit override. The launcher checks Unreal’s Linux installation registry, common home, /opt and /usr/local locations, and UnrealEditor on PATH. It selects the highest installed patch matching the project's major and minor version. To select another installation, set UE_ROOT to its absolute folder containing Engine. Set BLENDER to the Blender executable if needed. Unreal 5.9 can be selected explicitly with `UE_ROOT=/path/to/UE_5.9`; this does not change the project association.
+Use a checkout of this branch including the root assets directory. Close any editor session on this project before importing. You need a working Unreal Engine Linux C++ build environment, Vulkan, Python 3 and a C++20 compiler. The project is associated with 5.7 and has also been built and tested with 5.9 using an explicit override. The launcher checks Unreal’s Linux installation registry, common home, /opt and /usr/local locations, and UnrealEditor on PATH. It selects the highest installed patch matching the project's major and minor version. To select another installation, set UE_ROOT to its absolute folder containing Engine. Set BLENDER to the Blender executable if needed. The project targets Unreal 5.9 and finds registered installations, including engines on mounted drives. Unreal 5.9 can also be selected explicitly with `UE_ROOT=/path/to/UE_5.9`; this does not change the project association.
 
 ```bash
 cd unreal
@@ -25,7 +25,7 @@ cd unreal
 ./garden.sh play
 ```
 
-The play command builds ZendGardenEditor, imports the checked-in meshes, textures and existing garden ambience on the first run, and starts a windowed game. Allow time for shaders to compile. Use `./garden.sh editor` to open the project and press Play. The Entry map starts empty because the pawn builds the garden at runtime. Generated assets in Content/InSeason are replaceable. Put manual edits elsewhere. Use `./garden.sh import` to force a rebuild or `./garden.sh smoke` for a short desktop launch check with saving disabled. Inspect Saved/Logs for compiler or import problems and Saved/garden-smoke.log for startup.
+The play command builds ZendGardenEditor, imports the checked-in meshes, textures and existing garden ambience on the first run, and starts a windowed game. Allow time for shaders to compile. Use `./garden.sh editor` to open the project and press Play. The Entry map starts empty because the pawn builds the garden at runtime. Generated assets in Content/InSeason are replaceable. Automatic imports cache individual source assets, so changing a tree does not rebuild every plant; `import` still forces a full rebuild. Put manual edits elsewhere. Use `./garden.sh import` to force a rebuild or `./garden.sh smoke` for a short desktop launch check with saving disabled. Inspect Saved/Logs for compiler or import problems and Saved/garden-smoke.log for startup.
 
 ## Verify on a GPU desktop
 
@@ -57,7 +57,7 @@ MESA_VK_DEVICE_SELECT=10de:2c05 \
   '-ExecCmds=r.ScreenPercentage 100,r.VSync 0,t.MaxFPS 0'
 ```
 
-For all **89 views**, pass `-ZendCatalogue -ZendObjects`: five garden scenes, 75 plant stages and nine object assemblies. The five garden views retain the 600-frame/eight-second timing window; the 84 detail views use 60 frames after a 1.5-second warm-up for functional/art review, not performance acceptance. Use `python3 Tools/plant_gallery.py Saved/verify-XXXXXXXX --catalogue --objects` and `python3 Tools/object_gallery.py Saved/verify-XXXXXXXX` to publish the expanded galleries. For a furniture-only rerun, pass `-ZendObjects` to `verify` or `capture` (five garden scenes plus nine objects), then use `python3 Tools/object_gallery.py Saved/verify-XXXXXXXX --objects-only`.
+For all **149 views**, pass `-ZendCatalogue -ZendObjects`: five garden scenes, 135 plant stages and nine object assemblies. The five garden views retain the 600-frame/eight-second timing window; the 144 detail views use 60 frames after a 1.5-second warm-up for functional/art review, not performance acceptance. Use `python3 Tools/plant_gallery.py Saved/verify-XXXXXXXX --catalogue --objects` and `python3 Tools/object_gallery.py Saved/verify-XXXXXXXX` to publish the expanded galleries. For a furniture-only rerun, pass `-ZendObjects` to `verify` or `capture` (five garden scenes plus nine objects), then use `python3 Tools/object_gallery.py Saved/verify-XXXXXXXX --objects-only`.
 
 For a fixed-camera growth recording, create an empty `Saved/verify-XXXXXXXX` report directory with `mktemp -d Saved/verify-XXXXXXXX`, then run `./garden.sh motion "$PWD/Saved/verify-XXXXXXXX" -RenderOffScreen -ZendMotionPlant=5` with the same engine/GPU environment. Plant indices follow `Content/Garden/plants.json`. The recorder uses the gameplay animation to write 181 real 1280 × 720 frames at 15 growth samples per second. Run `python3 Tools/motion_gallery.py Saved/verify-XXXXXXXX` to verify and encode the silent MP4, GIF and intermediate-frame sheet (requires Pillow and ffmpeg). No image interpolation is used. This recorder samples a stationary camera; it does not replace interactive temporal-artifact testing.
 
@@ -65,7 +65,7 @@ After a successful twenty-view run, build the labelled JPEG sheets and local int
 
 ## A first visit
 
-`./garden.sh play` starts the new starter area. Begin with two cosmos in the sunny bed, water them, advance mornings with **G**, then gather with **5** and deliver through **Tab → Basket**. The game waits for your next morning; it does not grow while closed.
+`./garden.sh play` starts the new starter area. Begin with two cosmos in the sunny bed, water them, advance mornings with **G**, then gather with **5** and deliver through **Tab → Orders**. The game waits for your next morning; it does not grow while closed.
 
 | Control | Action |
 | --- | --- |
@@ -111,7 +111,9 @@ DUSK=1 WIDTH=1920 SAMPLES=128 ./garden.sh gpu
 
 Blender runs as a separate background process. It tries OptiX first, then CUDA and other supported backends, enabling all devices of the first available GPU type. Check the logged device names. The gpu command fails explicitly if no card is found. The preview command allows a CPU fallback. Each pass replaces Authoring/Work/Birdbath.png, so copy it before the next pass. BLEND=1 also writes an editable Birdbath.blend there. Keep the SourceArt folder with the file for linked textures.
 
-To regenerate the botanical library, use a separate ProcThreeTree checkout at commit `514ea2f9926d839d377fef7f5620336e8c9c1f63` with its Three.js dependency installed. From `unreal/`, run `node Authoring/Tools/grow.mjs /path/to/ProcThreeTree`. The output is written to the ignored `Authoring/Work` directory. Then run `Authoring/Tools/garden.py` in a background Blender Python environment with NumPy and Pillow available, followed by `python3 Authoring/Tools/wildlife.py`. These steps replace source meshes, textures and the layout; use a copy for experiments. Then run `node Authoring/Tools/grow_stages.mjs /path/to/ProcThreeTree` to generate all 75 growth forms and matching texture atlases. The original five adult meshes are retained; twenty additional species are generated from the explicit names in `Content/Garden/plants.json`. Unknown generator names are rejected instead of silently falling back to oak. The same catalogue produces `PlantCatalogue.h` for runtime IDs. The script preserves adult meshes and established placements, records the recipes and bounds in `Content/Garden/growth.json`, and derives lavender's juvenile crown from complete low leaves and refines the flower buds' rounded geometry. The generator checkout must match the documented revision. Run `Authoring/Tools/objects.py` in the same background Blender environment afterward to generate furniture studies and the refined birdbath. Existing plant IDs and saved growth values keep their meaning. Run the checks before importing.
+To regenerate the botanical library, use a separate ProcThreeTree checkout at commit `514ea2f9926d839d377fef7f5620336e8c9c1f63` with its Three.js dependency installed. From `unreal/`, run `node Authoring/Tools/grow.mjs /path/to/ProcThreeTree`. The output is written to the ignored `Authoring/Work` directory. Then run `Authoring/Tools/garden.py` in a background Blender Python environment with NumPy and Pillow available, followed by `python3 Authoring/Tools/wildlife.py`. These steps replace source meshes, textures and the layout; use a copy for experiments. Then run `node Authoring/Tools/grow_stages.mjs /path/to/ProcThreeTree` to generate all 135 growth forms and matching texture atlases. The original five adult meshes are retained; forty additional species are generated from the explicit names in `Content/Garden/plants.json`. Unknown generator names are rejected instead of silently falling back to oak. The same catalogue produces `PlantCatalogue.h` for runtime IDs. The script preserves adult meshes and established placements, records the recipes and bounds in `Content/Garden/growth.json`, and derives lavender's juvenile crown from complete low leaves and refines the flower buds' rounded geometry. The generator checkout must match the documented revision. Run `Authoring/Tools/objects.py` in the same background Blender environment afterward to generate furniture studies and the refined birdbath. Existing plant IDs and saved growth values keep their meaning. Run the checks before importing.
+
+For the expanded surroundings, run `node Authoring/Tools/grow_scenery.mjs /path/to/ProcThreeTree`, then `python3 Authoring/Tools/scenery.py`. The first produces three tree species and woodland/soil/gravel maps; the second places grouped stands and builds four irregular ridges. `python3 Tools/starter_catalogue.py` refreshes the original-game care mapping. `python3 Tools/interface_assets.py` prepares the original UI assets and photos; its four fern source portraits can be regenerated with `Authoring/Tools/fern_portraits.py` in isolated background Blender. Source art and portraits are checked in, so these authoring steps are optional for players.
 
 ## First desktop playtest
 

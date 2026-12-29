@@ -18,6 +18,8 @@
 #include "HAL/FileManager.h"
 #include "InputCoreTypes.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
 #include "Misc/FileHelper.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -70,7 +72,7 @@ template<class T> T* ASeasonPawn::Part()
 
 ASeasonPawn::Batch* ASeasonPawn::MakeBatch(const FString& Key)
 {
-    const FString AssetKey=EnvironmentOnly&&Key.StartsWith(TEXT("Meadow"))?TEXT("Starter")+Key:Key;
+    const FString AssetKey=EnvironmentOnly&&Key==TEXT("Earth")?TEXT("StarterGround"):EnvironmentOnly&&Key.StartsWith(TEXT("Meadow"))?TEXT("Starter")+Key:Key;
     const FString Path=TEXT("/Game/InSeason/SM_")+AssetKey+TEXT(".SM_")+AssetKey;
     UStaticMesh* Mesh=LoadObject<UStaticMesh>(nullptr,*Path);
     if (!Mesh || !Mesh->GetMaterial(0))
@@ -79,6 +81,12 @@ ASeasonPawn::Batch* ASeasonPawn::MakeBatch(const FString& Key)
         return nullptr;
     }
     Batch* B=Part<Batch>();
+    if(Key.StartsWith(TEXT("Distant"))){
+        // These fixed background stands need no per-frame shadow rebuild for a 3 cm breeze.
+        // Keep nearby plant shadows fully animated; stop distant canopy WPO beyond 25 metres.
+        B->ShadowCacheInvalidationBehavior=EShadowCacheInvalidationBehavior::Rigid;
+        B->SetWorldPositionOffsetDisableDistance(2500);
+    }
     B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     B->SetCanEverAffectNavigation(false);
     B->SetStaticMesh(Mesh);
@@ -104,6 +112,9 @@ bool ASeasonPawn::Build()
         if (!B) return false;
         Beds.Add(Key,B);
     }
+    TSharedPtr<FJsonObject> Scenery;
+    if(!FFileHelper::LoadFileToString(Data,*(FPaths::ProjectContentDir()/TEXT("Garden/scenery.json"))) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Data),Scenery))return false;
+    for(const auto& Pair:Scenery->GetObjectField(TEXT("surfaces"))->Values){auto* B=MakeBatch(FString(*Pair.Key));if(!B)return false;Beds.Add(FString(*Pair.Key),B);}
     TMap<FString,TArray<FTransform>> Groups;
     for (const auto& Value:Layout->GetArrayField(TEXT("instances")))
     {
@@ -111,8 +122,10 @@ bool ASeasonPawn::Build()
         if (Row.Num()!=6) return false;
         const FString Key=Row[0]->AsString();
         if (!Beds.Contains(Key)) return false;
+        if(Key==TEXT("Needle")||Key.StartsWith(TEXT("Hill")))continue;
         if(EnvironmentOnly) {
             const FVector At=Position(Row);
+            if(Key.StartsWith(TEXT("Slate")) && (FMath::Abs(At.X)>980||FMath::Abs(At.Y)>980) && Row[4]->AsNumber()>.8)continue;
             const bool GroundPlant=Key==TEXT("Needle") || Key==TEXT("GrassLeaf") || Key==TEXT("FernLeaf") || Key==TEXT("DaisyLeaf") || Key==TEXT("CosmosLeaf") || Key==TEXT("LavenderLeaf");
             if((GroundPlant || Key==TEXT("Lamp") || Key==TEXT("Glow")) && Zend::Starter::WorkArea(At.X,At.Y))continue;
         }
@@ -127,6 +140,7 @@ bool ASeasonPawn::Build()
             Lamps.Add(Light);
         }
     }
+    for(const auto& Value:Scenery->GetArrayField(TEXT("instances"))){const auto& R=Value->AsArray();Groups.FindOrAdd(R[0]->AsString()).Emplace(FRotator(0,-R[5]->AsNumber(),0),Position(R),FVector(R[4]->AsNumber()));}
     for (auto& G:Groups) Beds[G.Key]->AddInstances(G.Value,false,true,false);
     if (!Groups.Contains(TEXT("MapleBark"))) return false;
     for (const auto& Value:Layout->GetArrayField(TEXT("forks")))
@@ -284,6 +298,13 @@ void ASeasonPawn::Sky()
             M->SetScalarParameterValue(TEXT("Roughness"),P.Rain ? .19f : (Key==TEXT("M_Slate") ? .4f : .62f));
             if (P.Rain) Tint=FLinearColor(.58f,.62f,.65f);
         }
+        if(Key==TEXT("M_Ground")||Key==TEXT("M_Forest")||Key==TEXT("M_Soil")||Key==TEXT("M_Gravel")){
+            M->SetScalarParameterValue(TEXT("Roughness"),P.Rain?.48f:.85f);
+            if(Key==TEXT("M_Ground"))Tint=FLinearColor(.64f,.90f,.62f);
+            if(P.Rain)Tint*=FLinearColor(.64f,.70f,.64f);
+            else if(P.Season==3)Tint=FLinearColor(.89f,.88f,.86f);
+        }
+        if(Key==TEXT("M_Distant2Leaf")&&P.Season==2)Tint=FLinearColor(1.8f,1.1f,.34f);
         if (Key==TEXT("M_Meadow") || Key==TEXT("M_GrassLeaf"))
         {
             if (P.Season==1) Tint=FLinearColor(.81f,.94f,.74f);
@@ -320,12 +341,14 @@ void ASeasonPawn::RenderPlants()
     }
     for (int32 I=0;I<Plantings.Num();++I)
     {
-        auto* B=Plantings[I];
+        const FString StemKey=FString(UTF8_TO_TCHAR(Zend::PlantKeys[I/3]))+(I%3==0?TEXT("Young"):I%3==1?TEXT("Developing"):TEXT(""))+TEXT("Stem");
+        for(auto* B:{Plantings[I],Beds.FindRef(StemKey)}){if(!B)continue;B->NumCustomDataFloats=1;
         if (B->GetInstanceCount()!=Transforms[I].Num())
         { B->ClearInstances(); if (!Transforms[I].IsEmpty()) B->AddInstances(Transforms[I],false,false,false); }
         else if (!Transforms[I].IsEmpty()) B->BatchUpdateInstancesTransforms(0,Transforms[I],false,false,true);
         for (int32 J=0;J<Weights[I].Num();++J) B->SetCustomDataValue(J,0,Weights[I][J],false);
         if (!Transforms[I].IsEmpty()) B->MarkRenderStateDirty();
+        }
     }
 }
 
@@ -341,7 +364,7 @@ void ASeasonPawn::Refresh(bool KeepGrowth)
     // Established flowering borders rest in winter; player plants remain visible and editable.
     for (const TCHAR* Key:{TEXT("DaisyLeaf"),TEXT("CosmosLeaf"),TEXT("LavenderLeaf")})
         Beds[Key]->SetVisibility(Leaves);
-    for (const TCHAR* Key:{TEXT("CherryLeaf"),TEXT("WillowLeaf"),TEXT("MapleLeaf")})
+    for (const TCHAR* Key:{TEXT("CherryLeaf"),TEXT("WillowLeaf"),TEXT("MapleLeaf"),TEXT("Distant2Leaf")})
         Beds[Key]->SetVisibility(Leaves);
     for (int32 I=0; I<Forks.Num(); ++I)
     {
@@ -587,6 +610,8 @@ void ASeasonPawn::Tick(float Seconds)
     if (!Ready) return;
     const float Delta=FMath::Min(Seconds,.08f);
     Clock+=Delta;
+    if(!WindCollection)WindCollection=LoadObject<UMaterialParameterCollection>(nullptr,TEXT("/Game/InSeason/GardenWind.GardenWind"));
+    if(WindCollection){auto* W=GetWorld()->GetParameterCollectionInstance(WindCollection);W->SetScalarParameterValue(TEXT("Clock"),WindOverride>=0?WindOverride:Clock);W->SetScalarParameterValue(TEXT("Enabled"),WindEnabled?1.f:0.f);}
     Guide-=Delta;
     MessageTime-=Delta;
     if (!Smoke)

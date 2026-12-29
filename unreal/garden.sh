@@ -63,12 +63,13 @@ marker=Saved/import-complete.txt
 for audio in ../assets/audio/{day,night,rain,bath_birds}.wav; do
   [[ -s $audio ]] || { echo "Missing $audio. Use the full GitHub checkout." >&2; exit 1; }
 done
-key=$(find Authoring/SourceArt Content/Garden Content/Python/import_garden.py Source/ZendGarden/ZendAssets.cpp \
+key=$(find Authoring/SourceArt Authoring/Interface Content/Interface Content/Garden Content/Python/import_garden.py Source/ZendGarden/ZendAssets.cpp \
   "$editor" ../assets/audio/{day,night,rain,bath_birds}.wav \
   -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
 if [[ $mode == import || ! -f $marker || ! -f Saved/import.sha256 || $(cat Saved/import.sha256) != "$key" ]] ||
    ! python3 Tests/check_art.py --imported; then
   python3 Tests/check_art.py
+  if [[ $mode == import ]]; then export ZEND_FORCE_IMPORT=1; fi
   rm -f "$marker"
   "$editor" "$project" -run=pythonscript "-script=$here/Content/Python/import_garden.py" \
     -unattended -nop4 -nosplash -AllowCommandletRendering -vulkan -stdout -FullStdOutLogOutput
@@ -84,10 +85,10 @@ case "$mode" in
     report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
     echo "Starter test: $report"
     timeout 10m "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 -vulkan -unattended -nosplash \
-      -ZendStarterTest "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
+      -ZendStarterTest -ModelContextProtocolPort=8012 "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
     python3 Tests/check_starter.py "$report"
     timeout 10m "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 -vulkan -unattended -nosplash \
-      -ZendStarterTest -ZendStarterResume "-abslog=$report/resume.log" "-ZendRun=$(basename "$report")" "$@"
+      -ZendStarterTest -ZendStarterResume -ModelContextProtocolPort=8012 "-abslog=$report/resume.log" "-ZendRun=$(basename "$report")" "$@"
     python3 Tests/check_starter.py "$report" --resume ;;
   capture|motion)
     report=${1:?Missing verification directory}
@@ -97,7 +98,7 @@ case "$mode" in
     extra=()
     if [[ $mode == motion ]]; then size=(-ResX=1280 -ResY=720); extra=(-ZendMotion); fi
     timeout 15m "$editor" "$project" -game -windowed "${size[@]}" "${extra[@]}" -vulkan -unattended -nosplash \
-      -ZendSmoke -ZendCapture "-abslog=$log" "-ZendRun=$(basename "$report")" "$@"
+      -ZendSmoke -ZendCapture -ModelContextProtocolPort=8012 "-abslog=$log" "-ZendRun=$(basename "$report")" "$@"
     if [[ $mode == motion ]]; then
       python3 Tests/check_motion.py "$report"
       exit 0

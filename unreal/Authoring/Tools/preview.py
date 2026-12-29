@@ -9,6 +9,9 @@ art=ROOT/'Authoring/SourceArt'
 work=ROOT/'Authoring/Work'
 work.mkdir(exist_ok=True)
 layout=json.loads((ROOT/'Content/Garden/layout.json').read_text())
+scenery=json.loads((ROOT/'Content/Garden/scenery.json').read_text())
+layout['surfaces'].update(scenery['surfaces']);layout['surfaces']['Earth']='Ground'
+layout['instances']=[r for r in layout['instances'] if r[0] not in scenery['replace']]+scenery['instances']
 s=bpy.data.scenes.new('In Season')
 s.render.engine='CYCLES'
 prefs=bpy.context.preferences.addons['cycles'].preferences
@@ -49,6 +52,9 @@ def material(name):
     if (art/(name+'Color.png')).exists():
         tex=node('TexImage')
         tex.image=bpy.data.images.load(str(art/(name+'Color.png')))
+        if name in ('Ground','Soil','Gravel','Forest'):
+            position=node('NewGeometry');scale=node('VectorMath');scale.operation='SCALE';scale.inputs[3].default_value=.8
+            link(position.outputs['Position'],scale.inputs[0]);link(scale.outputs['Vector'],tex.inputs['Vector'])
         vc=node('VertexColor');vc.layer_name='Tint'
         mult=node('MixRGB');mult.blend_type='MULTIPLY';mult.inputs[0].default_value=1
         link(tex.outputs[0],mult.inputs[1]);link(vc.outputs[0],mult.inputs[2])
@@ -67,6 +73,7 @@ def material(name):
         normal=node('TexImage')
         normal.image=bpy.data.images.load(str(art/(name+'Normal.png')))
         normal.image.colorspace_settings.name='Non-Color'
+        if name in ('Ground','Soil','Gravel','Forest'):link(scale.outputs['Vector'],normal.inputs['Vector'])
         mapping=node('NormalMap');mapping.inputs['Strength'].default_value=.5
         link(normal.outputs[0],mapping.inputs['Color']);link(mapping.outputs[0],b.inputs['Normal'])
     return m

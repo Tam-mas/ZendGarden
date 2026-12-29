@@ -44,7 +44,9 @@ public:
     friend class AGardenHUD;
     UMaterialInterface* StarterMaterial(UMaterialInterface* Original) const;
     int StarterBranch(FVector From,FVector Direction) const;
-    bool EnvironmentOnly=false;
+    bool EnvironmentOnly=false,WindEnabled=true;
+    float WindOverride=-1;
+    UPROPERTY() TObjectPtr<class UMaterialParameterCollection> WindCollection;
     void SetEnvironment(int Day,bool Rain,bool Dusk,unsigned Cut,const FVector& Observer,bool Sitting);
 private:
     using Batch = UInstancedStaticMeshComponent;

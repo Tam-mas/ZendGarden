@@ -1,7 +1,182 @@
 [
- ["Daisy","Oxeye Daisy"], ["Cosmos","Garden Cosmos"], ["Grass","Japanese Forest Grass"], ["Fern","Japanese Painted Fern"], ["Lavender","English Lavender"],
- ["Coneflower","Purple Coneflower"], ["BlackEyedSusan","Black-eyed Susan"], ["Cornflower","Cornflower"], ["Poppy","California Poppy"], ["Lupine","Large-leaved Lupine"],
- ["Bluebell","English Bluebell"], ["WoodlandSunflower","Woodland Sunflower"], ["Iris","Blue Flag Iris"], ["Tulip","Garden Tulip"], ["Rose","Garden Rose"],
- ["BostonFern","Boston Fern"], ["OstrichFern","Ostrich Fern"], ["AutumnFern","Autumn Fern"], ["BlueFescue","Blue Fescue"], ["Pea","Garden Pea"],
- ["Strawberry","Garden Strawberry"], ["Tomato","Tomato"], ["Pepper","Bell Pepper"], ["Sunflower","Common Sunflower"], ["LilyOfTheValley","Lily of the Valley"]
+  [
+    "Daisy",
+    "Oxeye Daisy"
+  ],
+  [
+    "Cosmos",
+    "Garden Cosmos"
+  ],
+  [
+    "Grass",
+    "Japanese Forest Grass"
+  ],
+  [
+    "Fern",
+    "Japanese Painted Fern"
+  ],
+  [
+    "Lavender",
+    "English Lavender"
+  ],
+  [
+    "Coneflower",
+    "Purple Coneflower"
+  ],
+  [
+    "BlackEyedSusan",
+    "Black-eyed Susan"
+  ],
+  [
+    "Cornflower",
+    "Cornflower"
+  ],
+  [
+    "Poppy",
+    "California Poppy"
+  ],
+  [
+    "Lupine",
+    "Large-leaved Lupine"
+  ],
+  [
+    "Bluebell",
+    "English Bluebell"
+  ],
+  [
+    "WoodlandSunflower",
+    "Woodland Sunflower"
+  ],
+  [
+    "Iris",
+    "Blue Flag Iris"
+  ],
+  [
+    "Tulip",
+    "Garden Tulip"
+  ],
+  [
+    "Rose",
+    "Garden Rose"
+  ],
+  [
+    "BostonFern",
+    "Boston Fern"
+  ],
+  [
+    "OstrichFern",
+    "Ostrich Fern"
+  ],
+  [
+    "AutumnFern",
+    "Autumn Fern"
+  ],
+  [
+    "BlueFescue",
+    "Blue Fescue"
+  ],
+  [
+    "Pea",
+    "Garden Pea"
+  ],
+  [
+    "Strawberry",
+    "Garden Strawberry"
+  ],
+  [
+    "Tomato",
+    "Tomato"
+  ],
+  [
+    "Pepper",
+    "Bell Pepper"
+  ],
+  [
+    "Sunflower",
+    "Common Sunflower"
+  ],
+  [
+    "LilyOfTheValley",
+    "Lily of the Valley"
+  ],
+  [
+    "Foxglove",
+    "Foxglove"
+  ],
+  [
+    "Hydrangea",
+    "Bigleaf Hydrangea"
+  ],
+  [
+    "Peony",
+    "Chinese Peony"
+  ],
+  [
+    "SweetPea",
+    "Sweet Pea 'Cathy'"
+  ],
+  [
+    "Sedge",
+    "Japanese Silver Sedge"
+  ],
+  [
+    "FountainGrass",
+    "Fountain Grass"
+  ],
+  [
+    "Rosemary",
+    "Rosemary"
+  ],
+  [
+    "Camellia",
+    "Japanese Camellia"
+  ],
+  [
+    "Blueberry",
+    "Highbush Blueberry"
+  ],
+  [
+    "Carrot",
+    "Carrot"
+  ],
+  [
+    "Lettuce",
+    "Lettuce"
+  ],
+  [
+    "Pumpkin",
+    "Pumpkin"
+  ],
+  [
+    "Aloe",
+    "Aloe Vera"
+  ],
+  [
+    "BarrelCactus",
+    "Golden Barrel Cactus"
+  ],
+  [
+    "PricklyPear",
+    "Prickly Pear"
+  ],
+  [
+    "Jade",
+    "Jade Plant"
+  ],
+  [
+    "Dahlia",
+    "Garden Dahlia"
+  ],
+  [
+    "Hibiscus",
+    "Hawaiian Hibiscus"
+  ],
+  [
+    "Zinnia",
+    "Zinnia 'Persian Carpet Mix'"
+  ],
+  [
+    "Cattleya",
+    "Corsage Orchid"
+  ]
 ]

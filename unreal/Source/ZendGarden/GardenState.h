@@ -76,9 +76,9 @@ inline bool BirdDisturbed(bool WasDisturbed,float X,float Y,bool Seated)
     const float Radius=WasDisturbed ? 270.f : 180.f;
     return Distance2(X,Y,-95.f,-83.f)<Radius*Radius;
 }
-inline bool Open(float X,float Y)
+inline bool Open(float X,float Y,float Boundary=955)
 {
-    if (!std::isfinite(X) || !std::isfinite(Y) || std::abs(X)>955 || std::abs(Y)>955) return false;
+    if (!std::isfinite(X) || !std::isfinite(Y) || std::abs(X)>Boundary || std::abs(Y)>Boundary) return false;
     if (Distance2(X,Y,-95,-83)<55*55 || Distance2(X,Y,-35,375)<37*37 ||
         Distance2(X,Y,115,-390)<38*38 || Distance2(X,Y,800,560)<46*46 ||
         Distance2(X,Y,600,-960)<40*40 || Distance2(X,Y,-700,-900)<40*40)

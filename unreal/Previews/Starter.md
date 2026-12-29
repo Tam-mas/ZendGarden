@@ -1,48 +1,34 @@
-# The playable starter garden
+# The expanded playable starter garden
 
-Verified on 30 December 2026 with Unreal Engine 5.9.0 and the NVIDIA GeForce RTX 5070 Ti, driver 580.196.11. The starter uses the existing ProcThreeTree botanical library and the original Godot care rules, with the deliberate scope adaptations described in [StarterArea.md](../Docs/StarterArea.md).
+Verified on 30 December 2026 using Unreal Engine 5.9.0, Vulkan and the RTX 5070 Ti (driver 580.196.11). The playable area is now 40 × 32 metres, with twenty additional species from the original catalogue and three living specimens of each, initially at 40%, 72% and 100% maturity. The total seed library is 45 types.
 
-[Open the nine-view gameplay gallery](Starter/index.html)
+[Open the collection and interface gallery](Collection/index.html) · [Core gameplay views](Starter/index.html) · [Scope and original-game mapping](../Docs/StarterArea.md)
 
-![Mature cosmos in the sunny starter bed](Starter/Mature.jpg)
-![Shop and tool upgrades](Starter/Shop.jpg)
+![Four of the twenty new plant beds](Collection/Specimens.jpg)
+![Original-style photo interface](Collection/Interface0.jpg)
 
 ## Completed checks
 
-- Unreal C++ editor target built successfully. All 130 source meshes and imported assets passed validation, including 75 plant forms, nine object assemblies and four lawns clipped around the playable work areas.
-- Strict standalone C++ tests passed for the old garden and the new starter: growth, water, stress, seasons/habitats, layered planting, harvesting/regrowth, pruning/recovery, wild gathering, orders, reserved basket sales, upgrades, purchases/refunds, cancellation, containers, terrain, held-stroke undo, save round-trips and malformed input. AddressSanitizer and UndefinedBehaviorSanitizer also passed, including save-parser mutation checks.
-- 83 actual-engine gameplay/input assertions passed in `Saved/verify-E6y2XMzp`. These exercise capsule movement, sprint, double jump, landing, ramp/steps, bath/chair collision, tools, all six shop objects, planted-pot movement/packing/replanting, terrain collision, backup protection/recovery, seated eye height, reduced motion, keyboard controls, held mouse gardening, world traces and HUD seed selection.
-- A second Unreal process passed 7 restart assertions: economy, order progress, all plants, chair, terrain/path, saved player position and reconstructed collision. It produced `StarterResume.png` and `starter-resume.json` in the same run directory.
-- Eight starter screenshots and one restart screenshot passed PNG checks at 1600 × 900, 100% render scale, VSync off, with a 60 FPS cap. Gallery JPEGs are resized to 1280 × 720 without retouching. The first three views share a camera. The middle frame shows the first morning's visual transition; the mature view follows several days of care.
-- The original five-scene GPU regression passed in `Saved/verify-i778cax8`: spring, autumn rain, winter bench, summer pergola and birdbath close-up. Runtime checks cover planting, growth, maple pruning, transplantation, cancellation, undo and seasonal/weather restoration.
-- The existing Godot player-update/dismissal test passed in an isolated temporary project containing the unchanged test and its UI dependencies. It verified release 81 without opening a player garden.
+- Unreal 5.9 C++ editor target compiled successfully. Source validation covers 217 meshes, 6,343,856 unique triangles, 135 plant stage forms, nine object assemblies, 58 interface textures and the new scenery. Incremental import was verified to rebuild zero unchanged assets on a subsequent pass.
+- Strict standalone model and save-codec tests passed, including all twenty additional species, expanded collision/planting bounds, original tree exclusions, version-one migration, version-two round trips, collection installation exactly once, favourite/recent preferences and intermittent wind. ASan and UBSan passed.
+- `Saved/verify-WvwIIqKH` passed **141 actual-engine gameplay/input assertions**, with **100 captures**. Coverage includes the existing movement, sprint, double jump, landing, tools, harvesting, pruning, placement, containers, terrain, undo and protected saves; all twenty new beds, their floor collision and three specimens; companion shrub stems; and interface filtering, favourites and seed selection.
+- A fresh Unreal process passed **7 reload assertions** and produced a further resume screenshot. Tests use disposable saves, separate from the player's garden.
+- Captures use 1600 × 900, 100% render scale, VSync off and a 60 FPS cap. The collection gallery contains twenty bed views, two broader views, five interface views and a silent wind video assembled from 65 actual engine frames sampled at 8 FPS. These frames illustrate passing wind; they are not a real-time FPS benchmark. JPEGs are resized without retouching.
+- After the gameplay run, the only runtime change was distant-tree shadow caching and a 25-metre cutoff for their vertex wind. The final five-scene render/gameplay regression passed with that change in `Saved/verify-dQGg2QpG`; see [the timing report](Scenes.md).
+- The original Godot update/dismissal test passed for release 82 in an isolated temporary project without opening the user's Godot garden.
+- Blender 5.2.2 rendered the revised scenery and model-based fern portraits with OptiX on both the RTX 5070 Ti and RTX 3060. [The Blender reference](Collection/BlenderBirdbath.jpg) uses separate lighting and is not an Unreal screenshot.
 
-The shell wrapper received signal 15 during the final restart's startup; the Unreal process continued, completed all seven checks and exited normally. Both final result files and all nine screenshots were subsequently checked explicitly. Earlier iterations caught and corrected the ramp entrance, a test placement too close to the player, grass inside work areas and seated camera height.
-
-## Native 1440p regression timing
-
-Vulkan, native 2560 × 1440, 100% render scale, VSync off, uncapped. Each scene measures 600 consecutive whole-game frames after eight seconds of warm-up. These are fixed-view timings, not a moving-player benchmark.
-
-| View | Samples | Mean FPS | p95 interval |
-| --- | ---: | ---: | ---: |
-| Spring | 600 | 47.03 | 22.76 ms |
-| AutumnRain | 600 | 39.95 | 26.36 ms |
-| WinterBench | 600 | 59.37 | 18.01 ms |
-| SummerPergola | 600 | 94.61 | 13.91 ms |
-| BirdbathClose | 600 | 52.58 | 20.28 ms |
-
-The garden-wide 60 FPS / p95 16.67 ms target remains unmet. Human mouse feel, audio, moving-camera temporal blending and longer progression sessions still need playtesting before expanding the world. Furniture collision is deliberately conservative; terrain is a bounded stepped practice patch; four new low ferns use explicit care defaults. This is a playable foundation, not a complete port of every Godot system.
+The original interface's supported desktop structure is restored, with wood/parchment artwork, plant photographs, seeds, shop, orders, guide and settings. Advanced Godot filters, touch layouts, atlas and unported shop systems remain outside this starter port. Human mouse feel, moving-camera temporal blending, audio and longer progression sessions still need playtesting. The garden-wide 60 FPS target remains unmet.
 
 ## Reproduce
 
-From `unreal/`, select the installed engine and render GPU, then run:
+From `unreal/`:
 
 ```bash
-export UE_ROOT=/media/biggie/500/ZendGarden/Engines/UE_5.9
 export MESA_VK_DEVICE_SELECT=10de:2c05
 ./garden.sh check
 ./garden.sh starter-test -RenderOffScreen \
   '-ExecCmds=r.ScreenPercentage 100,r.VSync 0,t.MaxFPS 60'
 ```
 
-The launcher creates a fresh disposable report directory. Run `python3 Tools/starter_gallery.py Saved/verify-XXXXXXXX` after both sessions pass. To play your own garden, use `./garden.sh play`; Tab opens the seeds, shop, basket and guide. Your garden saves to `Saved/SaveGames/Starter.plot`. Existing Godot saves and the earlier `InSeason.plot` are kept separate.
+The launcher automatically finds the registered UE_5.9 installation; `UE_ROOT` can override it. Build galleries with `python3 Tools/starter_gallery.py Saved/verify-XXXXXXXX` and `python3 Tools/collection_gallery.py Saved/verify-XXXXXXXX` after both test processes pass. Use `./garden.sh play` for your garden, then **Tab** for the photo interface. Saves live in `Saved/SaveGames/Starter.plot`. Existing Godot saves and the earlier `InSeason.plot` remain separate. Version-one starter saves retain their progress and receive the sixty specimens once, provided sixty plant slots are available.

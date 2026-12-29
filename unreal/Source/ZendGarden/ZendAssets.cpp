@@ -78,7 +78,7 @@ UStaticMesh* UZendAssets::ImportGardenMesh(const FString& Key, UMaterialInterfac
     Settings.bGenerateLightmapUVs=false;
     Settings.bRemoveDegenerates=true;
     Settings.bUseFullPrecisionUVs=true;
-    Settings.DistanceFieldResolutionScale=Key.Contains(TEXT("Leaf")) || Key.StartsWith(TEXT("Meadow")) ? 0.f : .5f;
+    Settings.DistanceFieldResolutionScale=Key.Contains(TEXT("Leaf")) || Key.StartsWith(TEXT("Meadow")) || Key.StartsWith(TEXT("Distant")) || Key.StartsWith(TEXT("Valley")) ? 0.f : .5f;
     Mesh->GetStaticMaterials().Reset();
     Mesh->GetStaticMaterials().Emplace(Surface,FName(TEXT("Garden")),FName(TEXT("Garden")));
     Mesh->CreateMeshDescription(0,MoveTemp(Desc));

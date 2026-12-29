@@ -1,5 +1,6 @@
 #include "StarterCharacter.h"
 #include "StarterFile.h"
+#include "StarterInterface.h"
 #include "GardenMode.h"
 #include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
@@ -12,6 +13,7 @@
 #include "Misc/Paths.h"
 #include "HAL/FileManager.h"
 #include "InputKeyEventArgs.h"
+#include "ShaderCompiler.h"
 using namespace Zend::Starter;
 void AStarterCharacter::Check(bool Condition,const TCHAR* Name) {
     ++TestChecks;
@@ -29,9 +31,12 @@ void AStarterCharacter::TestTick(float Delta) {
     auto Next=[&](){++TestStep;TestTime=0;};
     auto Place=[&](FVector At){GetCharacterMovement()->StopMovementImmediately();SetActorLocation(At);GetCharacterMovement()->SetMovementMode(MOVE_Walking);};
     auto Do=[&](int T,float X,float Y){SetTool(T);Target=FVector(X,Y,Garden.Height(X,Y));Reach=true;const bool Did=Action();if(Did)Changed();return Did;};
-    if(Elapsed>240){Check(false,TEXT("Runtime timeout"));FPlatformMisc::RequestExit(false);return;}
+    if(Elapsed>600){Check(false,TEXT("Runtime timeout"));FPlatformMisc::RequestExit(false);return;}
     if(!TestPendingShot.IsEmpty()) {
-        if(TestTime<2)return;
+#if WITH_EDITOR
+        if(GShaderCompilingManager && GShaderCompilingManager->IsCompiling()){TestTime=0;return;}
+#endif
+        if(TestTime<(TestPendingShot.Contains(TEXT("WindFrame"))?.18f:2.f))return;
         if(!TestTicks){FScreenshotRequest::RequestScreenshot(TestPendingShot,true,false);TestTicks=1;return;}
         if(IFileManager::Get().FileSize(*TestPendingShot)>1000){++TestScreens;TestPendingShot.Empty();TestTime=0;return;}
         if(TestTime>15){Check(false,TEXT("Screenshot written"));TestPendingShot.Empty();TestTime=0;}
@@ -93,7 +98,7 @@ void AStarterCharacter::TestTick(float Delta) {
         TestPeak=FMath::Max(TestPeak,float(GetActorLocation().Z));
         if(TestTime<1.1){AddMovementInput(FVector::ForwardVector,1);return;}
         Check(GetActorLocation().X>-210&&TestPeak>115,TEXT("Character steps over the three practice steps"));
-        Place(FVector(-750,-400,92));Garden.New();Seed=1;
+        Place(FVector(-750,-400,92));Garden.New(false);Seed=1;
         Check(Do(1,-500,-400)&&Do(1,-420,-400),TEXT("Plant tool creates two cosmos in the sunny bed"));
         Check(!Do(1,-500,-400),TEXT("Plant tool rejects occupied layer"));
         Check(Do(2,-460,-400),TEXT("Water tool wets soil and fills reserves"));
@@ -191,11 +196,35 @@ void AStarterCharacter::TestTick(float Delta) {
         if(TestTime<.15)return;Check(Menu,TEXT("Menu remains usable after gardening inputs"));Key(EKeys::Tab,false);Next();break;
     case 28: {
         Check(TestScreens==8,TEXT("All eight starter screenshots captured"));
+        Menu=false;Quiet=true;Garden.New();Sync();
+        Check(Garden.Current.Plants.size()==63,TEXT("Twenty new species have three living examples each"));
+        const auto Encoded=Encode(Garden.Current);State Restored;Check(Decode(Encoded,Restored)&&Encode(Restored)==Encoded,TEXT("Expanded garden round-trips through the save format"));
+        TestShot(TEXT("CollectionOverview"),FVector(-2700,-2200,2200),FVector(0,0,20));Next();break;
+    }
+    case 29:
+        TestShot(TEXT("CollectionWalk"),FVector(-1300,-1000,170),FVector(300,-1250,80));Next();break;
+    default:
+        if(TestStep>=30&&TestStep<50){const int I=TestStep-30,K=NewSpeciesStart+I;const auto B=Exhibit(I);FHitResult GroundHit;FCollisionQueryParams GroundParams;GroundParams.AddIgnoredActor(this);Check(GetWorld()->LineTraceSingleByChannel(GroundHit,FVector(B.X,B.Y,80),FVector(B.X,B.Y,-20),ECC_Visibility,GroundParams)&&FMath::IsNearlyEqual(float(GroundHit.ImpactPoint.Z),2.f,.1f),TEXT("Expanded specimen bed has walkable soil collision"));int N=0;for(const auto& Plant:Garden.Current.Plants)if(Plant.Kind==K)++N;
+            Check(N==3,*FString::Printf(TEXT("Three growth stages present: %s"),UTF8_TO_TCHAR(Zend::PlantNames[K])));
+            if(Zend::PlantHasStem[K])Check(GetBatch(TEXT("Plant:")+FString(UTF8_TO_TCHAR(Zend::PlantKeys[K]))+TEXT("Stem"))->GetInstanceCount()>0,TEXT("Woody specimen has its mature stem"));
+            const float H=Profiles[K].Height*100;const FVector Subject(B.X,B.Y,H*.35f);TestShot(*FString::Printf(TEXT("Collection%02d"),K),Subject+FVector(I<10?-440:-360,-400,FMath::Max(160.f,H*.65f)),Subject);Next();break;
+        }
+        if(TestStep>=50&&TestStep<55){Quiet=false;OpenMenu(0);auto* UI=Cast<AStarterHUD>(PC->GetHUD())->Interface.Get();Check(UI!=nullptr,TEXT("Original-style Slate interface is attached"));if(!UI){Next();break;}
+            if(TestStep==50){UI->Filter(TEXT(""));Check(UI->VisiblePlants()==45,TEXT("All 45 plant photo cards are browsable"));}
+            if(TestStep==51){UI->Filter(TEXT("hydrangea"));Check(UI->VisiblePlants()==1,TEXT("Plant photo search is case insensitive"));UI->Activate(TEXT("fav26"));Check((Garden.Current.Favourites&(uint64_t(1)<<26))!=0,TEXT("Favourite photo card updates persistent preference"));}
+            if(TestStep==52){UI->Filter(TEXT(""),TEXT("Favourites"));Check(UI->VisiblePlants()==1,TEXT("Favourites collection filters the seed cards"));}
+            if(TestStep==53)UI->Activate(TEXT("info26"));
+            if(TestStep==54){UI->Activate(TEXT("seed44"));Check(!Menu&&Seed==44&&Tool==1,TEXT("Original photo card selects the final new species for planting"));OpenMenu(2);}
+            TestShot(*FString::Printf(TEXT("Interface%d"),TestStep-50),FVector(-1150,-900,230),FVector(-250,100,60));Next();break;
+        }
+        if(TestStep>=55&&TestStep<120){Menu=false;Quiet=true;const int Frame=TestStep-55;Environment->WindOverride=4.f+Frame*.125f;Environment->WindEnabled=true;const auto B=Exhibit(5);const FVector Subject(B.X+90,B.Y-30,60);TestShot(*FString::Printf(TEXT("WindFrame%03d"),Frame),Subject+FVector(-280,-230,80),Subject);Next();break;}
+        if(TestStep!=120)break;
+        {
+        Check(TestScreens==100,TEXT("Core, collection, interface and wind frames captured"));
         const FString Report=FString::Printf(TEXT("{\"checks\":%d,\"failures\":%d,\"screenshots\":%d,\"engine\":\"5.9\"}\n"),TestChecks,TestFailures,TestScreens);
         FFileHelper::SaveStringToFile(Report,*(TestFolder/TEXT("starter-results.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
         UE_LOG(LogTemp,Display,TEXT("Starter ready. %d checks, %d failures, %d screenshots."),TestChecks,TestFailures,TestScreens);
         ++TestStep;FPlatformMisc::RequestExit(false);break;
     }
-    default:break;
     }
 }

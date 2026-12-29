@@ -1,0 +1,12 @@
+{
+  "run": "verify-WvwIIqKH",
+  "runtime": {
+    "checks": 141,
+    "failures": 0,
+    "screenshots": 100,
+    "engine": "5.9"
+  },
+  "new_species": 20,
+  "specimens": 60,
+  "wind_frames": 65
+}

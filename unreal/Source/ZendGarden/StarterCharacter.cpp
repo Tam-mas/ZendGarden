@@ -65,13 +65,13 @@ UBoxComponent* AStarterCharacter::Box(FVector At,FVector Extent,FRotator Rotatio
     if(UID)B->ComponentTags.Add(FName(*FString::Printf(TEXT("Prop%d"),UID)));
     return B;
 }
-void AStarterCharacter::Label(const FString& Text,FVector At,float Size) {
-    auto* C=NewObject<UTextRenderComponent>(WorldActor);WorldActor->AddInstanceComponent(C);C->SetupAttachment(WorldActor->GetRootComponent());C->SetText(FText::FromString(Text));C->SetWorldSize(Size);C->SetHorizontalAlignment(EHTA_Center);C->SetTextRenderColor(FColor(231,221,185));C->RegisterComponent();C->SetWorldLocationAndRotation(At,FRotator(0,180,0));
+void AStarterCharacter::Label(const FString& Text,FVector At,float Size,float Yaw) {
+    auto* C=NewObject<UTextRenderComponent>(WorldActor);WorldActor->AddInstanceComponent(C);C->SetupAttachment(WorldActor->GetRootComponent());C->SetText(FText::FromString(Text));C->SetWorldSize(Size);C->SetHorizontalAlignment(EHTA_Center);C->SetTextRenderColor(FColor(231,221,185));C->RegisterComponent();C->SetWorldLocationAndRotation(At,FRotator(0,Yaw,0));
 }
 void AStarterCharacter::BuildWorld() {
     WorldActor=GetWorld()->SpawnActor<AActor>();auto* Root=NewObject<USceneComponent>(WorldActor);WorldActor->SetRootComponent(Root);WorldActor->AddInstanceComponent(Root);Root->RegisterComponent();
-    Box(FVector(0,0,-15),FVector(1000,1000,15));
-    for(int Sign:{-1,1}){Box(FVector(Sign*1005,0,150),FVector(15,1020,200));Box(FVector(0,Sign*1005,150),FVector(1020,15,200));}
+    Box(FVector(0,0,-15),FVector(2000,1600,15));
+    for(int Sign:{-1,1}){Box(FVector(Sign*2005,0,150),FVector(15,1620,200));Box(FVector(0,Sign*1605,150),FVector(2020,15,200));}
     for(const auto& Lamp:FixedLamps)Box(FVector(Lamp[0],Lamp[1],50),FVector(13,13,50));
     Box(FVector(-95,-83,48),FVector(48,48,48));Box(FVector(65,-280,50),FVector(32,102,50),FRotator(0,-24,0));
     for(FVector P:{FVector(-35,375,150),FVector(115,-390,150),FVector(800,560,150),FVector(600,-960,150),FVector(-700,-900,150)})Box(P,FVector(16,16,150));
@@ -91,6 +91,19 @@ void AStarterCharacter::BuildWorld() {
         Cube(TEXT("BedSignPost"),Sign+FVector(3,0,-22),FVector(4,4,32),TEXT("Oak"));
         Label(I==0?TEXT("SUN"):I==1?TEXT("SHADE"):TEXT("WATERSIDE"),Sign,12);
     }
+    for(int I=0;I<ExhibitCount;++I){
+        const auto B=Exhibit(I);const FVector C(B.X,B.Y,0);
+        Cube(TEXT("ExhibitSoil"),C,FVector(B.Width,B.Depth,4),TEXT("Soil"));Box(C,FVector(B.Width/2,B.Depth/2,2));
+        for(int Sign:{-1,1}){
+            Cube(TEXT("ExhibitRail"),C+FVector(Sign*(B.Width/2+3),0,4),FVector(6,B.Depth+12,8),TEXT("Oak"));
+            Cube(TEXT("ExhibitRail"),C+FVector(0,Sign*(B.Depth/2+3),4),FVector(B.Width+12,6,8),TEXT("Oak"));
+        }
+        const float Yaw=I<5?-90.f:I<10?90.f:I<15?0.f:180.f;const FVector Facing=FRotator(0,Yaw,0).Vector();
+        const FVector Sign=C+Facing*((I<10?B.Depth:B.Width)/2+10)+FVector(0,0,48);
+        Cube(TEXT("ExhibitSign"),Sign-Facing*3,FVector(4,220,32),TEXT("Oak"),FRotator(0,Yaw,0));
+        Cube(TEXT("ExhibitPost"),Sign-Facing*3-FVector(0,0,30),FVector(4,4,40),TEXT("Oak"));Label(UTF8_TO_TCHAR(Zend::PlantNames[NewSpeciesStart+I]),Sign+FVector(0,0,5),10,Yaw);
+        Label(TEXT("40%  /  72%  /  100% grown"),Sign-FVector(0,0,9),7,Yaw);
+    }
     Add(TEXT("PottingBench"),FTransform(FVector(-760,-610,0)));Box(FVector(-760,-610,50),FVector(36,83,50));
     Label(TEXT("POTTING BENCH  /  E"),FVector(-760,-610,138),17);
     Label(TEXT("WILD PICKING PATCH"),FVector(-550,410,100),16);
@@ -100,15 +113,16 @@ void AStarterCharacter::BuildWorld() {
     for(int I=0;I<3;++I){Cube(TEXT("WalkStep"),FVector(-410+I*85,650,5+I*5),FVector(85,150,10+I*10),TEXT("Slate"));Box(FVector(-410+I*85,650,5+I*5),FVector(42.5,75,5+I*5));}
     Label(TEXT("WALK / SPRINT / DOUBLE JUMP"),FVector(-790,650,70),16);
     for(int I=0;I<16;++I)TerrainColliders.Add(Box(FVector(487.5+(I%4)*75,-562.5+(I/4)*75,-5),FVector(37.5,37.5,5)));
-    for(const char* Key:Zend::PlantKeys)for(const TCHAR* Stage:{TEXT("Young"),TEXT("Developing"),TEXT("")})GetBatch(TEXT("Plant:")+FString(UTF8_TO_TCHAR(Key))+Stage+TEXT("Leaf"));
+    for(int K=0;K<Zend::PlantCount;++K)for(const TCHAR* Stage:{TEXT("Young"),TEXT("Developing"),TEXT("")}){const FString Base=TEXT("Plant:")+FString(UTF8_TO_TCHAR(Zend::PlantKeys[K]))+Stage;GetBatch(Base+TEXT("Leaf"));if(Zend::PlantHasStem[K])GetBatch(Base+TEXT("Stem"));}
     GetBatch(TEXT("Wet"));GetBatch(TEXT("Marker:Cube"),TEXT("Oak"));GetBatch(TEXT("Raked:Cube"),TEXT("Soil"));GetBatch(TEXT("Grooves:Cube"),TEXT("Soil"));GetBatch(TEXT("Earth:Cube"),TEXT("Soil"));
 }
 void AStarterCharacter::BeginPlay() {
     Super::BeginPlay();Test=FParse::Param(FCommandLine::Get(),TEXT("ZendStarterTest"));TestResume=Test&&FParse::Param(FCommandLine::Get(),TEXT("ZendStarterResume"));
     SaveFile=FPaths::ProjectSavedDir()/TEXT("SaveGames/Starter.plot");
     if(Test){FString Run;FParse::Value(FCommandLine::Get(),TEXT("ZendRun="),Run);if(!Run.StartsWith(TEXT("verify-"))||Run.Len()!=15||Run.Right(8).Contains(TEXT("/"))||Run.Right(8).Contains(TEXT("\\"))){UE_LOG(LogTemp,Error,TEXT("Invalid starter test folder"));FPlatformMisc::RequestExit(false);return;}TestFolder=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/Run);SaveFile=TestFolder/TEXT("Starter.plot");}
-    Garden.New();FString Bytes;
+    Garden.New(!Test);FString Bytes;
     if((!Test||TestResume) && IFileManager::Get().FileExists(*SaveFile))ProtectSave=!FFileHelper::LoadFileToString(Bytes,*SaveFile)||!Zend::Starter::Decode(TCHAR_TO_UTF8(*Bytes),Garden.Current);
+    if(!Test&&!ProtectSave&&!Garden.Current.ExhibitionInstalled){Garden.InstallExhibition();Dirty=true;SaveTimer=1;}
     Environment=GetWorld()->SpawnActorDeferred<ASeasonPawn>(ASeasonPawn::StaticClass(),FTransform::Identity);Environment->EnvironmentOnly=true;UGameplayStatics::FinishSpawningActor(Environment,FTransform::Identity);
     BuildWorld();SetActorLocation(FVector(-750,-150,94));
     if(auto* PC=Cast<APlayerController>(GetController())){PC->SetControlRotation(FRotator(-15,0,0));PC->SetInputMode(FInputModeGameOnly());PC->bShowMouseCursor=false;PC->bEnableClickEvents=true;}
@@ -126,7 +140,7 @@ void AStarterCharacter::RenderPlants() {
         const float Width=1-P.Pruned*(Profiles[P.Kind].Layer>=2?.20f:.07f),Height=1-P.Pruned*.30f;
         const auto W=Zend::GrowthWeights(F);
         const FString Base=UTF8_TO_TCHAR(Zend::PlantKeys[P.Kind]);
-        for(int S=0;S<3;++S)if(W[S]>.00001f){const FString Key=TEXT("Plant:")+Base+(S==0?TEXT("Young"):S==1?TEXT("Developing"):TEXT(""))+TEXT("Leaf");Poses.FindOrAdd(Key).Emplace(FRotator(0,P.UID*137.5f,0),FVector(P.X,P.Y,PlantZ(P)),FVector(Scale*Width,Scale*Width,Scale*Height));Weights.FindOrAdd(Key).Add(W[S]);}
+        for(int S=0;S<3;++S)if(W[S]>.00001f)for(int Part=0;Part<(Zend::PlantHasStem[P.Kind]?2:1);++Part){const FString Key=TEXT("Plant:")+Base+(S==0?TEXT("Young"):S==1?TEXT("Developing"):TEXT(""))+(Part?TEXT("Stem"):TEXT("Leaf"));Poses.FindOrAdd(Key).Emplace(FRotator(0,P.UID*137.5f,0),FVector(P.X,P.Y,PlantZ(P)),FVector(Scale*Width,Scale*Width,Scale*Height));Weights.FindOrAdd(Key).Add(W[S]);}
         if(F<.52f && !P.Wild)Markers->AddInstance(FTransform(FRotator(0,0,-8),FVector(P.X-10,P.Y,PlantZ(P)+6),FVector(.02,.035,.12)));
     }
     for(auto& Pair:Batches)if(Pair.Key.StartsWith(TEXT("Plant:"))){auto* B=Pair.Value;auto& V=Poses.FindOrAdd(Pair.Key);if(B->GetInstanceCount()!=V.Num()){B->ClearInstances();if(V.Num())B->AddInstances(V,false,false,false);}else if(V.Num())B->BatchUpdateInstancesTransforms(0,V,false,false,true);auto& W=Weights.FindOrAdd(Pair.Key);for(int I=0;I<W.Num();++I)B->SetCustomDataValue(I,0,W[I],false);if(V.Num())B->MarkRenderStateDirty();}
@@ -252,13 +266,15 @@ void AStarterCharacter::MenuAction(FName Name) {
     const FString A=Name.ToString();bool Did=false;
     if(A==TEXT("close")){OpenMenu();return;}
     if(A.StartsWith(TEXT("tab"))){MenuPage=FMath::Clamp(FCString::Atoi(*A.Mid(3)),0,5);SeedPage=0;return;}
-    if(A==TEXT("next")){const int Pages=MenuPage==5?FMath::Max(1,(int(Garden.Current.Stored.size())+9)/10):3;SeedPage=(SeedPage+1)%Pages;return;}
+    if(A==TEXT("next")){const int Pages=MenuPage==5?FMath::Max(1,(int(Garden.Current.Stored.size())+9)/10):(Zend::PlantCount+9)/10;SeedPage=(SeedPage+1)%Pages;return;}
     if(A.StartsWith(TEXT("seed"))){const int K=FCString::Atoi(*A.Mid(4));if(K>=0&&K<Zend::PlantCount){OpenMenu();SetTool(1);Seed=K;Tell(PlantName(K));}return;}
     if(A.StartsWith(TEXT("buy"))){const int K=FCString::Atoi(*A.Mid(3));if(K>=0&&K<ObjectCount){OpenMenu();BuildKind=K;BuildYaw=0;Tell(TEXT("Preview on open lawn. Click to buy and place; Q/E rotates; right mouse cancels."));}return;}
     if(A.StartsWith(TEXT("stored"))){const int I=FCString::Atoi(*A.Mid(6));if(I>=0&&I<int(Garden.Current.Stored.size())){OpenMenu();StoredIndex=I;Tool=1;Tell(TEXT("Choose soil or an empty pot for your stored plant"));}return;}
     if(A.StartsWith(TEXT("upgrade"))){Did=Garden.Upgrade(FCString::Atoi(*A.Mid(7)));PruneWidth=Garden.PruneMax();}
     if(A==TEXT("deliver"))Did=Garden.Deliver();
     if(A.StartsWith(TEXT("sell")))Did=Garden.Sell(FCString::Atoi(*A.Mid(4)));
+    if(A==TEXT("wind")){Garden.Current.Wind=!Garden.Current.Wind;Did=true;}
+    if(A.StartsWith(TEXT("fav"))){const int K=FCString::Atoi(*A.Mid(3));if(K>=0&&K<Zend::PlantCount){Garden.Current.Favourites^=uint64_t(1)<<K;Did=true;}}
     if(A==TEXT("motion")){Garden.Current.ReducedMotion=!Garden.Current.ReducedMotion;Did=true;}
     if(A==TEXT("slower")||A==TEXT("faster")){Garden.Current.Sensitivity=FMath::Clamp(Garden.Current.Sensitivity+(A==TEXT("faster")?.02f:-.02f),.03f,.4f);Did=true;}
     if(A==TEXT("rain")){Garden.Before();Garden.Current.Rain=!Garden.Current.Rain;Did=true;}
@@ -302,6 +318,7 @@ bool AStarterCharacter::RestoreBackup() {
 }
 void AStarterCharacter::Tick(float Delta) {
     Super::Tick(Delta);if(!Ready)return;Elapsed+=Delta;Cooldown-=Delta;MessageTime-=Delta;
+    Environment->WindEnabled=Garden.Current.Wind&&!Garden.Current.ReducedMotion;
     Environment->SetEnvironment(Garden.Current.Day,Garden.Current.Rain,Garden.Current.Dusk,Garden.Current.Cut,GetActorLocation(),Seated);
     if(Test){TestTick(Delta);return;}
     Aim();ReadInput(Delta);if(Growth.Advance(Delta))RenderPlants();ShowCursor();

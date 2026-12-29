@@ -2,7 +2,7 @@
 import json
 import sys
 from pathlib import Path
-from check_captures import read_frame
+from check_captures import read_frame, check_engine
 
 def main():
     report = Path(sys.argv[1])
@@ -15,13 +15,16 @@ def main():
         return
     results = json.loads((report / 'starter-results.json').read_text())
     assert results['checks'] >= 60 and results['failures'] == 0, results
-    assert results['screenshots'] == 8, results
+    assert results['screenshots'] == 100, results
     log = (report / 'engine.log').read_text()
+    check_engine(log)
     assert 'Starter ready.' in log and 'Starter FAIL' not in log
     assert 'Starter missing' not in log and 'Fatal error' not in log
     for name in ('Young', 'Growing', 'Mature', 'Shop', 'Terrain', 'Rain', 'Dusk', 'Guide'):
         read_frame(report / f'Starter{name}.png')
-    print(f"Starter runtime passed: {results['checks']} checks and eight GPU screenshots. {report}")
+    for name in ['CollectionOverview','CollectionWalk']+[f'Collection{k:02d}' for k in range(25,45)]+[f'Interface{k}' for k in range(5)]+[f'WindFrame{k:03d}' for k in range(65)]:
+        read_frame(report / f'{name}.png',verbose=False)
+    print(f"Starter runtime passed: {results['checks']} checks and 100 GPU screenshots. {report}")
 
 if __name__ == '__main__':
     main()

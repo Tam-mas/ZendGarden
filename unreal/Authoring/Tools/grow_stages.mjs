@@ -21,6 +21,7 @@ function png(image){
  for(let y=0;y<height;y++)Buffer.from(data.buffer,data.byteOffset+y*width*4,width*4).copy(scan,y*(width*4+1)+1)
  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(scan)),chunk('IEND',Buffer.alloc(0))])
 }
+const stemKinds=new Set();
 const catalogue={generator:'ProcThreeTree',revision,thresholds:[.5,.85],plants:[]}
 for(const [id,name] of Object.entries(species)){
  const adult=rules({species:name,detail:'closeup',resolution:512})
@@ -29,14 +30,24 @@ for(const [id,name] of Object.entries(species)){
  const stages=[]
  for(const [index,stage] of ['Young','Developing','Mature'].entries()){
   const variant=index===2?(kind==='crop'?'ripe':'natural'):
-   adult.asset==='nature'?'compact':kind==='fern'?(index===0?'unfurling':'natural'):
+   adult.asset==='nature'||kind==='shrub'?'compact':kind==='fern'?(index===0?'unfurling':'natural'):
    kind==='grass'?(index===0?'short':'natural'):kind==='crop'?'young':'buds'
   const recipe=rules({...adult,density:[.36,.72,1][index],variant,
    ...(adult.asset==='nature' && index<2?{spread:index===0?.68:.86}:{}),
    ...(id==='Lavender' && index<2?{tips:'#8d9d68'}:{})})
-  const {foliage:g}=grow(recipe)
+  const {foliage:g,wood:stem}=grow(recipe)
   const refinedBuds=index<2 && ['Daisy','Cosmos'].includes(id)?smoothBuds(g):0
   if(index<2 && ['Daisy','Cosmos'].includes(id))assert.ok(refinedBuds>0,'Expected closed buds to refine')
+  let stemKey=null;
+  if(kind==='shrub'&&adult.asset!=='nature'&&stem?.index?.count){
+   stemKinds.add(id);stemKey=id+(index===2?'':stage)+'Stem';
+   const {position:p,normal:n,uv,color:c}=stem.attributes,verts=new Float32Array(p.count*11);
+   for(let i=0;i<p.count;i++)verts.set([p.getX(i),-p.getZ(i),p.getY(i),n.getX(i),-n.getZ(i),n.getY(i),uv.getX(i),uv.getY(i),c.getX(i),c.getY(i),c.getZ(i)],i*11);
+   const indices=new Uint32Array(stem.index.array),h=Buffer.alloc(8);h.writeUInt32LE(p.count);h.writeUInt32LE(indices.length,4);const raw=Buffer.concat([h,Buffer.from(verts.buffer),Buffer.from(indices.buffer)]),sz=Buffer.alloc(4);sz.writeUInt32LE(raw.length);
+   writeFileSync(root+'Authoring/SourceArt/'+stemKey+'.zmesh',Buffer.concat([sz,deflateSync(raw)]));
+   if(index===2){const maps=generateMaps(recipe,'bark');for(const [suffix,map] of [['Color',maps.albedo],['Normal',maps.normal]])writeFileSync(root+'Authoring/SourceArt/'+id+'Stem'+suffix+'.png',png(map.image));}
+   layout.surfaces[stemKey]=id+'Stem';
+  }
   const {position:p,normal:n,uv,color:c}=g.attributes
   // The lavender recipe has no juvenile variant: retain its low leafy crown before bolting.
   if(id==='Lavender' && index===0){
@@ -77,12 +88,12 @@ for(const [id,name] of Object.entries(species)){
     writeFileSync(root+'Authoring/SourceArt/'+key+suffix+'.png',png(map.image))
    layout.surfaces[key]=key
   }
-  stages.push({stage,key,recipe,refinedBuds,...(id==='Lavender'&&index===0?{crownHeightFraction:.4}:{}),triangles:g.index.count/3,bounds:{min:lo,max:hi}})
+  stages.push({stage,key,stem_key:stemKey,recipe,refinedBuds,...(id==='Lavender'&&index===0?{crownHeightFraction:.4}:{}),triangles:g.index.count/3,bounds:{min:lo,max:hi}})
   console.log(key,order.length,'vertices',g.index.count/3,'triangles')
  }
  catalogue.plants.push({id,name,stages})
 }
-const header='// Generated from Content/Garden/plants.json. Append IDs; never reorder.\n#pragma once\nnamespace Zend {\ninline constexpr int PlantCount='+Object.keys(species).length+';\ninline constexpr const char* PlantKeys[]={'+Object.keys(species).map(k=>JSON.stringify(k)).join(',')+'};\ninline constexpr const char* PlantNames[]={'+Object.values(species).map(k=>JSON.stringify(k)).join(',')+'};\n}\n'
+const header='// Generated from Content/Garden/plants.json. Append IDs; never reorder.\n#pragma once\nnamespace Zend {\ninline constexpr int PlantCount='+Object.keys(species).length+';\ninline constexpr const char* PlantKeys[]={'+Object.keys(species).map(k=>JSON.stringify(k)).join(',')+'};\ninline constexpr const char* PlantNames[]={'+Object.values(species).map(k=>JSON.stringify(k)).join(',')+'};\ninline constexpr bool PlantHasStem[]={'+Object.keys(species).map(k=>stemKinds.has(k)?'true':'false').join(',')+'};\n}\n'
 writeFileSync(root+'Source/ZendGarden/PlantCatalogue.h',header)
 writeFileSync(root+'Content/Garden/layout.json',JSON.stringify(layout))
 writeFileSync(root+'Content/Garden/growth.json',JSON.stringify(catalogue,null,2)+'\n')

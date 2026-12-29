@@ -1,3 +1,13 @@
+### [2026-12-30 10:10] Added
+
+**Tech:** Expanded Unreal starter collection, original-style photo interface, woodland scenery and intermittent plant wind.
+
+**Dev:** Expand the playable area to 40 × 32 metres and append twenty original-catalogue species without changing existing IDs. Install sixty living examples in labelled beds at three growth stages; preserve smooth growth and add woody companions for five shrubs. Migrate starter v1 saves to v2 with favourites, recent seeds, wind and one-time exhibition state. Restore supported desktop Godot interface artwork and photographs in Slate, with seeds, search, categories, favourites, shop, orders, guide and settings. Generate ground maps and fuller forest trees with pinned ProcThreeTree, soften four irregular ridges and add rooted spatial gusts. Cache distant-tree shadows and stop their vertex wind beyond 25 metres. Add incremental asset imports, bind the registered UE_5.9 installation and publish collection/interface/wind review media. UE5.9 compilation, strict source/model tests, ASan/UBSan, 141 native gameplay/input checks, 7 fresh-process reload checks, all five broad GPU scenes and the isolated release-82 Godot notice test passed. Source validation covers 217 meshes and 135 botanical forms. Blender OptiX used both NVIDIA GPUs. Final native-1440p scene averages were 37.07–89.01 FPS; the 60 FPS target remains unmet. Record the installed-engine Concert initialization diagnostic and Vulkan shutdown warnings separately from passing project assertions. Preserve the user's existing starter save and its backup.
+
+**Plain:** Explore a larger starter garden with twenty more kinds of plants, each shown at three growing sizes. Browse familiar plant photographs and wooden menus, tend the collection, and watch occasional breezes cross a greener garden beneath fuller trees and softer mountains. Your existing plants and progress carry forward.
+
+**Why:** Make the wider botanical collection and familiar gardening interface available for hands-on Unreal playtesting before expanding the rest of the world.
+
 ### [2026-12-30 00:23] Added
 
 **Tech:** Playable Unreal starter area with Godot-derived gardening mechanics, character collision, shop placement and protected persistence.

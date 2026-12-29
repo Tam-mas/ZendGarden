@@ -9,6 +9,8 @@ UCLASS()
 class AStarterHUD:public AHUD {
     GENERATED_BODY()
 public: virtual void DrawHUD() override; virtual void NotifyHitBoxClick(FName BoxName) override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    TSharedPtr<class SStarterInterface> Interface;
 };
 UCLASS()
 class AStarterCharacter:public ACharacter {
@@ -20,6 +22,7 @@ public:
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     void MenuAction(FName Action);
     friend class AStarterHUD;
+    friend class SStarterInterface;
 private:
     using Batch=UInstancedStaticMeshComponent;
     UPROPERTY() TObjectPtr<UCameraComponent> Eye;
@@ -46,7 +49,7 @@ private:
     UBoxComponent* Box(FVector At,FVector Extent,FRotator Rotation=FRotator::ZeroRotator,int UID=0);
     void Add(const FString& Key,const FTransform& Pose,const FString& Material=TEXT(""));
     void Cube(const FString& Key,FVector At,FVector Size,const FString& Material,FRotator Rotation=FRotator::ZeroRotator);
-    void Label(const FString& Text,FVector At,float Size=18);
+    void Label(const FString& Text,FVector At,float Size=18,float Yaw=180);
     void Sync(bool Animate=false);
     void RenderPlants();
     float PlantZ(const Zend::Starter::Plant& P) const;
