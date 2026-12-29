@@ -66,7 +66,17 @@ def surface(key):
         normal.set_editor_property('flip_green_channel',True)
         editor.save_loaded_asset(normal,False)
         tex=node('TextureSample',-1300,0,texture=color,sampler_type=u.MaterialSamplerType.SAMPLERTYPE_COLOR)
-        if leaf:output(tex,'OPACITY_MASK','A')
+        if leaf:
+            coverage=node('PerInstanceCustomData',-1280,1030,data_index=0,const_default_value=1.)
+            interp=node('VertexInterpolator',-1040,1030);connect(coverage,interp,'Input')
+            function=u.load_object(None,'/Engine/Functions/Engine_MaterialFunctions02/Utility/DitherTemporalAA.DitherTemporalAA')
+            if function is None: raise RuntimeError('Engine DitherTemporalAA function is unavailable')
+            fade=graph.create_material_function_call(m,function,-820,1030)
+            names=graph.get_material_expression_input_names(fade)
+            alpha=next(n for n in names if 'alpha' in n.lower())
+            connect(interp,fade,alpha)
+            mask=node('Multiply',-540,1030);connect(tex,mask,'A','A');connect(fade,mask,'B')
+            output(mask,'OPACITY_MASK')
         if key=='Water':
             pan=node('Panner',-1120,520,speed_x=.009,speed_y=.005)
             connect(pan,tex,'UVs')

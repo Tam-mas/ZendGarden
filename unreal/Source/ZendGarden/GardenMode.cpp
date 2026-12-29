@@ -33,8 +33,6 @@ IMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, ZendGarden, "ZendGarden");
 
 namespace
 {
-const TCHAR* const Seeds[] = {TEXT("DaisyLeaf"), TEXT("CosmosLeaf"), TEXT("GrassLeaf"),
-                              TEXT("FernLeaf"), TEXT("LavenderLeaf")};
 const TCHAR* const Tools[] = {TEXT("Oxeye daisy"), TEXT("Cosmos"), TEXT("Forest grass"),
     TEXT("Painted fern"), TEXT("Lavender"), TEXT("Water"), TEXT("Lift"), TEXT("Secateurs"), TEXT("Transplant")};
 FString PlotPath() { return FPaths::ProjectSavedDir()/TEXT("SaveGames/InSeason.plot"); }
@@ -132,13 +130,14 @@ bool ASeasonPawn::Build()
         Forks.Add(ID);
         Perches.Add(Groups[TEXT("MapleBark")][0].TransformPosition(Position(Row))+FVector(0,0,3));
     }
-    for (const TCHAR* Key:Seeds)
+    for (const char* Key:Zend::PlantKeys)
     {
         for (const TCHAR* Stage:{TEXT("Young"),TEXT("Developing"),TEXT("")})
         {
-            const FString MeshKey=FString(Key).LeftChop(4)+Stage+TEXT("Leaf");
+            const FString MeshKey=FString(UTF8_TO_TCHAR(Key))+Stage+TEXT("Leaf");
             Batch* Plants=MakeBatch(MeshKey);
             if (!Plants) return false;
+            Plants->NumCustomDataFloats=1;
             Plantings.Add(Plants);
         }
     }
@@ -233,11 +232,12 @@ void ASeasonPawn::Hint(const FString& Text)
     MessageTime=3;
 }
 
-void ASeasonPawn::Changed()
+void ASeasonPawn::Changed(bool AnimateGrowth)
 {
     Dirty=true;
     SaveIn=.65f;
-    Refresh();
+    if (AnimateGrowth) GrowthMotion.Begin(Garden.Current.Flowers);
+    Refresh(AnimateGrowth);
 }
 
 void ASeasonPawn::Sky()
@@ -282,20 +282,41 @@ void ASeasonPawn::Sky()
     RainSound->AdjustVolume(1.5f,P.Rain ? .58f : .001f);
 }
 
-void ASeasonPawn::Refresh()
+void ASeasonPawn::RenderPlants()
+{
+    TArray<TArray<FTransform>> Transforms; Transforms.SetNum(Plantings.Num());
+    TArray<TArray<float>> Weights; Weights.SetNum(Plantings.Num());
+    for (int32 I=0; I<int32(Garden.Current.Flowers.size()); ++I)
+    {
+        const auto& F=Garden.Current.Flowers[I];
+        const float Growth=Grown ? 1.f : GrowthMotion.Shown[I];
+        const auto Blend=Zend::GrowthWeights(Growth);
+        for (int32 Stage=0;Stage<3;++Stage) if (Blend[Stage]>.00001f)
+        {
+            const int32 BatchIndex=F.Kind*3+Stage;
+            Transforms[BatchIndex].Emplace(FRotator(0,F.X*2.3+F.Y,0),FVector(F.X,F.Y,0),FVector(Growth));
+            Weights[BatchIndex].Add(Blend[Stage]);
+        }
+    }
+    for (int32 I=0;I<Plantings.Num();++I)
+    {
+        auto* B=Plantings[I];
+        if (B->GetInstanceCount()!=Transforms[I].Num())
+        { B->ClearInstances(); if (!Transforms[I].IsEmpty()) B->AddInstances(Transforms[I],false,false,false); }
+        else if (!Transforms[I].IsEmpty()) B->BatchUpdateInstancesTransforms(0,Transforms[I],false,false,true);
+        for (int32 J=0;J<Weights[I].Num();++J) B->SetCustomDataValue(J,0,Weights[I][J],false);
+        if (!Transforms[I].IsEmpty()) B->MarkRenderStateDirty();
+    }
+}
+
+void ASeasonPawn::Refresh(bool KeepGrowth)
 {
     const auto& P=Garden.Current;
-    for (auto* B:Plantings) B->ClearInstances();
-    auto* Wet=Beds[TEXT("Wet")];
-    Wet->ClearInstances();
-    for (const auto& F:P.Flowers)
-    {
-        const FVector At(F.X,F.Y,0);
-        const FRotator Twist(0,F.X*2.3+F.Y,0);
-        const float Growth=Grown ? 1.f : F.Growth;
-        Plantings[Zend::PlantBatch(F.Kind,Growth)]->AddInstance(FTransform(Twist,At,FVector(Growth)));
-        if (F.Watered) Wet->AddInstance(FTransform(Twist,At,FVector(.58)));
-    }
+    if (!KeepGrowth || GrowthMotion.Shown.size()!=P.Flowers.size()) GrowthMotion.Snap(P.Flowers);
+    RenderPlants();
+    auto* Wet=Beds[TEXT("Wet")]; Wet->ClearInstances();
+    for (const auto& F:P.Flowers) if (F.Watered)
+        Wet->AddInstance(FTransform(FRotator(0,F.X*2.3+F.Y,0),FVector(F.X,F.Y,0),FVector(.58)));
     const bool Leaves=P.Season!=3;
     // Established flowering borders rest in winter; player plants remain visible and editable.
     for (const TCHAR* Key:{TEXT("DaisyLeaf"),TEXT("CosmosLeaf"),TEXT("LavenderLeaf")})
@@ -429,7 +450,13 @@ void ASeasonPawn::Tend(APlayerController* PC)
     const FKey Keys[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,
                        EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine};
     for (int I=0; I<9; ++I) if (Tap(Keys[I]))
-    { Moving=-1; Refresh(); Tool=I; Stroke=false; StrokeTargetValid=false; Quiet=false; }
+    { Moving=-1; Refresh(); Tool=I; if (I<5) SelectedSeed=I; Stroke=false; StrokeTargetValid=false; Quiet=false; }
+    if (Tap(EKeys::LeftBracket) || Tap(EKeys::RightBracket))
+    {
+        SelectedSeed=(SelectedSeed+(Tap(EKeys::RightBracket)?1:Zend::PlantCount-1))%Zend::PlantCount;
+        Moving=-1; Tool=0; Stroke=false; StrokeTargetValid=false; Quiet=false; Refresh();
+        Hint(FString::Printf(TEXT("%s    [ / ]  Browse 25 plants"),UTF8_TO_TCHAR(Zend::PlantNames[SelectedSeed])));
+    }
     if (Moving>=0 && (Quiet || Tap(EKeys::B) || Tap(EKeys::RightMouseButton) || Tap(EKeys::Escape)
         || Tap(EKeys::Z) || Tap(EKeys::G) || Tap(EKeys::R) || Tap(EKeys::T) || Tap(EKeys::C)))
     { Moving=-1; Refresh(); Hint(TEXT("Transplant cancelled")); return; }
@@ -440,7 +467,7 @@ void ASeasonPawn::Tend(APlayerController* PC)
     {
         Preview=NextPreview;
         Grown=NextGrown;
-        Refresh();
+        Refresh(true);
     }
     if (Quiet || Show || PC->WasInputKeyJustReleased(EKeys::RightMouseButton))
     {
@@ -464,7 +491,7 @@ void ASeasonPawn::Tend(APlayerController* PC)
             else if (Tap(EKeys::T)) P.Dusk=!P.Dusk;
             else P.Season=(P.Season+1)%4;
         }
-        Changed();
+        Changed(Tap(EKeys::G));
         Sky();
         Stroke=false; StrokeTargetValid=false;
         return;
@@ -484,6 +511,7 @@ void ASeasonPawn::Tend(APlayerController* PC)
         if (!Tap(EKeys::LeftMouseButton) || Seated || !Reach) return;
         if (Moving<0)
         {
+            Refresh();
             Moving=Garden.Nearest(Target.X,Target.Y,46);
             Hint(Moving>=0 ? TEXT("Choose open soil    Click to settle    RMB to cancel") : TEXT("Choose a plant you added"));
         }
@@ -497,7 +525,7 @@ void ASeasonPawn::Tend(APlayerController* PC)
     if (Tool<=5)
     {
         const FVector Start=StrokeTargetValid ? StrokeTarget : Target;
-        Did=Garden.Sweep(Start.X,Start.Y,Target.X,Target.Y,Tool,!Stroke);
+        Did=Garden.Sweep(Start.X,Start.Y,Target.X,Target.Y,SelectedSeed,!Stroke,Tool==5);
         StrokeTarget=Target;
         StrokeTargetValid=true;
     }
@@ -511,17 +539,20 @@ void ASeasonPawn::MovePreview()
 {
     if (Moving<0 || Moving>=int(Garden.Current.Flowers.size())) return;
     const auto& F=Garden.Current.Flowers[Moving];
-    const int32 BatchIndex=Zend::PlantBatch(F.Kind,F.Growth);
-    int32 Instance=0;
-    for (int32 I=0; I<Moving; ++I)
-    {
-        const auto& Other=Garden.Current.Flowers[I];
-        if (Zend::PlantBatch(Other.Kind,Other.Growth)==BatchIndex) ++Instance;
-    }
     const bool Valid=!Seated && Reach && Garden.CanMove(Moving,Target.X,Target.Y);
     const FVector At=Valid ? FVector(Target.X,Target.Y,0) : FVector(F.X,F.Y,0);
     const FRotator Twist(0,F.X*2.3+F.Y,0);
-    Plantings[BatchIndex]->UpdateInstanceTransform(Instance,FTransform(Twist,At,FVector(F.Growth)),false,true,true);
+    const auto Blend=Zend::GrowthWeights(F.Growth);
+    for (int32 Stage=0;Stage<3;++Stage) if (Blend[Stage]>.00001f)
+    {
+        int32 Instance=0;
+        for (int32 I=0;I<Moving;++I)
+        {
+            const auto& Other=Garden.Current.Flowers[I];
+            if (Other.Kind==F.Kind && Zend::GrowthWeights(Other.Growth)[Stage]>.00001f) ++Instance;
+        }
+        Plantings[F.Kind*3+Stage]->UpdateInstanceTransform(Instance,FTransform(Twist,At,FVector(F.Growth)),false,true,true);
+    }
     if (F.Watered)
     {
         int32 WetInstance=0;
@@ -547,8 +578,10 @@ void ASeasonPawn::Tick(float Seconds)
             MovePreview();
         }
     }
+    if (!Smoke && !Grown && Moving<0 && GrowthMotion.Advance(Seconds)) RenderPlants();
     Visit(Delta);
-    if (!StudyFolder.IsEmpty()) { CaptureStudy(); return; }
+    if (!StudyFolder.IsEmpty())
+    { if (FParse::Param(FCommandLine::Get(),TEXT("ZendMotion"))) CaptureMotion(); else CaptureStudy(); return; }
     if (Smoke && Clock>3)
     {
         if (GetController() && Eye->IsActive() && Beds[TEXT("Wren")]->GetInstanceCount()==1)
@@ -563,12 +596,17 @@ void ASeasonPawn::CaptureStudy()
 {
     TArray<FString> Labels={TEXT("Spring"),TEXT("AutumnRain"),TEXT("WinterBench"),
         TEXT("SummerPergola"),TEXT("BirdbathClose")};
-    const bool PlantStudies=FParse::Param(FCommandLine::Get(),TEXT("ZendPlants"));
+    const bool Catalogue=FParse::Param(FCommandLine::Get(),TEXT("ZendCatalogue"));
+    const bool PlantStudies=Catalogue || FParse::Param(FCommandLine::Get(),TEXT("ZendPlants"));
+    const bool ObjectStudies=FParse::Param(FCommandLine::Get(),TEXT("ZendObjects"));
+    const int32 PlantEnd=5+(PlantStudies ? (Catalogue ? Zend::PlantCount : 5)*3 : 0);
     if (PlantStudies)
-        for (const TCHAR* Plant:{TEXT("Daisy"),TEXT("Cosmos"),TEXT("Grass"),TEXT("Fern"),TEXT("Lavender")})
+        for (int32 I=0;I<(Catalogue ? Zend::PlantCount : 5);++I)
             for (const TCHAR* Stage:{TEXT("Young"),TEXT("Developing"),TEXT("Mature")})
-                Labels.Add(FString(Plant)+Stage);
-    const int32 SceneCount=PlantStudies ? Labels.Num() : FParse::Param(FCommandLine::Get(),TEXT("ZendScenes")) ? 5 : 2;
+                Labels.Add(FString(UTF8_TO_TCHAR(Zend::PlantKeys[I]))+Stage);
+    if (ObjectStudies)
+        for (const TCHAR* Name:{TEXT("BirdbathDetail"),TEXT("ChairDetail"),TEXT("BenchDetail"),TEXT("PottingDetail"),TEXT("PlanterDetail"),TEXT("TroughDetail"),TEXT("RaisedBedDetail"),TEXT("PaversDetail"),TEXT("LanternDetail")}) Labels.Add(Name);
+    const int32 SceneCount=PlantStudies || ObjectStudies ? Labels.Num() : FParse::Param(FCommandLine::Get(),TEXT("ZendScenes")) ? 5 : 2;
     const FString Label=Labels[StudyIndex];
     const FString Shot=StudyFolder/(Label+TEXT(".png"));
     if (WaitingForShot)
@@ -594,7 +632,7 @@ void ASeasonPawn::CaptureStudy()
         if (StudyIndex==3)
             StudyChecksPassed &= Beds[TEXT("MapleLeaf")]->IsVisible() && !Beds[TEXT("Drop")]->IsVisible()
                 && Beds[TEXT("DaisyLeaf")]->IsVisible() && Beds[TEXT("CosmosLeaf")]->IsVisible();
-        if (StudyIndex>=5)
+        if (StudyIndex>=5 && StudyIndex<PlantEnd)
         {
             const int32 Kind=(StudyIndex-5)/3,Stage=(StudyIndex-5)%3;
             StudyChecksPassed &= Garden.Current.Flowers.size()==1 && Garden.Current.Day==Stage+1;
@@ -680,7 +718,7 @@ void ASeasonPawn::CaptureStudy()
             Garden.Current.Season=0;
             SetCamera(FVector(-275,-190,131),FVector(-95,-83,94),58);
         }
-        else if (StudyIndex>=5)
+        else if (StudyIndex>=5 && StudyIndex<PlantEnd)
         {
             const int32 Kind=(StudyIndex-5)/3,Stage=(StudyIndex-5)%3;
             Seated=false;
@@ -715,6 +753,54 @@ void ASeasonPawn::CaptureStudy()
                 Eye->PostProcessSettings.DepthOfFieldFstop=16.f;
             }
         }
+        else if (ObjectStudies && StudyIndex>=PlantEnd)
+        {
+            for (auto* B:StudyObjects) B->DestroyComponent();
+            StudyObjects.Reset();
+            for (auto* L:StudyLights) L->DestroyComponent();
+            StudyLights.Reset();
+            Garden=Zend::Garden{}; Seated=false;
+            Garden.Current.Dusk=Labels[StudyIndex]==TEXT("LanternDetail");
+            FString Data; TArray<TSharedPtr<FJsonValue>> Objects;
+            const bool Loaded=FFileHelper::LoadFileToString(Data,*(FPaths::ProjectContentDir()/TEXT("Garden/objects.json")))
+                && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Data),Objects);
+            StudyChecksPassed &= Loaded && Objects.IsValidIndex(StudyIndex-PlantEnd);
+            if (Loaded && Objects.IsValidIndex(StudyIndex-PlantEnd))
+            {
+                const auto Spec=Objects[StudyIndex-PlantEnd]->AsObject();
+                StudyChecksPassed &= Spec->GetStringField(TEXT("id"))==Labels[StudyIndex];
+                const FVector Origin(1500,0,0);
+                auto Add=[&](FString Key,FVector At,float Scale)
+                {
+                    if (auto* B=MakeBatch(Key)) { B->AddInstance(FTransform(FRotator::ZeroRotator,Origin+At,FVector(Scale))); StudyObjects.Add(B); }
+                    else StudyChecksPassed=false;
+                    if (Key==TEXT("Glow"))
+                    {
+                        auto* Light=Part<UPointLightComponent>();
+                        Light->SetWorldLocation(Origin+At+FVector(0,0,73*Scale));
+                        Light->SetLightColor(FLinearColor(1,.66f,.35f));
+                        Light->SetIntensity(650.f);
+                        Light->SetAttenuationRadius(300.f);
+                        Light->SetCastShadows(false);
+                        StudyLights.Add(Light);
+                    }
+                };
+                Add(TEXT("StudyGround"),FVector::ZeroVector,1);
+                for (const auto& Value:Spec->GetArrayField(TEXT("parts")))
+                {
+                    const auto& R=Value->AsArray();
+                    Add(R[0]->AsString(),FVector(R[1]->AsNumber(),R[2]->AsNumber(),R[3]->AsNumber())*100,R[4]->AsNumber());
+                }
+                const float Span=Spec->GetNumberField(TEXT("span"))*100;
+                const FVector Subject=Origin+FVector(0,0,Span*.29f);
+                SetCamera(Subject+FVector(-.82,-.55,.48).GetSafeNormal()*Span*3.5,Subject,42);
+                Eye->PostProcessSettings.bOverride_DepthOfFieldFocalDistance=true;
+                Eye->PostProcessSettings.DepthOfFieldFocalDistance=Span*3.5;
+                Eye->PostProcessSettings.bOverride_DepthOfFieldFstop=true;
+                Eye->PostProcessSettings.DepthOfFieldFstop=16;
+                UE_LOG(LogTemp,Display,TEXT("In Season object %s | parts %d"),*Labels[StudyIndex],StudyObjects.Num()-1);
+            }
+        }
         Refresh();
         Sky();
         WaitingForShot=false;
@@ -724,16 +810,17 @@ void ASeasonPawn::CaptureStudy()
         return;
     }
     // Exclude setup and screenshot readback. Use real time, not the clamped animation step.
-    if (Clock<8) return;
+    const int32 Samples=(Catalogue || ObjectStudies) && StudyIndex>=5 ? 60 : 600;
+    if (Clock<(Samples==600 ? 8.f : 1.5f)) return;
     const double Now=FPlatformTime::Seconds();
     if (PreviousFrame>0) FrameTimes.Add((Now-PreviousFrame)*1000.);
     PreviousFrame=Now;
-    if (FrameTimes.Num()<600) return;
+    if (FrameTimes.Num()<Samples) return;
     FrameTimes.Sort();
     double Total=0;
     for (double Millis:FrameTimes) Total+=Millis;
-    UE_LOG(LogTemp,Display,TEXT("In Season timing %s | 600 frames | %.2f fps | p95 %.2f ms"),
-           *Label,600000./FMath::Max(0.001,Total),FrameTimes[569]);
+    UE_LOG(LogTemp,Display,TEXT("In Season timing %s | %d frames | %.2f fps | p95 %.2f ms"),
+           *Label,Samples,Samples*1000./FMath::Max(0.001,Total),FrameTimes[FMath::CeilToInt(Samples*.95f)-1]);
     auto CVar=[](const TCHAR* Name) { auto* V=IConsoleManager::Get().FindConsoleVariable(Name); return V ? V->GetFloat() : -1.f; };
     UE_LOG(LogTemp,Display,TEXT("In Season settings | screen %.1f | vsync %.0f | cap %.1f"),
         CVar(TEXT("r.ScreenPercentage")),CVar(TEXT("r.VSync")),CVar(TEXT("t.MaxFPS")));
@@ -741,6 +828,57 @@ void ASeasonPawn::CaptureStudy()
         if (auto* PC=Cast<APlayerController>(GetController())) PC->ConsoleCommand(TEXT("profilegpu"));
     WaitingForShot=true;
     FScreenshotRequest::RequestScreenshot(Shot,false,false,false);
+}
+
+void ASeasonPawn::CaptureMotion()
+{
+    if (!MotionStarted)
+    {
+        FParse::Value(FCommandLine::Get(),TEXT("ZendMotionPlant="),MotionPlant);
+        if (MotionPlant<0 || MotionPlant>=Zend::PlantCount) { FPlatformMisc::RequestExit(false); return; }
+        Garden=Zend::Garden{}; Garden.Plant(-330,-120,MotionPlant); Refresh(); Sky();
+        const auto Bounds=Plantings[MotionPlant*3+2]->GetStaticMesh()->GetBounds();
+        const FTransform Pose(FRotator(0,-330*2.3-120,0),FVector(-330,-120,0),FVector(1));
+        const FVector Subject=Pose.TransformPosition(Bounds.Origin);
+        const float Distance=float(Bounds.SphereRadius)*5.6f+3;
+        const FVector At=Subject+FVector(-.82,-.42,.39).GetSafeNormal()*Distance;
+        Eye->SetWorldLocationAndRotation(At,(Subject-At).Rotation()); Eye->SetFieldOfView(42);
+        Feet=At-FVector(0,0,154);
+        Eye->PostProcessSettings.bOverride_DepthOfFieldFocalDistance=true;
+        Eye->PostProcessSettings.DepthOfFieldFocalDistance=Distance;
+        Eye->PostProcessSettings.bOverride_DepthOfFieldFstop=true;
+        Eye->PostProcessSettings.DepthOfFieldFstop=16;
+        MotionStarted=true; Clock=0; return;
+    }
+    if (Clock<3) return;
+    const FString Shot=StudyFolder/FString::Printf(TEXT("Motion%04d.png"),MotionFrame);
+    if (MotionWaiting)
+    {
+        if (FScreenshotRequest::IsScreenshotRequested()) return;
+        if (IFileManager::Get().FileSize(*Shot)<=0) { FPlatformMisc::RequestExit(false); return; }
+        const auto Weights=Zend::GrowthWeights(GrowthMotion.Shown[0]);
+        UE_LOG(LogTemp,Display,TEXT("In Season motion %d | growth %.6f | weights %.6f %.6f %.6f"),
+            MotionFrame,GrowthMotion.Shown[0],Weights[0],Weights[1],Weights[2]);
+        if (MotionFrame==180)
+        {
+            if (!GrowthMotion.Active && FMath::IsNearlyEqual(GrowthMotion.Shown[0],1.f,.00001f)
+                && Garden.Current.Day==3 && Garden.Current.Flowers[0].Growth==1.f)
+            { UE_LOG(LogTemp,Display,TEXT("In Season motion ready. Verified 181 frames for %s"),UTF8_TO_TCHAR(Zend::PlantKeys[MotionPlant])); }
+            FPlatformMisc::RequestExit(false); return;
+        }
+        if (MotionFrame==0 || MotionFrame==90)
+        {
+            Garden.Water(-330,-120); Garden.Morning(); GrowthMotion.Begin(Garden.Current.Flowers,6);
+        }
+        GrowthMotion.Advance(1.f/15.f);
+        // Avoid accumulated float rounding at the two exact endpoint frames.
+        if (MotionFrame==89 || MotionFrame==179) GrowthMotion.Advance(.001f);
+        RenderPlants();
+        ++MotionFrame; MotionWaiting=false; MotionHold=0; return;
+    }
+    // Let temporal anti-aliasing settle at every authored sample; do not interpolate images.
+    if (++MotionHold<6) return;
+    FScreenshotRequest::RequestScreenshot(Shot,false,false,false); MotionWaiting=true;
 }
 
 void AGardenHUD::DrawHUD()
@@ -768,7 +906,7 @@ void AGardenHUD::DrawHUD()
     {
         Line(TEXT("WASD  Walk   Ctrl  Kneel   B  Bench   H  Hide   F1  Guide   Z  Undo"),H*.13f);
         Line(TEXT("1-5  Plant   6  Water   7  Lift   8  Prune   9  Transplant   RMB  Preview"),H*.13f+30*K);
-        Line(TEXT("G  Next morning     R  Rain     T  Light     C  Season"),H*.13f+60*K);
+        Line(TEXT("[ / ]  Browse plants    G  Grow into morning    R  Rain    T  Light    C  Season"),H*.13f+60*K);
     }
     if (!P->Seated && P->Tool!=7 && P->Reach)
     {
@@ -808,9 +946,10 @@ void AGardenHUD::DrawHUD()
             P->Tool>=5 || P->Garden.CanPlace(P->Target.X,P->Target.Y));
     DrawRect(Ink,W/2-3*K,H/2-3*K,6*K,6*K);
     DrawRect(Valid ? Mint : Paper,W/2-1.6f*K,H/2-1.6f*K,3.2f*K,3.2f*K);
-    FString Label=Tools[P->Tool];
+    FString Label=P->Tool<5 ? UTF8_TO_TCHAR(Zend::PlantNames[P->SelectedSeed]) : Tools[P->Tool];
     if (P->Moving>=0) Label=P->Reach && P->Garden.CanMove(P->Moving,P->Target.X,P->Target.Y) ?
         TEXT("Transplant preview    Click to settle    RMB to cancel") : TEXT("Transplant    Choose open soil    RMB to cancel");
+    else if (P->GrowthMotion.Active && !P->Grown) Label=TEXT("Growing into the morning...");
     else if (P->Grown) Label=TEXT("Mature size preview");
     else if (P->Preview>=0) Label=TEXT("Preview only    Release to restore");
     else if (P->Tool==7 && P->Focus>=0) Label=P->Garden.Perch()==P->Focus ?
@@ -824,7 +963,7 @@ void AGardenHUD::DrawHUD()
         const FString Care=Flower.Growth>=1.f ? TEXT("Fully grown") : FString::Printf(
             TEXT("%s   G: next morning %d%%"),Flower.Watered || Plot.Rain ? TEXT("Watered") : TEXT("6: water to grow faster"),
             FMath::RoundToInt(Zend::NextGrowth(Flower,Plot.Rain)*100));
-        Line(FString::Printf(TEXT("%s  /  %s  %d%%   %s"),Tools[Flower.Kind],
+        Line(FString::Printf(TEXT("%s  /  %s  %d%%   %s"),UTF8_TO_TCHAR(Zend::PlantNames[Flower.Kind]),
             Stages[Zend::GrowthStage(Flower.Growth)],FMath::RoundToInt(Flower.Growth*100),*Care),H-124*K);
     }
     if (P->MessageTime>0) Line(P->Message,H-85*K);

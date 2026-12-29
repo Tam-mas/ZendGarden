@@ -1,56 +1,31 @@
 # Growing close up
 
-Five plantable species have three authored forms: young, developing and mature. The meshes come from the pinned ProcThreeTree generator; the exporter refines closed flower buds and retains whole low leaves for the young lavender crown. The existing adult meshes and garden placements are preserved.
+The prototype now has **25 plantable species**, including twenty new flowers, ferns, grasses and crops. Each has three ProcThreeTree forms. Browse them with **[ / ]**, plant with left mouse, water with **6**, and invite another morning with **G**. Hold left Ctrl to kneel.
 
-[Open the interactive gallery](Plants/index.html). Select a morning, compare all stages, or use **Play mornings**. Click an individual frame for the larger image.
+[Open all 75 stage close-ups](Plants/index.html) · [Watch growth between stages](Growth/index.html) · [Explore garden objects](Objects/index.html)
 
-The sequence plants one specimen of each species in the same garden bed. Watering and inviting two mornings advances its saved growth from **28% → 64% → 100%**. The game's mornings are an accelerated gardening mechanic, not a claim about real botanical growth rates. Dry plants advance more slowly. Plant forms change at 50% and 85%; size continues to follow the saved growth value.
+![Twenty new plants in Unreal](Plants/NewPlants.jpg)
 
-Each macro camera refocuses and frames the current form. The labelled mesh heights make the change in physical size explicit; the images do not share a fixed camera distance. Images are actual Unreal renders, reduced for the gallery and assembled with labels, without retouching. The checked-in sheets use 632-pixel-wide frames; individual gallery frames are 1280 × 720 and the original PNGs are 2560 × 1440.
+## Continuous growth
 
-## Plant sequences
+Each morning now animates growth over six seconds. Size eases continuously from the displayed value to the new saved value, with coverage blending between young/developing forms over 40–60% growth and developing/mature forms over 75–95%. The milestone forms remain fully visible at 28%, 64% and 100%. Their topology differs, so the transition uses temporal dithering rather than vertex correspondence. Fine overlapping foliage can show some stippling during a transition; moving-camera review remains part of the desktop playtest.
 
-![Oxeye daisy through three mornings](Plants/DaisyStages.jpg)
-![Garden cosmos through three mornings](Plants/CosmosStages.jpg)
-![Japanese forest grass through three mornings](Plants/GrassStages.jpg)
-![Japanese painted fern through three mornings](Plants/FernStages.jpg)
-![English lavender through three mornings](Plants/LavenderStages.jpg)
+The model commits the morning once. Animation never increments the calendar, changes watering or edits saved growth. Another morning can smoothly retarget an active transition; undo restores the previous plot, and mature preview pauses and preserves the visual transition. Saving during growth retains the complete morning result. Version 2 saves allow all 25 stable species IDs; original version 1 plots still load.
+
+The game uses an accelerated growth clock, not real botanical growth rates. The original Godot species ages, water reserves, stress, pruning recovery and harvest regrowth remain part of the [starter-area port plan](../Docs/StarterArea.md).
+
+## Captures and provenance
+
+All images are actual Unreal 5.9 renders on the RTX 5070 Ti. The stage photographs refocus for each form and label physical mesh height. The videos keep a fixed camera and use 181 actual 1280 × 720 engine samples at 15 growth frames per second: two six-second watered mornings. Frames are not synthesized or interpolated. MP4s are silent; GIFs are smaller previews. Comparison sheets contain resized frames and labels only.
+
+ProcThreeTree is pinned to `514ea2f9926d839d377fef7f5620336e8c9c1f63`. `Content/Garden/plants.json` defines stable ordered IDs. `growth.json` records each recipe, bounds and triangle count. The original five adult forms are retained. Twenty additional species contribute 60 authored forms; the full collection has 75. The generator rejects unknown species names instead of falling back to oak.
+
+The complete 89-view run is stored locally in `Saved/verify-knzYg06k/`: five garden scenes, 75 stages and nine object assemblies. All capture, model and stage-selection assertions passed. It predates the subsequent timber-grain refinement; the plant geometry and growth materials are unchanged by that refinement. See [the verification report](Verification.md) for the final furniture rerun and all motion recordings.
+
+The five garden views each sampled 600 frames after eight seconds of warm-up. Plant and object detail views sampled 60 frames after 1.5 seconds for functional and art review; those short samples are not performance acceptance. The native 1440p garden still misses the 60 FPS / p95 16.67 ms target. Human input feel, moving-camera temporal artifacts and audio require a desktop play session.
 
 ## Reproduce
 
-Run the twenty-view command in the [Unreal README](../README.md), then `python3 Tools/plant_gallery.py Saved/verify-XXXXXXXX` from the Unreal directory. The exporter requires Pillow and verifies the capture sequence before creating the gallery.
+Use `./garden.sh verify -RenderOffScreen -ZendCatalogue -ZendObjects` with the engine/GPU environment shown in the [Unreal README](../README.md). Build this gallery with `python3 Tools/plant_gallery.py Saved/verify-XXXXXXXX --catalogue --objects`.
 
-Hold **left Ctrl** in the game to kneel and move more slowly. Aim near your own plant to see its stage, growth and next-morning forecast; use **6** to water, **G** for another morning and **Z** to undo.
-
-## Final verification
-
-Unreal **5.9.0**, Linux, Vulkan on the **RTX 5070 Ti**, 2560 × 1440, 100% render scale, VSync off and no frame cap. Each view measures 600 consecutive frames after an eight-second warm-up. Macro cameras use a 42° field of view, focus on the current mesh bounds and use f/16 for more depth of field. The five broad garden cameras retain their existing settings.
-
-Full-resolution PNGs and the engine log are stored locally in `unreal/Saved/verify-oGWtcUpG/`.
-
-All twenty images passed format, distinctness and resolution checks. Runtime assertions passed for planting, watering, morning progression and undo, stage mesh selection, mature-preview restoration without plot changes, transplant preview/cancellation/undo, pruning, rain and seasonal visibility. Standalone simulation and imported-asset checks passed. All 15 authored mesh bounds were verified against their source geometry. The separate Blender GPU render completed on both NVIDIA cards.
-
-The overall garden still misses the 60 FPS / p95 16.67 ms target. These are whole-frame timings from short fixed views, not a guarantee for a long play session. Keyboard/mouse feel, the new kneeling control and audio still need human playtesting.
-
-| View | Mean FPS | p95 frame interval |
-| --- | ---: | ---: |
-| Spring | 48.31 | 21.99 ms |
-| AutumnRain | 41.17 | 25.22 ms |
-| WinterBench | 61.19 | 17.08 ms |
-| SummerPergola | 96.15 | 13.47 ms |
-| BirdbathClose | 54.60 | 19.17 ms |
-| DaisyYoung | 93.78 | 11.64 ms |
-| DaisyDeveloping | 85.36 | 13.26 ms |
-| DaisyMature | 77.59 | 14.65 ms |
-| CosmosYoung | 91.49 | 12.03 ms |
-| CosmosDeveloping | 78.21 | 14.24 ms |
-| CosmosMature | 66.94 | 16.75 ms |
-| GrassYoung | 94.36 | 11.48 ms |
-| GrassDeveloping | 84.03 | 13.45 ms |
-| GrassMature | 75.82 | 14.36 ms |
-| FernYoung | 94.06 | 11.55 ms |
-| FernDeveloping | 81.37 | 13.68 ms |
-| FernMature | 72.02 | 15.05 ms |
-| LavenderYoung | 93.07 | 11.80 ms |
-| LavenderDeveloping | 84.57 | 13.43 ms |
-| LavenderMature | 73.42 | 14.54 ms |
+For motion, create a new `Saved/verify-XXXXXXXX` directory, run `./garden.sh motion /absolute/path/to/report -RenderOffScreen -ZendMotionPlant=5`, then `python3 Tools/motion_gallery.py Saved/verify-XXXXXXXX`. Plant indices follow the catalogue. The exporter validates all 181 frames, the shared growth weights, exact endpoints and final gameplay assertions before encoding.

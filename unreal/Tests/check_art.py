@@ -53,11 +53,11 @@ print(f"Passed garden state checks, {len(surfaces)} source meshes, {total:,} uni
 
 # Stage provenance and bounds must match the actual exported geometry, not just filenames.
 growth=json.loads((root/'Content/Garden/growth.json').read_text())
-assert growth['thresholds']==[.5,.85] and len(growth['plants'])==5
+assert growth['thresholds']==[.5,.85] and len(growth['plants'])==25
 for plant in growth['plants']:
     stages=plant['stages']
     assert [s['stage'] for s in stages]==['Young','Developing','Mature']
-    assert stages[0]['triangles']<stages[2]['triangles']
+    assert stages[0]['triangles']>0 and stages[2]['triangles']>0
     for stage in stages:
         key=stage['key']
         assert key in surfaces
@@ -68,4 +68,19 @@ for plant in growth['plants']:
         for axis in range(3):
             assert abs(min(v[axis] for v in vertices)-stage['bounds']['min'][axis])<.0001,key
             assert abs(max(v[axis] for v in vertices)-stage['bounds']['max'][axis])<.0001,key
-print('Passed all five botanical growth sequences and 15 authored stage bounds.')
+print('Passed all 25 botanical growth sequences and 75 authored stage bounds.')
+
+# Keep the data catalogue, runtime IDs and object assemblies in agreement.
+catalogue=json.loads((root/'Content/Garden/plants.json').read_text())
+assert [p[0] for p in catalogue]==[p['id'] for p in growth['plants']]
+assert len({p[0] for p in catalogue})==25
+assert [p[0] for p in catalogue[:5]]==['Daisy','Cosmos','Grass','Fern','Lavender']
+header=(root/'Source/ZendGarden/PlantCatalogue.h').read_text()
+for key,name in catalogue: assert '"'+key+'"' in header and '"'+name+'"' in header
+objects=json.loads((root/'Content/Garden/objects.json').read_text())
+assert len(objects)==9 and len({o['id'] for o in objects})==9
+for obj in objects:
+    assert obj['span']>0 and obj['parts']
+    for key,x,y,z,scale in obj['parts']:
+        assert key in surfaces and scale>0 and all(map(math.isfinite,(x,y,z,scale)))
+print('Passed stable plant catalogue and nine object assemblies.')

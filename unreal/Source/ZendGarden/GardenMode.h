@@ -48,7 +48,16 @@ private:
     Batch* MakeBatch(const FString& Key);
     bool Build();
     void Sky();
-    void Refresh();
+    void Refresh(bool KeepGrowth=false);
+    void RenderPlants();
+    void CaptureMotion();
+    bool MotionStarted=false;
+    int32 MotionPlant=0;
+    TArray<Batch*> StudyObjects;
+    TArray<UPointLightComponent*> StudyLights;
+    Zend::GrowthMotion GrowthMotion;
+    int32 MotionFrame=0,MotionHold=0;
+    bool MotionWaiting=false;
     void Visit(float Delta);
     void CaptureStudy();
     FString StudyFolder;
@@ -60,7 +69,7 @@ private:
     void Tend(APlayerController* PC);
     void MovePreview();
     void Save();
-    void Changed();
+    void Changed(bool AnimateGrowth=false);
     void Hint(const FString& Text);
 
     Zend::Garden Garden;
@@ -88,6 +97,7 @@ private:
     FVector BirdPosition = FVector::ZeroVector;
     float EyeHeight=154;
     float Clock=0, Flight=0, MessageTime=0, SaveIn=0, Rest=0, Guide=15;
+    int32 SelectedSeed=0;
     int32 Tool=0, Focus=-1, Preview=-1, Stop=-1, Moving=-1;
     bool Smoke=false, Ready=false, Seated=false, Quiet=false, Reach=false, Stroke=false, StrokeTargetValid=false;
     bool Dirty=false, ProtectSave=false, Grown=false, BirdShy=false, BirdPositionValid=false;

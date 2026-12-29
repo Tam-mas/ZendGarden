@@ -1,38 +1,40 @@
-# Unreal scene checks · 29 December 2026
+# Five garden scenes and nine object studies
 
-Built and imported with Unreal Engine 5.9.0 on Linux. Vulkan selected the NVIDIA GeForce RTX 5070 Ti (16 GB, driver 580.196.11). The scene uses the existing ProcThreeTree botanical meshes with per-instance leaf variation and texture-driven roughness.
+These are actual Unreal 5.9 game-camera captures on the RTX 5070 Ti, after the final timber grain, vessel texture and lantern lighting refinements. The latest disposable run is `Saved/verify-lo5qTgiK/`.
 
-All five garden captures passed again as part of the expanded twenty-view run. The additional fifteen plant close-ups also passed their growth and preview checks; see the [growth study](Plants.md). Each PNG is 2560 × 1440. The checked-in JPEGs are 1280 × 720 reductions, without colour grading or retouching. Full-resolution captures and engine logs remain locally in `unreal/Saved/verify-oGWtcUpG/`.
+All fourteen captures passed PNG integrity, distinctness, resolution and runtime assertions. The five garden views exercise planting, watering, morning growth, maple pruning, transplant preview/cancellation/undo, seasonal border visibility, rain and weather restoration. Nine additional views load and assemble the reviewed furniture and garden objects. The separate 89-view run also validates all 75 plant stages; see [the growth studies](Plants.md).
 
-## Timing
-
-Each sample contains 600 consecutive frames after eight seconds of warm-up. Render scale was 100%, VSync was off, and the frame rate was uncapped. Rendering ran offscreen, with the project's Lumen configuration. These are whole-frame timings, not isolated GPU timings or path-traced renders.
-
-| Scene | Mean FPS | p95 frame interval |
-| --- | ---: | ---: |
-| Spring | 48.31 | 21.99 ms |
-| AutumnRain | 41.17 | 25.22 ms |
-| WinterBench | 61.19 | 17.08 ms |
-| SummerPergola | 96.15 | 13.47 ms |
-| BirdbathClose | 54.60 | 19.17 ms |
-
-The 60 FPS / p95 16.67 ms performance target is not met across all scenes. Functional verification passing does not imply performance acceptance. Winter's average exceeds 60 FPS, but its p95 still misses the target.
-
-## Gameplay and asset checks
-
-- Plant, water, advance growth and prune a maple fork; check the resulting rendered instances and rain.
-- Preview moving a watered plant and its wet patch without changing saved plot state; cancel and check both transforms restore.
-- Settle a transplant, undo it and compare the full plot state. Standalone tests also cover occupied soil, invalid indices, non-finite positions, unchanged moves and growth/water preservation.
-- Check bare deciduous trees and resting established flower borders in winter; restore foliage and clear weather in summer. Player-grown plants remain visible and editable in winter.
-- Validate all five distinct screenshots at matching resolution.
-- Pass standalone simulation, engine discovery, source mesh and imported asset checks. The Blender 5.2.2 GPU study also completed using OptiX on both the RTX 5070 Ti and RTX 3060; its log and render are in `unreal/Saved/verify-SW4op4mL/`.
-
-The sequence uses a disposable plot and does not load or write the player's saved garden. Automated checks do not replace a human keyboard/mouse and audio playtest.
-
-## Views
+[Open the nine-object gallery](Objects/index.html) · [Plant collection](Plants/index.html) · [Growth videos](Growth/index.html)
 
 ![Spring](UnrealSpring.jpg)
 ![Autumn rain](UnrealAutumnRain.jpg)
 ![Winter bench](WinterBench.jpg)
 ![Summer pergola](SummerPergola.jpg)
 ![Birdbath close-up](BirdbathClose.jpg)
+
+## Timing conditions
+
+Native 2560 × 1440, 100% render scale, VSync off, uncapped, Vulkan, NVIDIA driver 580.196.11. The five garden views use 600 consecutive frames after eight seconds of warm-up. The nine object studies use 60 frames after 1.5 seconds for functional/art review; those shorter timings are not performance acceptance. These are whole-frame measurements, including CPU work.
+
+| View | Samples | Mean FPS | p95 interval |
+| --- | ---: | ---: | ---: |
+| Spring | 600 | 46.92 | 22.71 ms |
+| AutumnRain | 600 | 39.92 | 26.35 ms |
+| WinterBench | 600 | 59.32 | 18.03 ms |
+| SummerPergola | 600 | 93.94 | 13.87 ms |
+| BirdbathClose | 600 | 52.49 | 20.40 ms |
+| BirdbathDetail | 60 | 86.50 | 13.70 ms |
+| ChairDetail | 60 | 83.72 | 13.07 ms |
+| BenchDetail | 60 | 83.85 | 13.54 ms |
+| PottingDetail | 60 | 81.03 | 14.29 ms |
+| PlanterDetail | 60 | 97.61 | 11.88 ms |
+| TroughDetail | 60 | 82.67 | 13.56 ms |
+| RaisedBedDetail | 60 | 89.32 | 13.73 ms |
+| PaversDetail | 60 | 78.95 | 13.64 ms |
+| LanternDetail | 60 | 94.27 | 12.34 ms |
+
+The garden-wide 60 FPS / p95 16.67 ms goal remains unmet. Winter also misses its average and p95 goals. Human keyboard/mouse feel, moving-camera foliage transitions, audio and longer sessions remain desktop playtest items.
+
+The same verification run rebuilt/imported the source assets and rendered the garden in Blender 5.2.2 with OptiX on both the RTX 5070 Ti (16 GB) and RTX 3060 (12 GB). That Blender render is `Saved/verify-lo5qTgiK/Birdbath.png`; it uses separate lighting and is not an Unreal screenshot.
+
+Reproduce with the engine/GPU environment in the [README](../README.md), then `./garden.sh verify -RenderOffScreen -ZendObjects '-ExecCmds=r.ScreenPercentage 100,r.VSync 0,t.MaxFPS 0'`. Use `python3 Tools/object_gallery.py Saved/verify-XXXXXXXX --objects-only` to rebuild the object gallery.

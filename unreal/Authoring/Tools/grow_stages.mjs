@@ -9,10 +9,10 @@ import assert from 'node:assert/strict'
 import {smoothBuds} from './smooth_buds.mjs'
 const revision='514ea2f9926d839d377fef7f5620336e8c9c1f63'
 assert.equal(execFileSync('git',['-C',resolve(process.argv[2]),'rev-parse','HEAD'],{encoding:'utf8'}).trim(),revision,'Use the pinned ProcThreeTree revision')
-const {grow,rules,generateMaps}=await import(pathToFileURL(resolve(process.argv[2],'src/index.js')))
+const {grow,rules,generateMaps,plantKind}=await import(pathToFileURL(resolve(process.argv[2],'src/index.js')))
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const layout=JSON.parse(readFileSync(root+'Content/Garden/layout.json'))
-const species={Daisy:'Oxeye Daisy',Cosmos:'Garden Cosmos',Grass:'Japanese Forest Grass',Fern:'Japanese Painted Fern',Lavender:'English Lavender'}
+const species=Object.fromEntries(JSON.parse(readFileSync(root+'Content/Garden/plants.json')))
 function png(image){
  const crc=data=>{let c=0xffffffff;for(const b of data){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^0xffffffff)>>>0}
  const chunk=(kind,data)=>{const type=Buffer.from(kind),size=Buffer.alloc(4),sum=Buffer.alloc(4);size.writeUInt32BE(data.length);sum.writeUInt32BE(crc(Buffer.concat([type,data])));return Buffer.concat([size,type,data,sum])}
@@ -24,10 +24,15 @@ function png(image){
 const catalogue={generator:'ProcThreeTree',revision,thresholds:[.5,.85],plants:[]}
 for(const [id,name] of Object.entries(species)){
  const adult=rules({species:name,detail:'closeup',resolution:512})
+ assert.equal(adult.species,name,'Unknown species must not fall back to a tree')
+ const kind=plantKind[name], existing=['Daisy','Cosmos','Grass','Fern','Lavender'].includes(id)
  const stages=[]
  for(const [index,stage] of ['Young','Developing','Mature'].entries()){
-  const recipe=rules({...adult,density:[.36,.72,1][index],variant:index===2?'natural':
-   id==='Lavender'?'compact':id==='Fern'?(index===0?'unfurling':'natural'):id==='Grass'?(index===0?'short':'natural'):'buds',
+  const variant=index===2?(kind==='crop'?'ripe':'natural'):
+   adult.asset==='nature'?'compact':kind==='fern'?(index===0?'unfurling':'natural'):
+   kind==='grass'?(index===0?'short':'natural'):kind==='crop'?'young':'buds'
+  const recipe=rules({...adult,density:[.36,.72,1][index],variant,
+   ...(adult.asset==='nature' && index<2?{spread:index===0?.68:.86}:{}),
    ...(id==='Lavender' && index<2?{tips:'#8d9d68'}:{})})
   const {foliage:g}=grow(recipe)
   const refinedBuds=index<2 && ['Daisy','Cosmos'].includes(id)?smoothBuds(g):0
@@ -61,7 +66,7 @@ for(const [id,name] of Object.entries(species)){
     ...[c.getX(i),c.getY(i),c.getZ(i)].map(v=>Math.max(0,Math.min(1,v*1.25)))],j*11)
   }
   assert.ok(vertices.every(Number.isFinite))
-  if(index<2){
+  if(index<2 || !existing){
    const triangles=new Uint32Array(Array.from(g.index.array,i=>remap.get(i))),header=Buffer.alloc(8)
    header.writeUInt32LE(order.length,0);header.writeUInt32LE(triangles.length,4)
    const raw=Buffer.concat([header,Buffer.from(vertices.buffer),Buffer.from(triangles.buffer)])
@@ -77,5 +82,7 @@ for(const [id,name] of Object.entries(species)){
  }
  catalogue.plants.push({id,name,stages})
 }
+const header='// Generated from Content/Garden/plants.json. Append IDs; never reorder.\n#pragma once\nnamespace Zend {\ninline constexpr int PlantCount='+Object.keys(species).length+';\ninline constexpr const char* PlantKeys[]={'+Object.keys(species).map(k=>JSON.stringify(k)).join(',')+'};\ninline constexpr const char* PlantNames[]={'+Object.values(species).map(k=>JSON.stringify(k)).join(',')+'};\n}\n'
+writeFileSync(root+'Source/ZendGarden/PlantCatalogue.h',header)
 writeFileSync(root+'Content/Garden/layout.json',JSON.stringify(layout))
 writeFileSync(root+'Content/Garden/growth.json',JSON.stringify(catalogue,null,2)+'\n')

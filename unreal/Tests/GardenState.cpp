@@ -52,7 +52,7 @@ int main() {
     assert(sweep.Sweep(-300,-300,-200,-300,4,false));
     assert(sweep.History.size()==1 && sweep.Undo() && sweep.Current.Flowers.empty());
     assert(sweep.Sweep(-600,-300,-300,-300,4,true));
-    assert(sweep.Sweep(-600,-300,-300,-300,5,true));
+    assert(sweep.Sweep(-600,-300,-300,-300,0,true,true));
     for (const auto& flower:sweep.Current.Flowers) assert(flower.Watered);
     assert(sweep.Undo());
     for (const auto& flower:sweep.Current.Flowers) assert(!flower.Watered);
@@ -60,6 +60,11 @@ int main() {
     assert(!sweep.Sweep(NAN,0,0,0,0,true));
     assert(!sweep.Sweep(-5000,0,5000,0,0,true));
     assert(sweep.History.size()==history);
+    Zend::Garden sixthSeed;
+    assert(sixthSeed.Sweep(-600,-500,-400,-500,5,true));
+    for (const auto& f:sixthSeed.Current.Flowers) assert(f.Kind==5 && !f.Watered);
+    assert(sixthSeed.Sweep(-600,-500,-400,-500,5,true,true));
+    for (const auto& f:sixthSeed.Current.Flowers) assert(f.Watered);
     assert(Zend::BirdDisturbed(false,-95,-83,false));
     assert(Zend::BirdDisturbed(true,-95+220,-83,false));
     assert(!Zend::BirdDisturbed(false,-95+220,-83,false));
@@ -78,8 +83,8 @@ int main() {
     assert(moving.Current.Flowers[0].Watered && moving.Current.Flowers[0].Growth==.28f);
     assert(Zend::Decode(Zend::Encode(moving.Current),copy));
     assert(moving.Undo() && Zend::Encode(moving.Current)==original);
-    // All five species use the same persisted growth clock, with three authored forms.
-    for (int kind=0;kind<5;++kind) {
+    // All catalogue species use the same persisted growth clock, with three authored forms.
+    for (int kind=0;kind<Zend::PlantCount;++kind) {
         Zend::Garden stages;
         assert(stages.Plant(-330,-120,kind));
         assert(Zend::GrowthStage(stages.Current.Flowers[0].Growth)==0);
@@ -105,6 +110,48 @@ int main() {
     }
     assert(Zend::GrowthStage(.4999f)==0 && Zend::GrowthStage(.5f)==1);
     assert(Zend::GrowthStage(.8499f)==1 && Zend::GrowthStage(.85f)==2);
+    Zend::Garden legacy;
+    assert(Zend::Decode("INSEASON 1 1 0 0 0 0 1\n-330 -120 4 .28 0",legacy.Current));
+    assert(!legacy.Plant(-600,-120,Zend::PlantCount));
+    assert(legacy.Plant(-600,-120,24));
+    assert(Zend::Decode(Zend::Encode(legacy.Current),copy) && copy.Flowers.back().Kind==24);
+    Zend::GrowthMotion motion;
+    motion.Snap(legacy.Current.Flowers);
+    legacy.Water(-330,-120); legacy.Morning();
+    motion.Begin(legacy.Current.Flowers);
+    float previous=motion.Shown[0];
+    bool crossed=false;
+    for (int frame=0;frame<360;++frame) {
+        motion.Advance(1.f/60);
+        assert(motion.Shown[0]>=previous && motion.Shown[0]-previous<.003f);
+        const auto weights=Zend::GrowthWeights(motion.Shown[0]);
+        assert(std::abs(weights[0]+weights[1]+weights[2]-1)<.00001f);
+        if (weights[0]>0 && weights[1]>0) crossed=true;
+        previous=motion.Shown[0];
+    }
+    motion.Advance(.01f);
+    assert(!motion.Active && crossed && motion.Shown[0]==legacy.Current.Flowers[0].Growth);
+    for (int step=0;step<=1000;++step) {
+        auto w=Zend::GrowthWeights(step/1000.f);
+        for (float v:w) assert(v>=0 && v<=1);
+        assert(std::abs(w[0]+w[1]+w[2]-1)<.00001f);
+    }
+    // Retargeting while growing starts at the displayed form; animation never edits save data.
+    motion.Snap(legacy.Current.Flowers);
+    legacy.Water(-330,-120);legacy.Morning();motion.Begin(legacy.Current.Flowers);
+    const auto savedDuringAnimation=Zend::Encode(legacy.Current);
+    motion.Advance(2);
+    assert(Zend::Encode(legacy.Current)==savedDuringAnimation);
+    const auto midway=motion.Shown;
+    legacy.Morning();motion.Begin(legacy.Current.Flowers);
+    assert(motion.Shown==midway && motion.From==midway);
+    motion.Advance(9);
+    assert(!motion.Active && motion.Shown[0]==legacy.Current.Flowers[0].Growth);
+    assert(legacy.Undo());motion.Snap(legacy.Current.Flowers);
+    assert(!motion.Active && motion.Shown[0]==legacy.Current.Flowers[0].Growth);
+    auto beforeMotion=motion.Shown;
+    motion.Begin(legacy.Current.Flowers);motion.Advance(NAN);
+    assert(motion.Shown==beforeMotion);
     Zend::Garden weather;
     weather.Current.Rain=true;
     assert(weather.Plant(-315.15f,-110.1f,4));

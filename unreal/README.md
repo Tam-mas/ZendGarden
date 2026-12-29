@@ -7,7 +7,7 @@ A first-person prototype in a 20 × 20 metre lakeside garden, built and tested w
 
 These are actual Unreal 5.9 game-camera captures on the RTX 5070 Ti, reduced from 2560 × 1440 for this page. The five-scene run also covers the [winter bench](Previews/WinterBench.jpg), [summer pergola](Previews/SummerPergola.jpg) and [birdbath close-up](Previews/BirdbathClose.jpg). See the [scene test report](Previews/Scenes.md) for settings, gameplay checks and measured performance. Interactive controls, audio and longer play sessions still need a desktop playtest.
 
-The [plant growth gallery](Previews/Plants/index.html) and [growth study notes](Previews/Plants.md) compare all five plantable species over three watered mornings.
+The [plant growth gallery](Previews/Plants/index.html) and [growth study notes](Previews/Plants.md) compare all twenty-five plantable species over three watered mornings. See the [continuous-growth videos](Previews/Growth/index.html), [nine object studies](Previews/Objects/index.html), and the [starter-area mechanics plan](Docs/StarterArea.md).
 
 The earlier [spring](Previews/Spring.jpg) and [autumn](Previews/Autumn.jpg) source studies are Blender Cycles renders with separate lighting and a depth haze pass. Blender 5.2.2 rendered those studies using OptiX on the RTX 5070 Ti and RTX 3060.
 
@@ -29,7 +29,7 @@ From the unreal directory, run `./garden.sh verify` in a graphical session. The 
 
 Each run gets its own local `Saved/verify-*` directory. Check the Blender device list in blender.log and the Vulkan adapter in engine.log. Birdbath.png is the Blender render. Spring.png and AutumnRain.png come from the game camera, with the HUD hidden. The second view follows a planting, watering, morning advance, maple cut and a switch to autumn rain at dusk. The checker reports the actual image dimensions, which can be smaller than requested on a small display.
 
-The timing lines measure 600 consecutive game frames after an eight-second warm-up at each fixed viewpoint. Render scale, VSync and frame cap are logged alongside the timings. They report average frames per second and the 95th percentile frame interval. They include any frame cap, CPU stalls and shader compilation. Use them for an initial comparison only. These are local logs and images, with no automatic upload.
+The five-scene and original twenty-view timing lines measure 600 consecutive game frames after an eight-second warm-up at each fixed viewpoint. Render scale, VSync and frame cap are logged alongside the timings. They report average frames per second and the 95th percentile frame interval. They include any frame cap, CPU stalls and shader compilation. Use them for an initial comparison only. These are local logs and images, with no automatic upload.
 
 Add `-ZendScenes` to `verify` or `capture` to include three more views: a winter view from the bench with bare trees and resting flower borders, a summer view beneath the pergola, and a close birdbath study. The expanded sequence also checks transplant undo, preview cancellation without changing the plot, seasonal border visibility and the return to clear weather. All scenes use a disposable plot.
 
@@ -53,6 +53,10 @@ MESA_VK_DEVICE_SELECT=10de:2c05 \
   '-ExecCmds=r.ScreenPercentage 100,r.VSync 0,t.MaxFPS 0'
 ```
 
+For all **89 views**, pass `-ZendCatalogue -ZendObjects`: five garden scenes, 75 plant stages and nine object assemblies. The five garden views retain the 600-frame/eight-second timing window; the 84 detail views use 60 frames after a 1.5-second warm-up for functional/art review, not performance acceptance. Use `python3 Tools/plant_gallery.py Saved/verify-XXXXXXXX --catalogue --objects` and `python3 Tools/object_gallery.py Saved/verify-XXXXXXXX` to publish the expanded galleries. For a furniture-only rerun, pass `-ZendObjects` to `verify` or `capture` (five garden scenes plus nine objects), then use `python3 Tools/object_gallery.py Saved/verify-XXXXXXXX --objects-only`.
+
+For a fixed-camera growth recording, create an empty `Saved/verify-XXXXXXXX` report directory with `mktemp -d Saved/verify-XXXXXXXX`, then run `./garden.sh motion "$PWD/Saved/verify-XXXXXXXX" -RenderOffScreen -ZendMotionPlant=5` with the same engine/GPU environment. Plant indices follow `Content/Garden/plants.json`. The recorder uses the gameplay animation to write 181 real 1280 × 720 frames at 15 growth samples per second. Run `python3 Tools/motion_gallery.py Saved/verify-XXXXXXXX` to verify and encode the silent MP4, GIF and intermediate-frame sheet (requires Pillow and ffmpeg). No image interpolation is used. This recorder samples a stationary camera; it does not replace interactive temporal-artifact testing.
+
 After a successful twenty-view run, build the labelled JPEG sheets and local interactive gallery with `python3 Tools/plant_gallery.py Saved/verify-XXXXXXXX` (requires Pillow). The full-resolution PNGs remain in that report directory; the gallery does not retouch them.
 
 ## A first visit
@@ -62,6 +66,7 @@ After a successful twenty-view run, build the labelled JPEG sheets and local int
 | WASD and mouse | Walk and look. The clear bed is just before the bath. |
 | Hold left Ctrl | Kneel for a closer look and move slowly between plants. Release to stand. |
 | 1–5, hold left mouse | Sweep in daisies, cosmos, forest grass, ferns or lavender. Quick sweeps fill the spaces between frames; one undo removes a stroke. |
+| [ / ] | Browse all 25 plants: flowers, ferns, grasses and crops. This selects the planting tool. |
 | Hold right mouse with seeds | See your plants grown to full size. Release to return to today. |
 | 6, hold left mouse | Water a patch. Aim near your plant to see its growth stage, water state and next-morning growth. Watered plants grow faster. |
 | 7, click | Lift one of your own plants. The established border stays in place. |
@@ -72,9 +77,9 @@ After a successful twenty-view run, build the labelled JPEG sheets and local int
 | Z | Undo up to 32 edits during this visit. |
 | H, F1 | Hide the tools and enjoy the view, or toggle the guide. |
 
-Young plants use distinct ProcThreeTree forms: fewer shoots and buds, unfurling fern fronds, and a leafy lavender crown before its green spikes and purple bloom. Growth still advances only with the next morning.
+Young plants use distinct ProcThreeTree forms: fewer shoots and buds, unfurling fern fronds, and a leafy lavender crown before its green spikes and purple bloom. Growth advances with the next morning and unfolds visually over six seconds. Size eases continuously; masked coverage blends the young/developing forms across 40–60% growth and developing/mature across 75–95%. The forms have different topology, so this is temporal-dither blending rather than vertex morphing. Mature preview preserves the running animation; undo restores the previous model state immediately. Saved progress records the final morning result, so closing during the animation never loses a morning.
 
-The clock waits for you. The prototype saves up to 256 player plants, growth, cuts, weather and calendar in Saved/SaveGames/InSeason.plot. Unreadable saves are protected from overwrite. An existing Godot save is never opened. This experiment covers the birdbath corner. The full catalogue, other trails, breeding, terrain tools, vine training and Challenge Garden remain in Godot.
+The clock waits for you. The prototype saves up to 256 player plants, growth, cuts, weather and calendar in Saved/SaveGames/InSeason.plot. Unreadable saves are protected from overwrite. The writer uses plot format v2 for 25 stable species IDs and still accepts v1 saves with the original five IDs. An existing Godot save is never opened. This experiment covers the birdbath corner. The full catalogue, other trails, breeding, terrain tools, vine training and Challenge Garden remain in Godot.
 
 ## Blender and TreeGen
 
@@ -87,7 +92,7 @@ DUSK=1 WIDTH=1920 SAMPLES=128 ./garden.sh gpu
 
 Blender runs as a separate background process. It tries OptiX first, then CUDA and other supported backends, enabling all devices of the first available GPU type. Check the logged device names. The gpu command fails explicitly if no card is found. The preview command allows a CPU fallback. Each pass replaces Authoring/Work/Birdbath.png, so copy it before the next pass. BLEND=1 also writes an editable Birdbath.blend there. Keep the SourceArt folder with the file for linked textures.
 
-To regenerate the botanical library, use a separate ProcThreeTree checkout at commit `514ea2f9926d839d377fef7f5620336e8c9c1f63` with its Three.js dependency installed. From `unreal/`, run `node Authoring/Tools/grow.mjs /path/to/ProcThreeTree`. The output is written to the ignored `Authoring/Work` directory. Then run `Authoring/Tools/garden.py` in a background Blender Python environment with NumPy and Pillow available, followed by `python3 Authoring/Tools/wildlife.py`. These steps replace source meshes, textures and the layout; use a copy for experiments. Then run `node Authoring/Tools/grow_stages.mjs /path/to/ProcThreeTree` to append the ten young/developing meshes and their matching texture atlases. The script preserves adult meshes and established placements, records the recipes and bounds in `Content/Garden/growth.json`, and derives lavender's juvenile crown from complete low leaves and refines the flower buds' rounded geometry. The generator checkout must match the documented revision. Existing saved growth values select the appropriate form without changing the save format. Run the checks before importing.
+To regenerate the botanical library, use a separate ProcThreeTree checkout at commit `514ea2f9926d839d377fef7f5620336e8c9c1f63` with its Three.js dependency installed. From `unreal/`, run `node Authoring/Tools/grow.mjs /path/to/ProcThreeTree`. The output is written to the ignored `Authoring/Work` directory. Then run `Authoring/Tools/garden.py` in a background Blender Python environment with NumPy and Pillow available, followed by `python3 Authoring/Tools/wildlife.py`. These steps replace source meshes, textures and the layout; use a copy for experiments. Then run `node Authoring/Tools/grow_stages.mjs /path/to/ProcThreeTree` to generate all 75 growth forms and matching texture atlases. The original five adult meshes are retained; twenty additional species are generated from the explicit names in `Content/Garden/plants.json`. Unknown generator names are rejected instead of silently falling back to oak. The same catalogue produces `PlantCatalogue.h` for runtime IDs. The script preserves adult meshes and established placements, records the recipes and bounds in `Content/Garden/growth.json`, and derives lavender's juvenile crown from complete low leaves and refines the flower buds' rounded geometry. The generator checkout must match the documented revision. Run `Authoring/Tools/objects.py` in the same background Blender environment afterward to generate furniture studies and the refined birdbath. Existing plant IDs and saved growth values keep their meaning. Run the checks before importing.
 
 ## First desktop playtest
 

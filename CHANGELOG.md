@@ -1,3 +1,13 @@
+### [2026-12-29 23:25] Added
+
+**Tech:** Continuous Unreal botanical growth, twenty additional species, object studies and a Godot starter-area parity plan.
+
+**Dev:** Add a six-second retargetable growth presentation that eases scale and blends per-instance masked coverage across authored forms without editing model/save state. Preserve mature preview, undo and legacy v1 plots; write v2 plots with 25 stable plant IDs. Generate twenty additional named ProcThreeTree species (60 new forms), derive the runtime catalogue and expose all seeds through bracket-key browsing. Refine the birdbath and add chair, potting bench, clay planter, trough, raised bed and paving studies, alongside the existing bench and lantern. Align and vary timber grain per board, map stone/clay vessels cylindrically with split UV seams, and light the lantern study. Fix commandlet loading of the engine dithering material function. Add catalogue, object and fixed-camera motion capture modes, strict frame/model checks and reproducible galleries. Unreal 5.9 compiled; source/imported checks, all 89 views and two subsequent fourteen-view object/garden reruns passed. Five growth sequences contain 905 verified engine frames. Blender 5.2.2 used both NVIDIA GPUs; Unreal used the RTX 5070 Ti. Final native-1440p broad views averaged 39.92–93.94 FPS, still below the garden-wide 60 FPS/p95 goal. Record the original Godot mechanics and catalogue-mapping constraints for a bounded starter-area port before world expansion; those systems are not yet ported. Human input, moving-camera transitions and audio still need playtesting.
+
+**Plain:** Watch plants gently grow between their young, developing and mature shapes. Browse twenty more flowers, ferns, grasses and crops, and inspect their growth and the garden furniture in new close-up galleries. Existing plants keep their progress.
+
+**Why:** Make growth visible and gradual, build a broader botanical and object collection, and establish the original gardening loop as the gate for a larger Unreal world.
+
 ### [2026-12-29 22:35] Added
 
 **Tech:** Authored plant growth forms, kneeling inspection and twenty-view Unreal studies.

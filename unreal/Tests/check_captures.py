@@ -1,5 +1,6 @@
 """Check PNG transport and scene changes without any third-party image library."""
 from pathlib import Path
+import json
 import struct
 import re
 import sys
@@ -7,7 +8,7 @@ import zlib
 from hashlib import sha256
 
 
-def read_frame(path):
+def read_frame(path, verbose=True):
     data = path.read_bytes()
     if not data.startswith(b'\x89PNG\r\n\x1a\n'):
         raise ValueError(f'{path} is not a PNG')
@@ -29,22 +30,27 @@ def read_frame(path):
             pixels = zlib.decompress(payload)
             if len(pixels) < dims[0]*dims[1]:
                 raise ValueError(f'Incomplete frame in {path}')
-            print(f'{path.name}   {dims[0]} x {dims[1]}')
+            if verbose: print(f'{path.name}   {dims[0]} x {dims[1]}')
             return dims,pixels
         cursor = end+4
     raise ValueError(f'Incomplete PNG in {path}')
 
 
-PLANTS=('Daisy','Cosmos','Grass','Fern','Lavender')
+ROOT=Path(__file__).resolve().parents[1]
+PLANTS=tuple(p[0] for p in json.loads((ROOT/'Content/Garden/plants.json').read_text()))
+OBJECTS=json.loads((ROOT/'Content/Garden/objects.json').read_text())
+def chosen_plants():
+    return PLANTS if '--catalogue' in sys.argv else PLANTS[:5]
 STAGES=('Young','Developing','Mature')
 
 
 def requested_views():
     names=['Spring','AutumnRain']
-    if '--scenes' in sys.argv or '--plants' in sys.argv:
+    if any(flag in sys.argv for flag in ('--scenes','--plants','--catalogue','--objects')):
         names+=['WinterBench','SummerPergola','BirdbathClose']
-    if '--plants' in sys.argv:
-        names += [plant+stage for plant in PLANTS for stage in STAGES]
+    if '--plants' in sys.argv or '--catalogue' in sys.argv:
+        names += [plant+stage for plant in chosen_plants() for stage in STAGES]
+    if '--objects' in sys.argv: names += [obj['id'] for obj in OBJECTS]
     return names
 
 
@@ -63,6 +69,11 @@ def check_performance(directory, dimensions):
             raise ValueError(f'{label} did not meet the 60 FPS / p95 16.67 ms target')
 
 
+def check_engine(log):
+    if re.search(r'Log(?:Temp|ShaderCompilers|Python): Error:|Failed to compile Material',log):
+        raise ValueError('Engine reported a gameplay, script or shader error; inspect engine.log')
+
+
 def check(directory):
     seen=set()
     resolution=None
@@ -75,17 +86,22 @@ def check(directory):
         seen.add(digest)
         resolution=dims
     log=(directory/'engine.log').read_text()
+    check_engine(log)
     if f'Verified {len(names)} scenes' not in log:
         raise ValueError('The scene gameplay assertions did not pass')
-    if '--plants' in sys.argv:
+    if '--plants' in sys.argv or '--catalogue' in sys.argv:
         growth=re.findall(r'In Season growth (\w+) \| day (\d+) \| growth ([\d.]+) \| stage (\d+) \| mesh (\w+)',log)
         expected=[]
-        for plant in PLANTS:
+        for plant in chosen_plants():
             for index,stage in enumerate(STAGES):
                 mesh='SM_'+plant+('' if index==2 else stage)+'Leaf'
                 expected.append((plant+stage,str(index+1),f'{.28+index*.36:.2f}',str(index),mesh))
         if growth!=expected:
-            raise ValueError('Expected all five plants to progress through three real watered mornings and mesh forms')
+            raise ValueError('Expected all requested plants to progress through three real watered mornings and mesh forms')
+    if '--objects' in sys.argv:
+        objects=re.findall(r'In Season object (\w+) \| parts (\d+)',log)
+        if objects != [(obj['id'],str(len(obj['parts']))) for obj in OBJECTS]:
+            raise ValueError('Missing object assembly assertions')
     if '--performance' in sys.argv: check_performance(directory,resolution)
 
 

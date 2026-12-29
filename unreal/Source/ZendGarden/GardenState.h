@@ -3,6 +3,8 @@
 #include <cmath>
 #include <cstdint>
 #include <vector>
+#include <array>
+#include "PlantCatalogue.h"
 
 // No wall clock. Growth only advances when the gardener invites another morning.
 namespace Zend
@@ -16,6 +18,39 @@ struct Flower
 };
 // Keep saved growth continuous; choose authored forms only at display time.
 inline int GrowthStage(float Growth) { return Growth<.5f ? 0 : Growth<.85f ? 1 : 2; }
+inline float Ease(float T) { T=std::clamp(T,0.f,1.f); return T*T*(3-2*T); }
+// Milestone meshes retain full coverage at .28, .64 and 1; blend around each boundary.
+inline std::array<float,3> GrowthWeights(float Growth)
+{
+    const float A=Ease((Growth-.40f)/.20f),B=Ease((Growth-.75f)/.20f);
+    return {1-A,A*(1-B),B};
+}
+struct GrowthMotion
+{
+    std::vector<float> Shown,From,To;
+    float Elapsed=0,Duration=6;
+    bool Active=false;
+    void Snap(const std::vector<Flower>& Flowers)
+    {
+        Shown.clear(); for (const auto& F:Flowers) Shown.push_back(F.Growth);
+        From=To=Shown; Active=false; Elapsed=0;
+    }
+    void Begin(const std::vector<Flower>& Flowers,float Seconds=6)
+    {
+        if (Shown.size()!=Flowers.size()) { Snap(Flowers); return; }
+        From=Shown; To.clear(); for (const auto& F:Flowers) To.push_back(F.Growth);
+        Elapsed=0; Duration=std::max(.01f,Seconds); Active=From!=To;
+    }
+    bool Advance(float Delta)
+    {
+        if (!Active || !std::isfinite(Delta) || Delta<=0) return false;
+        Elapsed=std::min(Duration,Elapsed+Delta);
+        const float T=Ease(Elapsed/Duration);
+        for (size_t I=0;I<Shown.size();++I) Shown[I]=From[I]+(To[I]-From[I])*T;
+        if (Elapsed>=Duration) { Shown=To; Active=false; }
+        return true;
+    }
+};
 inline int PlantBatch(int Kind,float Growth) { return Kind*3+GrowthStage(Growth); }
 inline float NextGrowth(const Flower& F,bool Rain)
 {
@@ -93,7 +128,7 @@ struct Garden
     }
     bool Plant(float X,float Y,int Kind,bool First=true)
     {
-        if (Kind<0 || Kind>=5 || !CanPlace(X,Y)) return false;
+        if (Kind<0 || Kind>=PlantCount || !CanPlace(X,Y)) return false;
         if (First) Before();
         Current.Flowers.push_back({X,Y,Kind,.28f,Current.Rain});
         return true;
@@ -111,7 +146,7 @@ struct Garden
     }
     // Sample the whole cursor movement so quick sweeps do not leave gaps at low frame rates.
     // Take one undo snapshot for the first successful sample of the entire gesture.
-    bool Sweep(float X0,float Y0,float X1,float Y1,int Kind,bool First)
+    bool Sweep(float X0,float Y0,float X1,float Y1,int Kind,bool First,bool Watering=false)
     {
         if (!std::isfinite(X0) || !std::isfinite(Y0) || !std::isfinite(X1) || !std::isfinite(Y1)) return false;
         const float Length=std::sqrt(Distance2(X0,Y0,X1,Y1));
@@ -121,7 +156,7 @@ struct Garden
         for (int I=1; I<=Steps; ++I)
         {
             const float T=float(I)/Steps, X=X0+(X1-X0)*T, Y=Y0+(Y1-Y0)*T;
-            const bool Did=Kind==5 ? Water(X,Y,First && !Any) : Plant(X,Y,Kind,First && !Any);
+            const bool Did=Watering ? Water(X,Y,First && !Any) : Plant(X,Y,Kind,First && !Any);
             Any=Any || Did;
         }
         return Any;

@@ -1,0 +1,156 @@
+[
+  {
+    "id": "BirdbathDetail",
+    "name": "Carved stone birdbath",
+    "parts": [
+      [
+        "Bath",
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        "Pool",
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "span": 1.15
+  },
+  {
+    "id": "ChairDetail",
+    "name": "Cedar garden chair",
+    "parts": [
+      [
+        "CedarChair",
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "span": 1.15
+  },
+  {
+    "id": "BenchDetail",
+    "name": "Slatted lakeside bench",
+    "parts": [
+      [
+        "Bench",
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "span": 1.75
+  },
+  {
+    "id": "PottingDetail",
+    "name": "Potting bench and terracotta",
+    "parts": [
+      [
+        "PottingBench",
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        "TerracottaPot",
+        0,
+        0.38,
+        0.9,
+        0.65
+      ]
+    ],
+    "span": 1.8
+  },
+  {
+    "id": "PlanterDetail",
+    "name": "Wheel-marked terracotta planter",
+    "parts": [
+      [
+        "TerracottaPot",
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "span": 0.65
+  },
+  {
+    "id": "TroughDetail",
+    "name": "Weathered stone trough",
+    "parts": [
+      [
+        "StoneTrough",
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "span": 1.35
+  },
+  {
+    "id": "RaisedBedDetail",
+    "name": "Cedar raised bed",
+    "parts": [
+      [
+        "RaisedBed",
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        "RaisedSoil",
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "span": 1.65
+  },
+  {
+    "id": "PaversDetail",
+    "name": "Soft-edged slate paving",
+    "parts": [
+      [
+        "PaverPanel",
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "span": 1.45
+  },
+  {
+    "id": "LanternDetail",
+    "name": "Bronze garden lantern",
+    "parts": [
+      [
+        "Lamp",
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        "Glow",
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "span": 1.1
+  }
+]

@@ -43,8 +43,8 @@ case "$mode" in
     fi
     echo "Desktop run: $report"
     exit "$result" ;;
-  build|import|play|editor|smoke|capture) ;;
-  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke]' >&2; exit 2 ;;
+  build|import|play|editor|smoke|capture|motion) ;;
+  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion]' >&2; exit 2 ;;
 esac
 
 UE_ROOT=$(python3 Tools/engine.py)
@@ -77,18 +77,27 @@ case "$mode" in
   import) exit 0 ;;
   editor) exec "$editor" "$project" "$@" ;;
   play) exec "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 "$@" ;;
-  capture)
+  capture|motion)
     report=${1:?Missing verification directory}
     shift
     log="$report/engine.log"
-    timeout 15m "$editor" "$project" -game -windowed -ResX=2560 -ResY=1440 -vulkan -unattended -nosplash \
+    size=(-ResX=2560 -ResY=1440)
+    extra=()
+    if [[ $mode == motion ]]; then size=(-ResX=1280 -ResY=720); extra=(-ZendMotion); fi
+    timeout 15m "$editor" "$project" -game -windowed "${size[@]}" "${extra[@]}" -vulkan -unattended -nosplash \
       -ZendSmoke -ZendCapture "-abslog=$log" "-ZendRun=$(basename "$report")" "$@"
+    if [[ $mode == motion ]]; then
+      python3 Tests/check_motion.py "$report"
+      exit 0
+    fi
     grep -F 'In Season ready' "$log"
     grep -F 'In Season timing' "$log"
     checks=()
     for arg in "$@"; do
       if [[ $arg == -ZendScenes ]]; then checks+=(--scenes); fi
       if [[ $arg == -ZendPlants ]]; then checks+=(--plants); fi
+      if [[ $arg == -ZendCatalogue ]]; then checks+=(--catalogue); fi
+      if [[ $arg == -ZendObjects ]]; then checks+=(--objects); fi
     done
     python3 Tests/check_captures.py "$report" "${checks[@]}" ;;
   smoke)
