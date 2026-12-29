@@ -3,6 +3,9 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "ZendAssets.generated.h"
 
+class UStaticMesh;
+class UMaterialInterface;
+
 UCLASS()
 class UZendAssets : public UBlueprintFunctionLibrary
 {

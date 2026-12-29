@@ -1,3 +1,13 @@
+### [2026-12-29 19:54] Added
+
+**Tech:** Standalone Unreal development project under `unreal/`, Linux launcher and Blender scene studies.
+
+**Dev:** Wire the In Season authoring assets to a first-person game mode, garden controls, fork selection, weather, a visiting wren and an isolated versioned plot. Add independent C++ and mesh checks. This prototype does not change the released Godot game or its update history. Engine build and gameplay verification remain pending.
+
+**Plain:** The experimental lakeside garden has spring and autumn Blender previews and source for a walk from the planting bed to the bench.
+
+**Why:** Try the same garden from up close and from a seat before committing to the full catalogue.
+
 ### [2026-11-04 07:40] Added
 
 **Tech:** `GardenCatalogue.POTATO_IDS`, `art_source/build_potatoes.py`, `PLANTS.md` — three append-only potato varieties and a catalogue listing

@@ -29,7 +29,7 @@ inline float Distance2(float X,float Y,float U,float V)
 }
 inline bool Open(float X,float Y)
 {
-    if (std::abs(X)>955 || std::abs(Y)>955) return false;
+    if (!std::isfinite(X) || !std::isfinite(Y) || std::abs(X)>955 || std::abs(Y)>955) return false;
     if (Distance2(X,Y,-95,-83)<55*55 || Distance2(X,Y,-35,375)<37*37 ||
         Distance2(X,Y,115,-390)<38*38 || Distance2(X,Y,800,560)<46*46 ||
         Distance2(X,Y,600,-960)<40*40 || Distance2(X,Y,-700,-900)<40*40)
@@ -111,10 +111,24 @@ struct Garden
         for (int I=0; I<4; I++) if (!(Current.Cut & (1u<<I))) return I;
         return -1;
     }
+    // Find a fork inside a narrow cone, even when the canopy hides the point.
+    int Aim(const float* Along, const float* Side, int Selected) const
+    {
+        float Error=.105f;
+        int Best=-1;
+        for (int I=0; I<4; ++I)
+        {
+            if (Current.Cut & (1u<<I) || Along[I]<10 || Along[I]>950) continue;
+            const float Score=Side[I]/Along[I] * (I==Selected ? .78f : 1.f);
+            if (Score<Error) { Error=Score; Best=I; }
+        }
+        return Best;
+    }
     void Morning()
     {
         Before();
-        Current.Day++;Current.Dusk=false;
+        if (Current.Day<1000000) ++Current.Day;
+        Current.Dusk=false;
         if ((Current.Day-1)%12==0) Current.Season=(Current.Season+1)%4;
         for (auto& F:Current.Flowers)
         {

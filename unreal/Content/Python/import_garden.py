@@ -35,13 +35,17 @@ def surface(key):
     m.set_editor_property('two_sided',sways or key in ['Pine','Ridge','Water'])
     m.set_editor_property('blend_mode',u.BlendMode.BLEND_MASKED if leaf else u.BlendMode.BLEND_OPAQUE)
     m.set_editor_property('shading_model',u.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE if sways else u.MaterialShadingModel.MSM_DEFAULT_LIT)
-    m.set_editor_property('used_with_instanced_static_meshes',True)
+    graph.set_material_usage(m,u.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
     def node(kind,x,y,**props):
         expr=graph.create_material_expression(m,getattr(u,'MaterialExpression'+kind),x,y)
         for k,v in props.items():expr.set_editor_property(k,v)
         return expr
     def connect(src,dst,slot,out=''):
-        if not graph.connect_material_expressions(src,out,dst,slot): raise RuntimeError(key+' input '+slot)
+        if graph.connect_material_expressions(src,out,dst,slot):
+            return
+        if slot in ('Input','UVs') and graph.connect_material_expressions(src,out,dst,''):
+            return
+        raise RuntimeError(key+' input '+slot)
     def output(src,slot,out=''):
         if not graph.connect_material_property(src,out,getattr(u.MaterialProperty,'MP_'+slot)):
             raise RuntimeError(key+' output '+slot)

@@ -1,0 +1,58 @@
+# Zend Garden · In Season
+
+A first-person Unreal Engine 5.7 prototype in a 20 × 20 metre lakeside garden. Try planting a strip of lavender, then sit down and see how much of the maple you would like to keep.
+
+![Spring study with the wren on the birdbath](Previews/Spring.jpg)
+![Autumn study with lanterns on the slate walk](Previews/Autumn.jpg)
+
+These are Blender Cycles renders of the source geometry at 1280 × 720 with separate lighting and a depth haze pass. The Unreal lighting, wind, audio, input and frame rate still need a desktop test. The standalone simulation, asset validator and Blender CPU render have run on Linux. The UE module and importer have not yet been built or run.
+
+## First launch on Linux
+
+Use a checkout of this branch including the root assets directory. Close any editor session on this project before importing. You need a working Unreal Engine 5.7 Linux C++ build environment, Vulkan, Python 3 and a C++20 compiler. The launcher checks the usual home and /opt locations and the UnrealEditor executable on PATH. Set UE_ROOT to the absolute folder containing Engine if needed.
+
+```bash
+cd unreal
+./garden.sh check
+./garden.sh play
+```
+
+The play command builds ZendGardenEditor, imports the checked-in meshes, textures and existing garden ambience on the first run, and starts a windowed game. Allow time for shaders to compile. Use `./garden.sh editor` to open the project and press Play. The Entry map starts empty because the pawn builds the garden at runtime. Generated assets in Content/InSeason are replaceable. Put manual edits elsewhere. Use `./garden.sh import` to force a rebuild or `./garden.sh smoke` for a short desktop launch check with saving disabled. Inspect Saved/Logs for compiler or import problems and Saved/garden-smoke.log for startup.
+
+## A first visit
+
+| Control | Action |
+| --- | --- |
+| WASD and mouse | Walk and look. The clear bed is just before the bath. |
+| 1–5, hold left mouse | Sweep in daisies, cosmos, forest grass, ferns or lavender. One undo removes a stroke. |
+| Hold right mouse with seeds | See your plants grown to full size. Release to return to today. |
+| 6, hold left mouse | Water a patch. Watered plants grow faster the following morning. |
+| 7, click | Lift one of your own plants. The established border stays in place. |
+| 8, aim at a maple marker | Hold right mouse to preview removing the bough. Release, then left click to cut. The wren chooses a surviving perch or the pergola. |
+| B | Sit at the bench or return to your last position. Try pruning from here. |
+| G, C, T, R | Next morning, change season, toggle dusk or toggle rain. Twelve mornings advance a season. |
+| Z | Undo up to 32 edits during this visit. |
+| H, F1 | Hide the tools and enjoy the view, or toggle the guide. |
+
+The clock waits for you. The prototype saves up to 256 player plants, growth, cuts, weather and calendar in Saved/SaveGames/InSeason.plot. Unreadable saves are protected from overwrite. An existing Godot save is never opened. This experiment covers the birdbath corner. The full catalogue, other trails, breeding, terrain tools, vine training and Challenge Garden remain in Godot.
+
+## Blender and TreeGen
+
+The project contains the generated geometry. No network access, Node installation or Blender session is required for Unreal import. The [ProcThreeTree](https://samg-coder.github.io/ProcThreeTree/) adapter in Authoring/Tools/grow.mjs separates the children of each maple limb. The same four group IDs drive exposed branch meshes and landing targets. Keep the [MIT notice](Authoring/ProcThreeTree-LICENSE.txt) with the assets.
+
+```bash
+WIDTH=1920 SAMPLES=128 BLEND=1 ./garden.sh gpu
+DUSK=1 WIDTH=1920 SAMPLES=128 ./garden.sh gpu
+```
+
+Blender runs as a separate background process. It tries OptiX first, then CUDA and other supported backends, enabling all devices of the first available GPU type. Check the logged device names. The gpu command fails explicitly if no card is found. The preview command allows a CPU fallback. Each pass replaces Authoring/Work/Birdbath.png, so copy it before the next pass. BLEND=1 also writes an editable Birdbath.blend there. Keep the SourceArt folder with the file for linked textures.
+
+If regenerating the entire plant library, run Authoring/Tools/wildlife.py with Python 3 **after** the original Blender garden.py generator. It adds the bird, articulated flight feathers and open ripple ring to the layout. Run the checks before importing.
+
+## First desktop playtest
+
+1. Walk to the bath in daylight. Check thin leaf edges, ground contacts, first-person movement and shader errors.
+2. Plant and water a curve. Check the mature preview leaves the day unchanged. Advance one morning, undo, then reload the garden.
+3. Remove the marked perch while watching from the bench. Try all four cuts and undo. Check the wren reaches the pergola and returns to the maple.
+4. Alternate clear light, rain and dusk. Look for missing material masks, motion trails, harsh exposure and audio clicks.
+5. Run `./garden.sh play -ResX=2560 -ResY=1440 -ExecCmds="stat unit,stat gpu"` after shaders settle. Record internal resolution, GPU model, driver and frame times. The 60 fps goal is a target, not a benchmark result.

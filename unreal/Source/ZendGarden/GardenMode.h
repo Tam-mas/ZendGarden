@@ -1,0 +1,85 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "GameFramework/GameModeBase.h"
+#include "GameFramework/HUD.h"
+#include "GameFramework/Pawn.h"
+#include "GardenState.h"
+#include "GardenMode.generated.h"
+
+class UInstancedStaticMeshComponent;
+class UMaterialInstanceDynamic;
+class UCameraComponent;
+class USkyLightComponent;
+class UDirectionalLightComponent;
+class UExponentialHeightFogComponent;
+class UPointLightComponent;
+class UAudioComponent;
+
+UCLASS()
+class AGardenMode : public AGameModeBase
+{
+    GENERATED_BODY()
+public:
+    AGardenMode();
+};
+
+UCLASS()
+class AGardenHUD : public AHUD
+{
+    GENERATED_BODY()
+public:
+    virtual void DrawHUD() override;
+};
+
+// This actor is the fixed origin of the garden. Only the camera travels.
+UCLASS()
+class ASeasonPawn : public APawn
+{
+    GENERATED_BODY()
+public:
+    ASeasonPawn();
+    virtual void BeginPlay() override;
+    virtual void Tick(float Seconds) override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    friend class AGardenHUD;
+private:
+    using Batch = UInstancedStaticMeshComponent;
+    template<class T> T* Part();
+    Batch* MakeBatch(const FString& Key);
+    bool Build();
+    void Sky();
+    void Refresh();
+    void Visit(float Delta);
+    void Look(float Delta, APlayerController* PC);
+    void Tend(APlayerController* PC);
+    void Save();
+    void Changed();
+    void Hint(const FString& Text);
+
+    Zend::Garden Garden;
+    TMap<FString,Batch*> Beds;
+    TMap<FString,UMaterialInstanceDynamic*> Surfaces;
+    TArray<Batch*> Plantings;
+    TArray<FVector> Perches;
+    TArray<FString> Forks;
+    TArray<UPointLightComponent*> Lamps;
+    UCameraComponent* Eye = nullptr;
+    USkyLightComponent* Bounce = nullptr;
+    UDirectionalLightComponent* Sun = nullptr;
+    UExponentialHeightFogComponent* Mist = nullptr;
+    UAudioComponent* DaySound = nullptr;
+    UAudioComponent* NightSound = nullptr;
+    UAudioComponent* RainSound = nullptr;
+    UAudioComponent* Birds = nullptr;
+    FVector Feet = FVector(-510,-26,0);
+    FRotator View = FRotator(-5.75,3.78,0);
+    FRotator WalkView;
+    FVector Target = FVector::ZeroVector;
+    FVector Landing = FVector::ZeroVector;
+    FVector Departure = FVector::ZeroVector;
+    float Clock=0, Flight=0, MessageTime=0, SaveIn=0, Rest=0, Guide=15;
+    int32 Tool=0, Focus=-1, Preview=-1, Stop=-1;
+    bool Smoke=false, Ready=false, Seated=false, Quiet=false, Reach=false, Stroke=false;
+    bool Dirty=false, ProtectSave=false, Grown=false;
+    FString Message;
+};

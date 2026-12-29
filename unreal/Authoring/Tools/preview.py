@@ -24,7 +24,11 @@ for backend in ('OPTIX','CUDA','METAL','HIP','ONEAPI'):
         s.cycles.device='GPU'
         print('Cycles',backend,[d.name for d in cards])
         break
-else: print('Cycles CPU fallback')
+else:
+    if os.getenv('REQUIRE_GPU')=='1':
+        raise RuntimeError('No supported Cycles GPU found. Check Blender build and graphics driver.')
+    print('Cycles CPU fallback')
+dusk=os.getenv('DUSK')=='1'
 mats={}
 def material(name):
     if name in mats:return mats[name]
@@ -35,9 +39,12 @@ def material(name):
     link=tree.links.new
     b=tree.nodes.get('Principled BSDF')
     b.inputs['Roughness'].default_value={'Water':.1,'Slate':.39,'Bronze':.37}.get(name,.69)
+    if name=='Plumage':
+        vc=node('VertexColor');vc.layer_name='Tint'
+        link(vc.outputs[0],b.inputs['Base Color'])
     if name=='Glow':
         b.inputs['Emission Color'].default_value=(1,.48,.14,1)
-        b.inputs['Emission Strength'].default_value=.32
+        b.inputs['Emission Strength'].default_value=4 if dusk else .12
     if name=='Pine':b.inputs['Base Color'].default_value=(.046,.093,.063,1)
     if (art/(name+'Color.png')).exists():
         tex=node('TexImage')
@@ -45,6 +52,10 @@ def material(name):
         vc=node('VertexColor');vc.layer_name='Tint'
         mult=node('MixRGB');mult.blend_type='MULTIPLY';mult.inputs[0].default_value=1
         link(tex.outputs[0],mult.inputs[1]);link(vc.outputs[0],mult.inputs[2])
+        if dusk and name in ('MapleLeaf','WillowLeaf','CherryLeaf','Meadow'):
+            tone=node('MixRGB');tone.blend_type='MULTIPLY';tone.inputs[0].default_value=1
+            tone.inputs[2].default_value=(2.9,.63,.24,1) if name!='Meadow' else (1.2,.75,.53,1)
+            link(mult.outputs[0],tone.inputs[1]);mult=tone
         link(mult.outputs[0],b.inputs['Base Color'])
         if name.endswith('Leaf'):
             link(tex.outputs['Alpha'],b.inputs['Alpha'])
@@ -80,24 +91,73 @@ for name,surf in layout['surfaces'].items():
 for key,x,y,z,k,a in layout['instances']:
     obj=bpy.data.objects.new(key,meshes[key]);s.collection.objects.link(obj)
     obj.location=(x,y,z);obj.scale=(k,k,k);obj.rotation_euler.z=math.radians(a)
+    if dusk and key=='Glow':
+        bulb=bpy.data.objects.new('Evening',bpy.data.lights.new('Lantern','POINT'))
+        bulb.data.energy=42;bulb.data.color=(1,.42,.14);bulb.data.shadow_soft_size=.19
+        bulb.data.use_shadow=False
+        bulb.location=(x,y,z+.75);s.collection.objects.link(bulb)
+if not dusk:
+    wren=bpy.data.objects.new('Wren',meshes['Wren']);s.collection.objects.link(wren)
+    wren.location=(-.50,-1.272,.994);wren.rotation_euler.z=2.38;wren.scale=(1.25,)*3
 def point(obj,direction):obj.rotation_euler=Vector(direction).to_track_quat('-Z','Y').to_euler()
 cam=bpy.data.objects.new('Bench walk',bpy.data.cameras.new('Lens'))
 s.collection.objects.link(cam);s.camera=cam
-cam.location=(0,-5.95,1.54);cam.data.lens=23;cam.data.clip_end=950
-point(cam,(0,1,-.084))
+cam.location=(-.26,-5.1,1.44);cam.data.lens=22;cam.data.clip_end=950
+point(cam,(.066,1,-.101))
 sun=bpy.data.objects.new('Spring',bpy.data.lights.new('Spring','SUN'))
-sun.data.energy=5.3;sun.data.angle=.045;sun.data.color=(1,.83,.62)
-s.collection.objects.link(sun);point(sun,(.7,.8,-.91))
+sun.data.energy=.42 if dusk else 4.2;sun.data.angle=.099;sun.data.color=(1,.83,.62)
+s.collection.objects.link(sun);point(sun,(-.76,.68,-.92))
 s.world=bpy.data.worlds.new('Sky');s.world.use_nodes=True
 sky=s.world.node_tree.nodes.new('ShaderNodeTexSky')
-sky.sky_type='HOSEK_WILKIE';sky.sun_direction=(-.72,.49,.52);sky.turbidity=3.4
+if bpy.app.version < (5,0,0):
+    sky.sky_type='HOSEK_WILKIE'
+    sky.sun_direction=(.72,-.49,.52)
+    sky.turbidity=3.4
+else:
+    sky.sun_disc=False
+    sky.sun_elevation=.58
 bg=s.world.node_tree.nodes.get('Background')
 s.world.node_tree.links.new(sky.outputs[0],bg.inputs['Color'])
-bg.inputs[1].default_value=2.3
+bg.inputs[1].default_value=5.1
+if dusk:
+    s.world.node_tree.links.remove(bg.inputs[0].links[0])
+    bg.inputs[0].default_value=(.11,.19,.35,1)
+    bg.inputs[1].default_value=.85
+# Distance haze uses camera depth, leaving the planting bed crisp.
+s.view_layers[0].use_pass_z=True
+if bpy.app.version >= (5,0,0):
+    comp=bpy.data.node_groups.new('Lake air','CompositorNodeTree')
+    s.compositing_node_group=comp
+    comp.interface.new_socket(name='Image',in_out='OUTPUT',socket_type='NodeSocketColor')
+    output=comp.nodes.new('NodeGroupOutput')
+else:
+    s.use_nodes=True
+    comp=s.node_tree
+    output=comp.nodes.get('Composite')
+nodes=comp.nodes
+layers=nodes.get('Render Layers') or nodes.new('CompositorNodeRLayers')
+layers.scene=s
+mix=nodes.new('CompositorNodeMixRGB')
+depth=nodes.new('CompositorNodeMapRange')
+depth.inputs[1].default_value=9
+depth.inputs[2].default_value=163
+depth.inputs[3].default_value=0
+depth.inputs[4].default_value=.59
+depth.use_clamp=True
+mix.inputs[2].default_value=(.11,.21,.36,1) if dusk else (1.13,1.37,1.48,1)
+link=comp.links.new
+link(layers.outputs['Depth'],depth.inputs[0])
+link(depth.outputs[0],mix.inputs[0])
+link(layers.outputs[0],mix.inputs[1])
+link(mix.outputs[0],output.inputs[0])
 s.view_settings.exposure=.95
-s.cycles.samples=int(os.getenv('SAMPLES','8'))
+s.cycles.samples=int(os.getenv('SAMPLES','64'))
+s.cycles.sample_clamp_indirect=3
+s.cycles.adaptive_threshold=.02
 s.cycles.transparent_max_bounces=24
-s.cycles.max_bounces=3;s.cycles.use_denoising=True
+import _cycles
+s.cycles.max_bounces=3
+s.cycles.use_denoising=getattr(_cycles, 'with_openimagedenoise', False)
 s.render.resolution_x=int(os.getenv('WIDTH','1024'))
 s.render.resolution_y=round(s.render.resolution_x*9/16)
 s.render.resolution_percentage=100

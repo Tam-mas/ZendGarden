@@ -1,0 +1,542 @@
+#include "GardenMode.h"
+#include "PlotFile.h"
+#include "Camera/CameraComponent.h"
+#include "Components/AudioComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Components/SkyAtmosphereComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Dom/JsonObject.h"
+#include "Engine/Canvas.h"
+#include "Engine/Engine.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/FileManager.h"
+#include "InputCoreTypes.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/FileHelper.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "HAL/PlatformMisc.h"
+#include "Modules/ModuleManager.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonSerializer.h"
+#include "Sound/SoundWave.h"
+
+IMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, ZendGarden, "ZendGarden");
+
+namespace
+{
+const TCHAR* const Seeds[] = {TEXT("DaisyLeaf"), TEXT("CosmosLeaf"), TEXT("GrassLeaf"),
+                              TEXT("FernLeaf"), TEXT("LavenderLeaf")};
+const TCHAR* const Tools[] = {TEXT("Oxeye daisy"), TEXT("Cosmos"), TEXT("Forest grass"),
+    TEXT("Painted fern"), TEXT("Lavender"), TEXT("Water"), TEXT("Lift"), TEXT("Secateurs")};
+FString PlotPath() { return FPaths::ProjectSavedDir()/TEXT("SaveGames/InSeason.plot"); }
+FVector Position(const TArray<TSharedPtr<FJsonValue>>& Row)
+{
+    return FVector(Row[2]->AsNumber(), Row[1]->AsNumber(), Row[3]->AsNumber()) * 100.;
+}
+}
+
+AGardenMode::AGardenMode()
+{
+    DefaultPawnClass=ASeasonPawn::StaticClass();
+    HUDClass=AGardenHUD::StaticClass();
+}
+
+ASeasonPawn::ASeasonPawn()
+{
+    PrimaryActorTick.bCanEverTick=true;
+    SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Garden")));
+    Eye=CreateDefaultSubobject<UCameraComponent>(TEXT("Eye"));
+    Eye->SetupAttachment(GetRootComponent());
+    Eye->SetFieldOfView(76);
+}
+
+template<class T> T* ASeasonPawn::Part()
+{
+    T* C=NewObject<T>(this);
+    C->SetMobility(EComponentMobility::Movable);
+    C->SetupAttachment(GetRootComponent());
+    C->RegisterComponent();
+    return C;
+}
+
+ASeasonPawn::Batch* ASeasonPawn::MakeBatch(const FString& Key)
+{
+    const FString Path=TEXT("/Game/InSeason/SM_")+Key+TEXT(".SM_")+Key;
+    UStaticMesh* Mesh=LoadObject<UStaticMesh>(nullptr,*Path);
+    if (!Mesh || !Mesh->GetMaterial(0))
+    {
+        UE_LOG(LogTemp,Error,TEXT("Run the garden importer. Missing %s"),*Path);
+        return nullptr;
+    }
+    Batch* B=Part<Batch>();
+    B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    B->SetCanEverAffectNavigation(false);
+    B->SetStaticMesh(Mesh);
+    UMaterialInterface* Origin=Mesh->GetMaterial(0);
+    auto& Mat=Surfaces.FindOrAdd(Origin->GetName());
+    if (!Mat) Mat=UMaterialInstanceDynamic::Create(Origin,this);
+    B->SetMaterial(0,Mat);
+    if (Key==TEXT("Drop") || Key==TEXT("Ripple")) B->SetCastShadow(false);
+    return B;
+}
+
+bool ASeasonPawn::Build()
+{
+    FString Data;
+    TSharedPtr<FJsonObject> Layout;
+    if (!FFileHelper::LoadFileToString(Data,*(FPaths::ProjectContentDir()/TEXT("Garden/layout.json")))
+        || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Data),Layout) || !Layout) return false;
+    for (const auto& Pair:Layout->GetObjectField(TEXT("surfaces"))->Values)
+    {
+        Batch* B=MakeBatch(Pair.Key);
+        if (!B) return false;
+        Beds.Add(Pair.Key,B);
+    }
+    TMap<FString,TArray<FTransform>> Groups;
+    for (const auto& Value:Layout->GetArrayField(TEXT("instances")))
+    {
+        const auto& Row=Value->AsArray();
+        if (Row.Num()!=6) return false;
+        const FString Key=Row[0]->AsString();
+        if (!Beds.Contains(Key)) return false;
+        Groups.FindOrAdd(Key).Emplace(FRotator(0,-Row[5]->AsNumber(),0),Position(Row),FVector(Row[4]->AsNumber()));
+        if (Key==TEXT("Glow"))
+        {
+            auto* Light=Part<UPointLightComponent>();
+            Light->SetWorldLocation(Position(Row)+FVector(0,0,72));
+            Light->SetLightColor(FLinearColor(1,.49f,.16f));
+            Light->SetAttenuationRadius(325);
+            Light->SetCastShadows(false);
+            Lamps.Add(Light);
+        }
+    }
+    for (auto& G:Groups) Beds[G.Key]->AddInstances(G.Value,false,true,false);
+    if (!Groups.Contains(TEXT("MapleBark"))) return false;
+    for (const auto& Value:Layout->GetArrayField(TEXT("forks")))
+    {
+        const auto& Row=Value->AsArray();
+        if (Row.Num()!=4) return false;
+        FString ID=FString::FromInt(int32(Row[0]->AsNumber()));
+        if (!Beds.Contains(TEXT("MapleBark")+ID) || !Beds.Contains(TEXT("MapleLeaf")+ID)) return false;
+        Forks.Add(ID);
+        Perches.Add(Groups[TEXT("MapleBark")][0].TransformPosition(Position(Row))+FVector(0,0,3));
+    }
+    for (const TCHAR* Key:Seeds)
+    {
+        Batch* Plants=MakeBatch(Key);
+        if (!Plants) return false;
+        Plantings.Add(Plants);
+    }
+    return Forks.Num()==4 && Beds.Contains(TEXT("Wet")) && Beds.Contains(TEXT("Drop"))
+        && Beds.Contains(TEXT("Wren")) && Beds.Contains(TEXT("Ripple"))
+        && Beds.Contains(TEXT("PortWing")) && Beds.Contains(TEXT("StarboardWing"));
+}
+
+void ASeasonPawn::BeginPlay()
+{
+    Super::BeginPlay();
+    SetActorTransform(FTransform::Identity);
+    Eye->SetWorldLocationAndRotation(Feet+FVector(0,0,154),View);
+    Smoke=FParse::Param(FCommandLine::Get(),TEXT("ZendSmoke"));
+    if (!Build())
+    {
+        UE_LOG(LogTemp,Error,TEXT("Failed to load In Season layout or assets"));
+        if (Smoke) FPlatformMisc::RequestExit(false);
+        return;
+    }
+    Part<USkyAtmosphereComponent>();
+    Sun=Part<UDirectionalLightComponent>();
+    Sun->SetAtmosphereSunLight(true);
+    Sun->SetLightSourceAngle(2.2f);
+    Mist=Part<UExponentialHeightFogComponent>();
+    Mist->SetFogHeightFalloff(.25f);
+    Bounce=Part<USkyLightComponent>();
+    Bounce->SetMobility(EComponentMobility::Movable);
+    auto Loop=[this](const FString& Key)
+    {
+        auto* Sound=Part<UAudioComponent>();
+        Sound->SetVolumeMultiplier(0.001f);
+        if (auto* Wave=LoadObject<USoundWave>(nullptr,*(TEXT("/Game/InSeason/")+Key+TEXT(".")+Key)))
+        {
+            Sound->SetSound(Wave);
+            Sound->Play();
+        }
+        return Sound;
+    };
+    DaySound=Loop(TEXT("day"));
+    NightSound=Loop(TEXT("night"));
+    RainSound=Loop(TEXT("rain"));
+    Birds=Loop(TEXT("bath_birds"));
+    FString Text;
+    if (!Smoke && IFileManager::Get().FileExists(*PlotPath()))
+    {
+        ProtectSave=!FFileHelper::LoadFileToString(Text,*PlotPath()) ||
+            !Zend::Decode(TCHAR_TO_UTF8(*Text),Garden.Current);
+    }
+    Landing=Departure=FVector(-95,-126,99.5);
+    Ready=true;
+    Refresh();
+    Sky();
+}
+
+void ASeasonPawn::Save()
+{
+    if (!Dirty || ProtectSave || Smoke) return;
+    const FString File=PlotPath(), Temp=File+TEXT(".tmp");
+    auto& Files=IFileManager::Get();
+    Files.MakeDirectory(*FPaths::GetPath(File),true);
+    const auto Bytes=Zend::Encode(Garden.Current);
+    if (FFileHelper::SaveStringToFile(UTF8_TO_TCHAR(Bytes.c_str()),*Temp,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)
+        && Files.Move(*File,*Temp,true))
+        Dirty=false;
+    else { Hint(TEXT("Could not save this visit")); SaveIn=10; }
+}
+
+void ASeasonPawn::EndPlay(const EEndPlayReason::Type Reason)
+{
+    Save();
+    Super::EndPlay(Reason);
+}
+
+void ASeasonPawn::Hint(const FString& Text)
+{
+    Message=Text;
+    MessageTime=3;
+}
+
+void ASeasonPawn::Changed()
+{
+    Dirty=true;
+    SaveIn=.65f;
+    Refresh();
+}
+
+void ASeasonPawn::Sky()
+{
+    const auto& P=Garden.Current;
+    const bool Late=P.Dusk;
+    Sun->SetWorldRotation(FRotator(Late ? -5 : -35, Late ? -118 : -67,0));
+    Sun->SetIntensity((Late ? 1.15f : 7.f)*(P.Rain ? .42f : 1.f));
+    Sun->SetLightColor(Late ? FLinearColor(1,.48f,.26f) : FLinearColor(1,.88f,.71f));
+    Mist->SetFogDensity(P.Rain ? .065f : .027f);
+    Mist->SetFogInscatteringColor(Late ? FLinearColor(.15f,.23f,.44f) : FLinearColor(.62f,.75f,.84f));
+    Bounce->SetIntensity(Late ? .52f : 1.3f);
+    Bounce->RecaptureSky();
+    for (auto* Lamp:Lamps) Lamp->SetIntensity(Late ? 800.f : 0.f);
+    for (auto& Pair:Surfaces)
+    {
+        auto* M=Pair.Value;
+        const FString& Key=Pair.Key;
+        FLinearColor Tint=FLinearColor::White;
+        if (Key==TEXT("M_Glow")) M->SetScalarParameterValue(TEXT("Light"),Late ? 4.f : .04f);
+        if (Key==TEXT("M_Slate") || Key==TEXT("M_Granite") || Key==TEXT("M_Oak"))
+        {
+            M->SetScalarParameterValue(TEXT("Roughness"),P.Rain ? .19f : (Key==TEXT("M_Slate") ? .4f : .62f));
+            if (P.Rain) Tint=FLinearColor(.58f,.62f,.65f);
+        }
+        if (Key==TEXT("M_Meadow") || Key==TEXT("M_GrassLeaf"))
+        {
+            if (P.Season==1) Tint=FLinearColor(.81f,.94f,.74f);
+            if (P.Season==2) Tint=FLinearColor(1.23f,.73f,.44f);
+            if (P.Season==3) Tint=FLinearColor(.94f,.82f,.79f);
+        }
+        if (Key==TEXT("M_MapleLeaf") || Key==TEXT("M_CherryLeaf") || Key==TEXT("M_WillowLeaf"))
+        {
+            if (P.Season==1) Tint=FLinearColor(.81f,1.2f,.81f);
+            if (P.Season==2) Tint=FLinearColor(2.9f,.63f,.24f);
+        }
+        M->SetVectorParameterValue(TEXT("Tint"),Tint);
+    }
+    DaySound->AdjustVolume(2,Late ? .001f : .48f);
+    NightSound->AdjustVolume(2,Late ? .52f : .001f);
+    RainSound->AdjustVolume(1.5f,P.Rain ? .58f : .001f);
+}
+
+void ASeasonPawn::Refresh()
+{
+    const auto& P=Garden.Current;
+    for (auto* B:Plantings) B->ClearInstances();
+    auto* Wet=Beds[TEXT("Wet")];
+    Wet->ClearInstances();
+    for (const auto& F:P.Flowers)
+    {
+        const FVector At(F.X,F.Y,0);
+        const FRotator Twist(0,F.X*2.3+F.Y,0);
+        Plantings[F.Kind]->AddInstance(FTransform(Twist,At,FVector(Grown ? 1 : F.Growth)));
+        if (F.Watered) Wet->AddInstance(FTransform(Twist,At,FVector(.58)));
+    }
+    const bool Leaves=P.Season!=3;
+    for (const TCHAR* Key:{TEXT("CherryLeaf"),TEXT("WillowLeaf"),TEXT("MapleLeaf")})
+        Beds[Key]->SetVisibility(Leaves);
+    for (int32 I=0; I<Forks.Num(); ++I)
+    {
+        const bool Show=!(P.Cut & (1u<<I)) && Preview!=I;
+        Beds[TEXT("MapleBark")+Forks[I]]->SetVisibility(Show);
+        Beds[TEXT("MapleLeaf")+Forks[I]]->SetVisibility(Show && Leaves);
+    }
+}
+
+void ASeasonPawn::Visit(float Delta)
+{
+    // Choose the next stop only at take-off. Reroute immediately if a limb is lost.
+    const int32 Perch=Garden.Perch();
+    const bool Lost=Stop>=0 && (Garden.Current.Cut & (1u<<Stop));
+    if (Lost || Rest<=0)
+    {
+        Departure=Landing;
+        Stop=(Stop==-1 && Perch>=0) ? Perch : (Stop==-1 ? -2 : -1);
+        Landing=Stop>=0 ? Perches[Stop] : Stop==-1 ? FVector(-95,-38,99.5) : FVector(244,130,270);
+        Flight=0;
+        Rest=FMath::FRandRange(7,15);
+    }
+    Rest-=Delta;
+    Flight=FMath::Min(1.f,Flight+Delta*.74f);
+    FVector At=FMath::Lerp(Departure,Landing,double(Flight));
+    At.Z+=FMath::Sin(Flight*UE_PI)*112;
+    if (Flight==1 && Rest>2) At.Z+=.8*FMath::Max(0.f,FMath::Sin(Clock*4));
+    const double Facing=Flight<1 ? (Landing-Departure).Rotation().Yaw : (Stop==-1 ? -96 : -78)+18*FMath::Sin(Clock*1.4);
+    auto* Bird=Beds[TEXT("Wren")];
+    const FTransform Pose(FRotator(0,Facing,0),At,FVector(1.25));
+    if (!Bird->GetInstanceCount()) Bird->AddInstance(Pose);
+    else Bird->UpdateInstanceTransform(0,Pose,false,true,true);
+    for (const int Side:{-1,1})
+    {
+        auto* Wing=Beds[Side<0 ? TEXT("PortWing") : TEXT("StarboardWing")];
+        Wing->SetVisibility(Flight<1);
+        if (Flight>=1) continue;
+        const float Spread=FMath::Clamp(FMath::Sin(Flight*UE_PI)*4.f,.04f,1.f);
+        const FTransform Hinge(FRotator(0,0,Side*54*FMath::Sin(Clock*55)),
+                               FVector(.3,Side*1.4,5.3),FVector(1,Spread,1));
+        if (!Wing->GetInstanceCount()) Wing->AddInstance(Hinge*Pose);
+        else Wing->UpdateInstanceTransform(0,Hinge*Pose,false,true,true);
+    }
+    const bool Drinking=Stop==-1 && Flight==1;
+    Birds->SetVolumeMultiplier(Drinking ? .21f : .001f);
+    auto* Wave=Beds[TEXT("Ripple")];
+    Wave->SetVisibility(Drinking || Garden.Current.Rain);
+    const double Size=.08+.9*FMath::Fmod(Clock*.61f,1.f);
+    const FTransform Ring(FRotator::ZeroRotator,FVector(-95,-83,96.6),FVector(Size));
+    if (!Wave->GetInstanceCount()) Wave->AddInstance(Ring);
+    else Wave->UpdateInstanceTransform(0,Ring,false,true,true);
+
+    auto* Drops=Beds[TEXT("Drop")];
+    Drops->SetVisibility(Garden.Current.Rain);
+    if (!Garden.Current.Rain) return;
+    const FVector Here=Eye->GetComponentLocation();
+    constexpr int Count=420;
+    TArray<FTransform> Rain;
+    Rain.Reserve(Count);
+    for (int I=0; I<Count; ++I)
+    {
+        const float Z=510-FMath::Fmod(Clock*654+I*131,510.f);
+        const double X=std::floor((Here.X-((I*733)%1141)+570)/1141.)*1141+((I*733)%1141)-Z*.06;
+        const double Y=std::floor((Here.Y-((I*199)%1061)+530)/1061.)*1061+((I*199)%1061);
+        Rain.Emplace(FRotator(0,0,0),FVector(X,Y,Z),FVector(.63,.63,1));
+    }
+    if (!Drops->GetInstanceCount()) Drops->AddInstances(Rain,false,false,false);
+    else Drops->BatchUpdateInstancesTransforms(0,Rain,false,true,true);
+}
+
+void ASeasonPawn::Look(float Delta,APlayerController* PC)
+{
+    float DX,DY;
+    PC->GetInputMouseDelta(DX,DY);
+    View.Yaw+=DX*.145;
+    View.Pitch=FMath::Clamp(View.Pitch+DY*.145,-86.,86.);
+    if (PC->WasInputKeyJustPressed(EKeys::B))
+    {
+        Seated=!Seated;
+        if (Seated) { WalkView=View; View=FRotator(-6,62,0); }
+        else View=WalkView;
+        Hint(Seated ? TEXT("B   Return to your walk") : TEXT("Back on the path"));
+    }
+    if (!Seated)
+    {
+        auto Held=[PC](FKey K){return PC->IsInputKeyDown(K) ? 1. : 0.;};
+        const FVector Direction(Held(EKeys::W)-Held(EKeys::S),Held(EKeys::D)-Held(EKeys::A),0);
+        const FVector Step=FRotator(0,View.Yaw,0).RotateVector(Direction.GetSafeNormal())*(165*Delta);
+        if (Zend::Open(Feet.X+Step.X,Feet.Y)) Feet.X+=Step.X;
+        if (Zend::Open(Feet.X,Feet.Y+Step.Y)) Feet.Y+=Step.Y;
+    }
+    Eye->SetWorldLocationAndRotation(Seated ? FVector(65,-280,119) : Feet+FVector(0,0,154),View);
+    const FVector From=Eye->GetComponentLocation(), Ray=View.Vector();
+    Reach=Ray.Z<-.22;
+    if (Reach)
+    {
+        Target=From-Ray*(From.Z/Ray.Z);
+        Reach=FVector::Dist(From,Target)<570;
+    }
+    float Along[4],Side[4];
+    for (int I=0; I<4; ++I)
+    {
+        const FVector V=Perches[I]-From;
+        Along[I]=FVector::DotProduct(V,Ray);
+        Side[I]=(V-Ray*Along[I]).Size();
+    }
+    Focus=Garden.Aim(Along,Side,Focus);
+}
+
+void ASeasonPawn::Tend(APlayerController* PC)
+{
+    auto Tap=[PC](FKey K){return PC->WasInputKeyJustPressed(K);};
+    if (Tap(EKeys::H)) Quiet=!Quiet;
+    if (Tap(EKeys::F1)) { Quiet=false; Guide=Guide>0 ? 0 : 25; }
+    const FKey Keys[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,
+                       EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight};
+    for (int I=0; I<8; ++I) if (Tap(Keys[I])) { Tool=I; Stroke=false; Quiet=false; }
+    const bool Show=!Quiet && PC->IsInputKeyDown(EKeys::RightMouseButton);
+    const int NextPreview=Show && Tool==7 ? Focus : -1;
+    const bool NextGrown=Show && Tool<5;
+    if (NextPreview!=Preview || NextGrown!=Grown)
+    {
+        Preview=NextPreview;
+        Grown=NextGrown;
+        Refresh();
+    }
+    if (Quiet || Show || PC->WasInputKeyJustReleased(EKeys::RightMouseButton))
+    {
+        Stroke=false;
+        return;
+    }
+    auto& P=Garden.Current;
+    if (Tap(EKeys::Z))
+    {
+        if (Garden.Undo()) { Changed(); Sky(); Hint(TEXT("Undone")); }
+        Stroke=false;
+        return;
+    }
+    if (Tap(EKeys::G) || Tap(EKeys::R) || Tap(EKeys::T) || Tap(EKeys::C))
+    {
+        if (Tap(EKeys::G)) Garden.Morning();
+        else
+        {
+            Garden.Before();
+            if (Tap(EKeys::R)) P.Rain=!P.Rain;
+            else if (Tap(EKeys::T)) P.Dusk=!P.Dusk;
+            else P.Season=(P.Season+1)%4;
+        }
+        Changed();
+        Sky();
+        Stroke=false;
+        return;
+    }
+    if (!PC->IsInputKeyDown(EKeys::LeftMouseButton)) { Stroke=false; return; }
+    if (Tool==7)
+    {
+        if (Tap(EKeys::LeftMouseButton) && Garden.Prune(Focus))
+        {
+            Changed();
+            Hint(TEXT("Bough removed    Z   Undo"));
+        }
+        return;
+    }
+    if (Seated || !Reach) return;
+    bool Did=false;
+    if (Tool<5) Did=Garden.Plant(Target.X,Target.Y,Tool,!Stroke);
+    else if (Tool==5) Did=Garden.Water(Target.X,Target.Y,!Stroke);
+    else if (Tap(EKeys::LeftMouseButton)) Did=Garden.Lift(Target.X,Target.Y);
+    if (Did) { Stroke=true; Changed(); }
+    else if (!Stroke && Tap(EKeys::LeftMouseButton))
+        Hint(Tool<5 ? TEXT("Try open soil, away from the path") : TEXT("Aim at a plant you added"));
+}
+
+void ASeasonPawn::Tick(float Seconds)
+{
+    Super::Tick(Seconds);
+    if (!Ready) return;
+    const float Delta=FMath::Min(Seconds,.08f);
+    Clock+=Delta;
+    Guide-=Delta;
+    MessageTime-=Delta;
+    if (auto* PC=Cast<APlayerController>(GetController()))
+    {
+        Look(Delta,PC);
+        Tend(PC);
+    }
+    Visit(Delta);
+    if (Smoke && Clock>3)
+    {
+        if (GetController() && Eye->IsActive() && Beds[TEXT("Wren")]->GetInstanceCount()==1)
+            UE_LOG(LogTemp,Display,TEXT("In Season ready. Loaded %d meshes and %d perches."),Beds.Num(),Perches.Num());
+        FPlatformMisc::RequestExit(false);
+    }
+    if (Dirty && (SaveIn-=Seconds)<=0) Save();
+}
+
+void AGardenHUD::DrawHUD()
+{
+    Super::DrawHUD();
+    auto* PC=GetOwningPlayerController();
+    auto* P=PC ? Cast<ASeasonPawn>(PC->GetPawn()) : nullptr;
+    if (!Canvas || !P) return;
+    const float W=Canvas->SizeX,H=Canvas->SizeY;
+    const float K=FMath::Clamp(W/1152.f,.8f,2.f);
+    const FLinearColor Paper(.96f,.94f,.8f), Ink(.012f,.026f,.021f,.8f), Mint(.48f,.95f,.65f);
+    auto Line=[&](const FString& Text,float Y)
+    {
+        float XSize,YSize;
+        GetTextSize(Text,XSize,YSize,GEngine->GetMediumFont(),K);
+        DrawRect(Ink,(W-XSize)/2-12*K,Y-5*K,XSize+24*K,YSize+10*K);
+        DrawText(Text,Paper,(W-XSize)/2,Y,GEngine->GetMediumFont(),K);
+    };
+    if (!P->Ready) { Line(TEXT("Garden assets missing. Run the Linux importer and restart."),H/2); return; }
+    if (P->ProtectSave) Line(TEXT("Previous save unreadable. This visit will not overwrite it."),H*.07f);
+    if (P->Quiet) return;
+    const auto& Plot=P->Garden.Current;
+    const TCHAR* Seasons[]={TEXT("Spring"),TEXT("Summer"),TEXT("Autumn"),TEXT("Winter")};
+    if (P->Guide>0)
+    {
+        Line(TEXT("WASD  Walk     B  Bench     H  Hide     F1  Guide     Z  Undo"),H*.13f);
+        Line(TEXT("1-5  Plant     6  Water     7  Lift     8  Prune     Hold RMB  Preview"),H*.13f+30*K);
+        Line(TEXT("G  Next morning     R  Rain     T  Light     C  Season"),H*.13f+60*K);
+    }
+    if (!P->Seated && P->Tool<7 && P->Reach)
+    {
+        // Project the actual tool footprint onto the bed, without a depth trace per blade.
+        const float Radius=P->Tool==5 ? 76 : P->Tool==6 ? 46 : 12;
+        const bool Allowed=P->Tool>=5 || P->Garden.CanPlace(P->Target.X,P->Target.Y);
+        FVector2D Previous=FVector2D::ZeroVector;
+        bool Last=false;
+        for (int I=0; I<=40; ++I)
+        {
+            const double A=UE_DOUBLE_PI*I/20;
+            const FVector World=P->Target+FVector(Radius*FMath::Cos(A),Radius*FMath::Sin(A),1);
+            FVector2D Screen;
+            const bool OnScreen=PC->ProjectWorldLocationToScreen(World,Screen,true);
+            if (Last && OnScreen)
+                DrawLine(Previous.X,Previous.Y,Screen.X,Screen.Y,
+                    Allowed ? FLinearColor(.67f,1.f,.76f,.61f) : FLinearColor(.96f,.71f,.45f,.45f),K);
+            if (OnScreen) Previous=Screen;
+            Last=OnScreen;
+        }
+    }
+    if (P->Tool==7)
+    {
+        for (int I=0; I<4; ++I)
+        {
+            FVector2D Point;
+            if ((Plot.Cut & (1u<<I)) || !PC->ProjectWorldLocationToScreen(P->Perches[I],Point,true)) continue;
+            const float R=(P->Focus==I ? 5 : 3)*K;
+            DrawRect(Ink,Point.X-R-1,Point.Y-R-1,2*R+2,2*R+2);
+            DrawRect(P->Focus==I ? Mint : Paper,Point.X-R,Point.Y-R,R*2,R*2);
+        }
+    }
+    const bool Valid=P->Tool==7 ? P->Focus>=0 : !P->Seated && P->Reach &&
+        (P->Tool>=5 || P->Garden.CanPlace(P->Target.X,P->Target.Y));
+    DrawRect(Ink,W/2-3*K,H/2-3*K,6*K,6*K);
+    DrawRect(Valid ? Mint : Paper,W/2-1.6f*K,H/2-1.6f*K,3.2f*K,3.2f*K);
+    FString Label=Tools[P->Tool];
+    if (P->Grown) Label=TEXT("Mature size preview");
+    else if (P->Preview>=0) Label=TEXT("Preview only    Release to restore");
+    else if (P->Tool==7 && P->Focus>=0) Label=P->Garden.Perch()==P->Focus ?
+        TEXT("Wren perch    Hold RMB to preview") : TEXT("Prune bough    Hold RMB to preview");
+    else if (P->Seated && P->Tool!=7) Label=TEXT("B   Stand up");
+    if (P->MessageTime>0) Line(P->Message,H-85*K);
+    Line(FString::Printf(TEXT("%s   /   Day %d       %s       F1"),Seasons[Plot.Season],Plot.Day,*Label),H-47*K);
+}

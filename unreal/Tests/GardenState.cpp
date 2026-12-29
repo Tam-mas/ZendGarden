@@ -1,4 +1,4 @@
-#include "../Source/ZendGarden/GardenState.h"
+#include "../Source/ZendGarden/PlotFile.h"
 #include <cassert>
 int main() {
     Zend::Garden g;
@@ -21,4 +21,39 @@ int main() {
     assert(g.Current.Day==13 && g.Current.Season==1);
     for (int i=0;i<40;i++) g.Morning();
     assert(g.History.size()==32 && g.Current.Flowers[0].Growth==1.f);
+    assert(!g.Plant(NAN,0,0));
+    float along[]={300,300,300,300}, side[]={0,10,45,20};
+    assert(g.Aim(along,side,-1)==3);
+    g.Current.Cut=0;
+    assert(g.Aim(along,side,-1)==0);
+    g.Prune(0);
+    assert(g.Aim(along,side,-1)==1);
+    g.Current.Dusk=true;
+    g.Current.Rain=true;
+    const auto bytes=Zend::Encode(g.Current);
+    Zend::Plot copy;
+    assert(Zend::Decode(bytes,copy) && Zend::Encode(copy)==bytes);
+    for (const std::string bad : {"", "INSEASON 1 1 0 0 0 16 0", "INSEASON 1 1 0 0 0 0 257",
+            "INSEASON 1 1 0 0 0 0 1\n0 0 9 1 1", "INSEASON 1 1 0 0 0 0 1\n-95 -83 1 1 1"})
+        assert(!Zend::Decode(bad,copy) && Zend::Encode(copy)==bytes);
+    assert(!Zend::Decode(bytes+"junk",copy));
+    assert(!Zend::Decode(bytes.substr(0,bytes.size()-3),copy));
+
+    Zend::Garden full;
+    for (int x=-900; x<=900; x+=29)
+        for (int y=-900; y<=900; y+=29)
+            full.Plant(x,y,3,!full.Current.Flowers.size());
+    assert(full.Current.Flowers.size()==Zend::Garden::Capacity);
+    assert(Zend::Decode(Zend::Encode(full.Current),copy));
+    assert(full.Undo() && full.Current.Flowers.empty());
+    Zend::Garden weather;
+    weather.Current.Rain=true;
+    assert(weather.Plant(-315.15f,-110.1f,4));
+    assert(weather.Current.Flowers[0].Watered);
+    weather.Morning();
+    assert(weather.Current.Flowers[0].Growth>.63f);
+    assert(Zend::Decode(Zend::Encode(weather.Current),copy));
+    assert(copy.Flowers[0].X==weather.Current.Flowers[0].X);
+    for (int i=0;i<47;i++) weather.Morning();
+    assert(weather.Current.Season==0 && weather.Current.Day==49);
 }
