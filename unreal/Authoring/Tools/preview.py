@@ -161,7 +161,7 @@ s.cycles.use_denoising=getattr(_cycles, 'with_openimagedenoise', False)
 s.render.resolution_x=int(os.getenv('WIDTH','1024'))
 s.render.resolution_y=round(s.render.resolution_x*9/16)
 s.render.resolution_percentage=100
-s.render.filepath=str(work/'Birdbath.png')
+s.render.filepath=str(Path(os.environ.get('GARDEN_RENDER_DIR',work))/'Birdbath.png')
 if os.getenv('BLEND'):
     bpy.data.libraries.write(str(work/'Birdbath.blend'),{s},path_remap='RELATIVE_ALL',compress=True)
 bpy.ops.render.render(scene=s.name,write_still=True)

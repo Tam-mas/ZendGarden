@@ -50,6 +50,12 @@ private:
     void Sky();
     void Refresh();
     void Visit(float Delta);
+    void CaptureStudy();
+    FString StudyFolder;
+    int32 StudyIndex=0;
+    double PreviousFrame=0;
+    TArray<double> FrameTimes;
+    bool WaitingForShot=false;
     void Look(float Delta, APlayerController* PC);
     void Tend(APlayerController* PC);
     void Save();

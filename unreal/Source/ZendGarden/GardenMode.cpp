@@ -21,6 +21,8 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "HAL/PlatformMisc.h"
+#include "HAL/PlatformTime.h"
+#include "UnrealClient.h"
 #include "Modules/ModuleManager.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonSerializer.h"
@@ -144,6 +146,20 @@ void ASeasonPawn::BeginPlay()
     SetActorTransform(FTransform::Identity);
     Eye->SetWorldLocationAndRotation(Feet+FVector(0,0,154),View);
     Smoke=FParse::Param(FCommandLine::Get(),TEXT("ZendSmoke"));
+    if (Smoke && FParse::Param(FCommandLine::Get(),TEXT("ZendCapture")))
+    {
+        FString Run;
+        if (!FParse::Value(FCommandLine::Get(),TEXT("ZendRun="),Run)
+            || !Run.StartsWith(TEXT("verify-")) || Run.Len()!=15 ||
+            Run.Right(8).Contains(TEXT("/")) || Run.Right(8).Contains(TEXT("\\")))
+        {
+            UE_LOG(LogTemp,Error,TEXT("Invalid capture directory"));
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+        StudyFolder=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/Run);
+        Quiet=true;
+    }
     if (!Build())
     {
         UE_LOG(LogTemp,Error,TEXT("Failed to load In Season layout or assets"));
@@ -454,12 +470,16 @@ void ASeasonPawn::Tick(float Seconds)
     Clock+=Delta;
     Guide-=Delta;
     MessageTime-=Delta;
-    if (auto* PC=Cast<APlayerController>(GetController()))
+    if (!Smoke)
     {
-        Look(Delta,PC);
-        Tend(PC);
+        if (auto* PC=Cast<APlayerController>(GetController()))
+        {
+            Look(Delta,PC);
+            Tend(PC);
+        }
     }
     Visit(Delta);
+    if (!StudyFolder.IsEmpty()) { CaptureStudy(); return; }
     if (Smoke && Clock>3)
     {
         if (GetController() && Eye->IsActive() && Beds[TEXT("Wren")]->GetInstanceCount()==1)
@@ -467,6 +487,63 @@ void ASeasonPawn::Tick(float Seconds)
         FPlatformMisc::RequestExit(false);
     }
     if (Dirty && (SaveIn-=Seconds)<=0) Save();
+}
+
+// Run with a fresh plot. Never read or write the player's save in this mode.
+void ASeasonPawn::CaptureStudy()
+{
+    const TCHAR* Label=StudyIndex==0 ? TEXT("Spring") : TEXT("AutumnRain");
+    const FString Shot=StudyFolder/(FString(Label)+TEXT(".png"));
+    if (WaitingForShot)
+    {
+        if (FScreenshotRequest::IsScreenshotRequested()) return;
+        if (IFileManager::Get().FileSize(*Shot)<=0)
+        {
+            UE_LOG(LogTemp,Error,TEXT("Could not capture %s"),*Shot);
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+        if (StudyIndex==1)
+        {
+            if (GetController() && Eye->IsActive() && Beds[TEXT("Wren")]->GetInstanceCount()==1
+                && Beds[TEXT("Drop")]->GetInstanceCount()>0 && Garden.Perch()==1
+                && !Beds[TEXT("MapleBark")+Forks[0]]->IsVisible()
+                && Plantings[4]->GetInstanceCount()==1)
+            {
+                UE_LOG(LogTemp,Display,TEXT("In Season ready. Verified rain, planting and pruning."));
+            }
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+        Garden.Plant(-305,-84,4);
+        Garden.Water(-305,-84);
+        Garden.Morning();
+        Garden.Prune(0);
+        Garden.Current.Dusk=true;
+        Garden.Current.Season=2;
+        Garden.Current.Rain=true;
+        Refresh();
+        Sky();
+        ++StudyIndex;
+        WaitingForShot=false;
+        FrameTimes.Reset();
+        PreviousFrame=0;
+        Clock=0;
+        return;
+    }
+    // Exclude setup and screenshot readback. Use real time, not the clamped animation step.
+    if (Clock<5) return;
+    const double Now=FPlatformTime::Seconds();
+    if (PreviousFrame>0) FrameTimes.Add((Now-PreviousFrame)*1000.);
+    PreviousFrame=Now;
+    if (FrameTimes.Num()<180) return;
+    FrameTimes.Sort();
+    double Total=0;
+    for (double Millis:FrameTimes) Total+=Millis;
+    UE_LOG(LogTemp,Display,TEXT("In Season timing %s | 180 frames | %.2f fps | p95 %.2f ms"),
+           Label,180000./FMath::Max(0.001,Total),FrameTimes[170]);
+    WaitingForShot=true;
+    FScreenshotRequest::RequestScreenshot(Shot,false,false,false);
 }
 
 void AGardenHUD::DrawHUD()

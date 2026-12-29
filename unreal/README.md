@@ -9,7 +9,7 @@ These are Blender Cycles renders of the source geometry at 1280 × 720 with sepa
 
 ## First launch on Linux
 
-Use a checkout of this branch including the root assets directory. Close any editor session on this project before importing. You need a working Unreal Engine 5.7 Linux C++ build environment, Vulkan, Python 3 and a C++20 compiler. The launcher checks the usual home and /opt locations and the UnrealEditor executable on PATH. Set UE_ROOT to the absolute folder containing Engine if needed.
+Use a checkout of this branch including the root assets directory. Close any editor session on this project before importing. You need a working Unreal Engine 5.7 Linux C++ build environment, Vulkan, Python 3 and a C++20 compiler. The launcher checks common home, /opt and /usr/local locations and UnrealEditor on PATH. It selects the highest installed patch matching the project's major and minor version. To select another installation, set UE_ROOT to its absolute folder containing Engine. Set BLENDER to the Blender executable if needed.
 
 ```bash
 cd unreal
@@ -18,6 +18,14 @@ cd unreal
 ```
 
 The play command builds ZendGardenEditor, imports the checked-in meshes, textures and existing garden ambience on the first run, and starts a windowed game. Allow time for shaders to compile. Use `./garden.sh editor` to open the project and press Play. The Entry map starts empty because the pawn builds the garden at runtime. Generated assets in Content/InSeason are replaceable. Put manual edits elsewhere. Use `./garden.sh import` to force a rebuild or `./garden.sh smoke` for a short desktop launch check with saving disabled. Inspect Saved/Logs for compiler or import problems and Saved/garden-smoke.log for startup.
+
+## Verify on a GPU desktop
+
+From the unreal directory, run `./garden.sh verify` in a graphical session. The command runs the standalone tests and requests a 1920 × 1080 Blender render with GPU processing required. The Unreal build still runs if Cycles fails. The launcher asks Unreal for a 2560 × 1440 Vulkan window, starts a temporary garden without reading or writing your saved plot, then closes automatically.
+
+Each run gets its own local `Saved/verify-*` directory. Check the Blender device list in blender.log and the Vulkan adapter in engine.log. Birdbath.png is the Blender render. Spring.png and AutumnRain.png come from the game camera, with the HUD hidden. The second view follows a planting, watering, morning advance, maple cut and a switch to autumn rain at dusk. The checker reports the actual image dimensions, which can be smaller than requested on a small display.
+
+The timing lines measure 180 consecutive game frames after a warm-up at each fixed viewpoint. They report average frames per second and the 95th percentile frame interval. They include any frame cap, CPU stalls and shader compilation. Use them for an initial comparison only. These are local logs and images, with no automatic upload.
 
 ## A first visit
 

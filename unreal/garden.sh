@@ -13,39 +13,55 @@ case "$mode" in
     trap 'rm -f -- "$binary"' EXIT
     "${CXX:-c++}" -std=c++20 -Wall -Wextra -Werror -pedantic Tests/GardenState.cpp -o "$binary"
     "$binary"
+    python3 -B Tests/engine_selection.py
     python3 Tests/check_art.py
     exit 0 ;;
   preview|gpu)
     if [[ $mode == gpu ]]; then export REQUIRE_GPU=1; fi
     exec "${BLENDER:-blender}" --background --factory-startup --python-exit-code 1 --python Authoring/Tools/preview.py ;;
-  build|import|play|editor|smoke) ;;
-  *) echo 'Usage: ./garden.sh [check|preview|gpu|build|import|play|editor|smoke]' >&2; exit 2 ;;
+  verify)
+    # Record successes and failures independently. A Cycles problem should not
+    # prevent the editor from compiling or the Vulkan checks from running.
+    mkdir -p Saved
+    report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
+    echo "Desktop run: $report"
+    if command -v nvidia-smi >/dev/null; then
+      nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv | tee "$report/cards.txt" || true
+    fi
+    bash "$here/garden.sh" check 2>&1 | tee "$report/tests.log"
+    result=0
+    if GARDEN_RENDER_DIR="$report" WIDTH="${WIDTH:-1920}" SAMPLES="${SAMPLES:-64}" \
+        bash "$here/garden.sh" gpu 2>&1 | tee "$report/blender.log" && [[ -s "$report/Birdbath.png" ]]; then
+      echo "Blender GPU render complete"
+    else
+      echo "GPU render failed. Inspect $report/blender.log" >&2
+      result=1
+    fi
+    if ! bash "$here/garden.sh" capture "$report" 2>&1 | tee "$report/build.log"; then
+      echo "Unreal verification failed. Inspect $report/build.log and any engine log." >&2
+      result=1
+    fi
+    echo "Desktop run: $report"
+    exit "$result" ;;
+  build|import|play|editor|smoke|capture) ;;
+  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke]' >&2; exit 2 ;;
 esac
 
-# UE_ROOT points to the directory containing Engine. Prefer an explicit install.
-if [[ -z ${UE_ROOT:-} ]]; then
-  if command -v UnrealEditor >/dev/null; then
-    UE_ROOT=$(realpath "$(dirname "$(realpath "$(command -v UnrealEditor)")")/../../..")
-  else
-    for candidate in "$HOME"/{UnrealEngine,UnrealEngine-5.7,UE_5.7} /opt/{UnrealEngine,UE_5.7} "$HOME"/Linux_Unreal_Engine_5.7*; do
-      if [[ -x "$candidate/Engine/Binaries/Linux/UnrealEditor" ]]; then UE_ROOT=$candidate; break; fi
-    done
-  fi
-fi
-engine="${UE_ROOT:-}/Engine"
+UE_ROOT=$(python3 Tools/engine.py)
+engine="$UE_ROOT/Engine"
 editor="$engine/Binaries/Linux/UnrealEditor"
 build="$engine/Build/BatchFiles/Linux/Build.sh"
-if [[ ! -x $editor || ! -f $build ]]; then
-  echo 'Unreal Engine 5.7 not found. Set UE_ROOT to the absolute directory containing Engine.' >&2
-  exit 2
-fi
 mkdir -p Saved
 bash "$build" ZendGardenEditor Linux Development "-Project=$project" -WaitMutex
 if [[ $mode == build ]]; then exit 0; fi
 
 marker=Saved/import-complete.txt
 # Reimport after changes to source art, the asset builder or its material graph.
+for audio in ../assets/audio/{day,night,rain,bath_birds}.wav; do
+  [[ -s $audio ]] || { echo "Missing $audio. Use the full GitHub checkout." >&2; exit 1; }
+done
 key=$(find Authoring/SourceArt Content/Garden Content/Python/import_garden.py Source/ZendGarden/ZendAssets.cpp \
+  "$editor" ../assets/audio/{day,night,rain,bath_birds}.wav \
   -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
 if [[ $mode == import || ! -f $marker || ! -f Saved/import.sha256 || $(cat Saved/import.sha256) != "$key" ]] ||
    ! python3 Tests/check_art.py --imported; then
@@ -61,6 +77,14 @@ case "$mode" in
   import) exit 0 ;;
   editor) exec "$editor" "$project" "$@" ;;
   play) exec "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 "$@" ;;
+  capture)
+    report=${1:?Missing verification directory}
+    log="$report/engine.log"
+    timeout 15m "$editor" "$project" -game -windowed -ResX=2560 -ResY=1440 -vulkan -unattended -nosplash \
+      -ZendSmoke -ZendCapture "-abslog=$log" "-ZendRun=$(basename "$report")"
+    grep -F 'In Season ready' "$log"
+    grep -F 'In Season timing' "$log"
+    python3 Tests/check_captures.py "$report" ;;
   smoke)
     log="$here/Saved/garden-smoke.log"
     rm -f "$log"

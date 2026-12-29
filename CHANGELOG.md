@@ -1,3 +1,13 @@
+### [2026-12-29 20:01] Added
+
+**Tech:** Linux installation selection and desktop verification for the separate In Season prototype.
+
+**Dev:** Detect compatible Unreal patches, keep Blender and Vulkan diagnostics separate, and exercise two timed garden states in a disposable plot. Add screenshot checks and preserve a local report for each run. Standalone tests and CPU preview checks passed. GPU rendering, the editor build and Unreal captures await a connected desktop.
+
+**Plain:** One command checks the garden on a Linux desktop and saves the results locally.
+
+**Why:** Make it possible to review what the game actually draws from the same viewpoint in two seasons.
+
 ### [2026-12-29 19:54] Added
 
 **Tech:** Standalone Unreal development project under `unreal/`, Linux launcher and Blender scene studies.
