@@ -199,7 +199,7 @@ return Strength*float3(bend,side*bend,-.18*bend*lean);
 
 materials={key:surface(key) for key in sorted(set(layout['surfaces'].values()))}
 for key,material in layout['surfaces'].items():
-    if cached('SM_'+key,fingerprint([art/(key+'.zmesh'),root/'Source/ZendGarden/ZendAssets.cpp'],material)):continue
+    if cached('SM_'+key,fingerprint([art/(key+'.zmesh'),root/'Authoring/Shoots'/(key+'.shoot'),root/'Source/ZendGarden/ZendAssets.cpp'],material)):continue
     stats['meshes']+=1
     mesh=u.ZendAssets.import_garden_mesh(key,materials[material])
     if not mesh or not editor.save_loaded_asset(mesh,False):raise RuntimeError('Mesh import failed '+key)

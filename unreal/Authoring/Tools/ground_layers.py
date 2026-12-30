@@ -97,6 +97,20 @@ def carpet(k):
             w=.003*u*sin(v*pi)**.62
             surface('Turf',p+np.stack([l*cos(a)-w*sin(a),l*sin(a)+w*cos(a),.003*v+.003],-1),[.81,.72,.48])
         surface('Turf',p+np.stack([u*.003,(v-.5)*.006,.006-.001*u*u],-1),[.61,.29,.008])
+    # Windfall in the shorter border grass. Raised central ribs, curled
+    # margins and a narrow petiole share the existing groundcover batch.
+    if k in (0,1,3):
+        d=np.random.default_rng(962+k)
+        u,v=np.meshgrid(np.linspace(-1,1,7),np.linspace(.01,.99,10))
+        for j in range(1+(k==0)):
+            a=d.uniform(0,2*pi)
+            w=.017*u*sin(pi*v)**.78*(1+.12*cos(23*v))
+            l=v*d.uniform(.049,.084)
+            h=.004+.007*u*u+.005*sin(4*v)+.005*v+.002*np.exp(-24*u*u)
+            at=d.uniform([-.14,-.14,0],[.14,.14,0])
+            p=at+np.stack([l*cos(a)-w*sin(a),l*sin(a)+w*cos(a),h],-1)
+            colour=np.array([.24,.112,.021])*(.7+.28*v+.49*np.exp(-24*u*u))[...,None]
+            surface('Turf',p,colour)
     scene['surfaces'].update(save(f'Understory{k}',exact=True))
 
 

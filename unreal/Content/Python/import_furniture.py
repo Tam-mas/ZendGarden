@@ -9,6 +9,7 @@ graph = u.MaterialEditingLibrary
 tools = u.AssetToolsHelpers.get_asset_tools()
 target = '/Game/InSeason'
 catalogue = json.loads((root/'Content/Garden/furniture.json').read_text())
+catalogue['surfaces'].update(json.loads((root/'Content/Garden/hand_tools.json').read_text()))
 
 
 def finish(name,glass):

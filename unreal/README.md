@@ -2,6 +2,8 @@
 
 A playable starter garden with four connected walks on 104 × 88 metres, built and tested with Unreal Engine 5.9. Grow two cosmos for Hazel, gather your first basket, then buy a chair and find somewhere peaceful to sit. Movement, planting, watering, harvesting and pruning follow the original Godot game, adapted to Unreal character collision and the new botanical models.
 
+[Watch the tools and compare pruning and light](Previews/Fieldwork/index.html) · [Controls and supported plants](Docs/Fieldwork.md)
+
 [Alpine garden · 40 Unreal comparisons](Previews/Sanctuary/index.html) · [Tulip growth film](Previews/Sanctuary/Tulip.mp4) · [Flower and landscape notes](Docs/Sanctuary.md)
 
 [Compare 31 plants and four garden views in Unreal](Previews/Petals/index.html) · [Watch a dahlia grow](Previews/Petals/Dahlia.mp4) · [Petal, foliage and branch details](Docs/Petals.md)
@@ -93,6 +95,7 @@ After a successful twenty-view run, build the labelled JPEG sheets and local int
 | Left mouse | Use the selected tool. Hold to plant, water, gather, rake or hoe. |
 | Tab / Escape | Garden book: seeds, shop, basket, guide, settings and stored plants. Escape cancels a placement first. |
 | [ / ] | Choose among 125 seeds or adjust pruning width. |
+| 4 then R | Toggle between broad pruning and a single highlighted shoot. Click to cut. Z undoes one action. |
 | L | Target all layers/objects, groundcover, flowers or shrubs. |
 | 6, click twice | Select a plant or object and choose its new position. A moved pot keeps its living plant. |
 | Q / E | Rotate an object preview. E also opens the shop beside the potting bench. |
@@ -103,7 +106,9 @@ After a successful twenty-view run, build the labelled JPEG sheets and local int
 | B / F | Sit beside a bench or chair / shape an aimed maple bough. |
 | T / H | Toggle the torch / hide tools and HUD. |
 
-Water reserves, stress, site and season determine maturity using the Godot care rules. Gather mature plants to fill the basket and leave them to regrow. Pruning also gathers ripe produce and relieves stress. Three cuts clear plants outside beds, while plants in beds recover. Smooth growth scales solid forms from the root over six seconds. Resting plants display one form, including at fractional ages. Native spatial antialiasing avoids temporal trails. Settings can make the transitions instant without changing plant state.
+Water reserves, stress, site and season determine maturity using the Godot care rules. Gather mature plants to fill the basket and leave them to regrow. Broad pruning also gathers ripe produce and relieves stress. Three cuts clear plants outside beds, while plants in beds recover. Smooth growth scales solid forms from the root over six seconds. Resting plants display one form, including at fractional ages. Native spatial antialiasing avoids temporal trails. Settings can make the transitions instant without changing plant state.
+
+Individual cuts shape a mature plant without harvesting it. The gold highlight shows the entire shoot. Keep at least one shoot. Cuts persist on the mature form across saves and subsequent harvests.
 
 The starter writes `Saved/SaveGames/Starter.plot` and its `.bak` backup. It stores growth, care, inventory, furniture, terrain, upgrades, settings and player position. Invalid existing files are protected from overwrite; Settings can restore the previous valid save while retaining the replaced file. Godot saves are never opened. The earlier `InSeason.plot` remains available with `./garden.sh play -ZendLegacy`; its visual-study controls and accelerated growth are separate from the starter.
 
@@ -149,6 +154,8 @@ The source meshes and photos are included. The launcher imports the workshop aft
 * Run `python3 Authoring/Tools/highlands.py` after the base scenery scripts. This replaces three ridge meshes and populates the slopes with five instanced crown profiles baked from ProcThreeTree stands using NumPy, SciPy and Pillow. Then run `python3 Authoring/Tools/ground_layers.py` to build the lighter tree stands and the near-lawn details.
 * After regenerating the ProcThreeTree stage meshes and metadata, run `python3 Authoring/Tools/organ_detail.py`, then `python3 Authoring/Tools/botanical_detail.py`, `node Authoring/Tools/crown_variants.mjs /path/to/ProcThreeTree`, `python3 Authoring/Tools/petal_edges.py`, `python3 Authoring/Tools/corollas.py` and `python3 Tools/starter_catalogue.py`. This pass uses NumPy, SciPy and Pillow. It refines the fruit skins and opens up four kinds of flowering shrub. Each processed stage records its detail count and a local camera target in `growth.json`.
 * Finish the landscape with `python3 Authoring/Tools/alpine.py`, `python3 Authoring/Tools/meadow.py` and `python3 Authoring/Tools/cloudbank.py`. See [source dependencies and replay instructions](Docs/Sanctuary.md).
+* Run `python3 Authoring/Tools/shoots.py` after regenerating plants and crowns. Run `python3 Authoring/Tools/hand_tools.py` to rebuild the first-person kit.
+* Run `./garden.sh tools-test -RenderOffScreen` for tool motion, two dahlia cuts, a hydrangea and an alternate maple crown.
 * Run `./garden.sh sanctuary-test -RenderOffScreen` to compare 13 garden and weather views and 27 flower portraits.
 * Run `./garden.sh petal-test -RenderOffScreen` for 31 species and four timed garden views. [Replay and gallery instructions](Docs/Petals.md#replay).
 * Run `./garden.sh botany-test -RenderOffScreen` to time four walking views, check plant attachments and capture 20 views at 1080p. See [the comparison instructions](Docs/Botany.md) for camera matching.

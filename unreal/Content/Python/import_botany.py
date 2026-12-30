@@ -29,7 +29,7 @@ def surface(key,default=None):
     flower = key=='Silk'
     fruit = key.endswith('Skin')
     mat.set_editor_property('two_sided',leaf or flower)
-    mat.set_editor_property('blend_mode',u.BlendMode.BLEND_MASKED if default else u.BlendMode.BLEND_OPAQUE)
+    mat.set_editor_property('blend_mode',u.BlendMode.BLEND_MASKED)
     if leaf or flower:
         mat.set_editor_property('shading_model',u.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
 
@@ -88,6 +88,24 @@ float ripple = Flutter*Enabled*Pin*(.27+gust)*sin(Clock*8.4+L.y*.12+angle+L.z*.0
 return scale*(offset + float3(.3*ripple,ripple,.82*ripple) + Strength*float3(lean,(.35+.16*sin(t*2+P.x*.003))*lean,-.18*lean*lean));
 """,dict(L=local,P=pos,Clock=clock,Enabled=enabled,Id=seed,Size=size,Pin=(vc,'A'),Strength=strength,Flutter=flutter,UV=uv)),'WORLD_POSITION_OFFSET')
 
+    # A shoot ID is constant on all three vertices of a triangle. Decode
+    # two exactly representable 14-bit words just once per vertex.
+    shoot = code(2110,"""
+int id = (int)round(Tag.x);
+if(id<1 || id>28) return 0.;
+int word = (int)round(id<=14?Low:High);
+if ((word & (1 << ((id-1)%14))) != 0) return -1.;
+return abs(Aim-id)<.25 ? 1. : 0.;
+""",dict(Tag=node('TextureCoordinate',-1380,2020,coordinate_index=1),
+         Low=node('PerInstanceCustomData',-1380,2160,data_index=2),
+         High=node('PerInstanceCustomData',-1380,2290,data_index=3),
+         Aim=node('PerInstanceCustomData',-1380,2420,data_index=4)),True)
+    flag=node('VertexInterpolator',-140,2140)
+    assert graph.connect_material_expressions(shoot,'',flag,'')
+    output(code(2340,'return max(0.,Mark)*float3(.26,.122,.018);',dict(Mark=flag)),'EMISSIVE_COLOR')
+    if not default:
+        output(code(2480,'return 1.+Mark;',dict(Mark=flag),True),'OPACITY_MASK')
+
     if default:
         def texture(suffix,sampler,y):
             return node('TextureSampleParameter2D',-1610,y,parameter_name=suffix,
@@ -115,7 +133,16 @@ float blade = smoothstep(.0,.056,Paint.g-Paint.r*.96);
 float mask = lerp(Broad*(1-step(.5,UV.y)),blade*(1.-Wax),step(1.,Tiles))*focus;
 float radial = (q.x-.5)*(14.+3.*q.y)+.25*sin(10.*q.y+q.x);
 float threads = exp(-abs(frac(radial)-.5)*14.)*focus*(1.-blade)*step(1.,Tiles)*(1.-Wax);
-return float3(mask*(rib+.69*side+minor)+threads*.34,mask*(q.x-.5),mask);
+// Bifurcating capillaries and fine folded silk, anchored in petal UVs.
+float tissue=focus*(1.-blade)*step(1.,Tiles)*(1.-Wax);
+float spine=(q.x-.5)*(8.+2.1*q.y)+.115*sin(8.*q.y+9.*q.x);
+float split=smoothstep(.32,.88,q.y)*.39;
+float pulse=min(abs(frac(spine+split)-.5),abs(frac(spine-split)-.5));
+float ribs=exp(-19.*pulse)*tissue;
+float silk=sin(119.*q.x+1.2*sin(q.y*13.+spine))*tissue;
+threads+=ribs+.18*silk;
+
+return float3(mask*(rib+.69*side+minor)+threads*.43,mask*(q.x-.5)+.132*silk,mask);
 """,dict(UV=uv,Broad=broad,Tiles=tiles,Wax=wax,Paint=vc))
             # A few dry margins, irregular pigment and clusters of tiny, soft
             # flecks. Fade these features before they become subpixel noise.
@@ -137,8 +164,8 @@ return float3(dotMask,wear,wave)*focus;
             output(code(-740,"""
 
 float factor = Heads*(1-step(.5,UV.x))*step(.5,UV.y);
-return Cut*(1.-factor*(1.-smoothstep(620.,845.,Range)));
-""",dict(Cut=(albedo,'A'),UV=uv,Heads=heads,Range=node('PixelDepth',-1150,-1700)),True),'OPACITY_MASK')
+return saturate(1.+Mark)*Cut*(1.-factor*(1.-smoothstep(620.,845.,Range)));
+""",dict(Mark=flag,Cut=(albedo,'A'),UV=uv,Heads=heads,Range=node('PixelDepth',-1150,-1700)),True),'OPACITY_MASK')
             out = code(-390,"""
 float3 c = max(.0001,Paint*LeafMap);
 float green = saturate(8.*(c.g-max(c.r,c.b)*.86));
@@ -158,6 +185,8 @@ tint*=1.+.064*Age.z+.038*Vein.r;
 float3 dry=float3(.17,.081,.016);
 tint=lerp(tint,dry,green*(.32*Age.x+.21*Age.y));
 tint+=Age.x*.024*(1.-green);
+tint*=1.+(1.-green)*(.24*Vein.r+.052*Age.z);
+tint=lerp(tint,tint*float3(1.17,1.08,.89),Age.y*(1.-green));
 return lerp(tint,fruit,skin);
 """,dict(Paint=vc,LeafMap=albedo,Vein=anatomy,Age=patina,SurfacePos=pos,UV=uv,Tomato=tomato,Broad=broad,Noise=node('PerInstanceRandom',-1140,-835)))
             output(out,'BASE_COLOR')
@@ -171,14 +200,14 @@ return normalize(n);
 // Petal and blade transmission share the actual pigment. Veins, dense
 // succulent skins and tomato flesh transmit less than thin laminae.
 float leaf = smoothstep(.0,.052,Paint.g-Paint.r);
-float thickness = saturate(.82+.13*Age.z-.47*Vein.r-.56*Wax);
+float thickness = saturate(.82+.13*Age.z-.39*Vein.r-.56*Wax);
 float3 transmitted=BaseRGB*lerp(float3(.96,.74,.72),float3(.49,.75,.34),leaf);
 return transmitted*thickness*(1.-.98*Tomato*step(.75,UV.x)*step(.75,UV.y));
 """,dict(BaseRGB=out,Paint=vc,Age=patina,Vein=anatomy,Tomato=tomato,UV=uv,Wax=wax)),'SUBSURFACE_COLOR')
             output(code(437,"return .573+.21*Vein.r+.13*(1.-Vein.b)-.356*Tomato*step(.75,UV.x)*step(.75,UV.y)-.23*Wax+.07*Age.z;",dict(Vein=anatomy,Tomato=tomato,UV=uv,Wax=wax,Age=patina),True),'ROUGHNESS')
         else:
             output(code(-90,"return Paint*Bark;",dict(Paint=vc,Bark=albedo)),'BASE_COLOR')
-            output(albedo,'OPACITY_MASK','A')
+            output(code(420,'return Cut*saturate(1.+Mark);',dict(Mark=flag,Cut=(albedo,'A')),True),'OPACITY_MASK')
             output(bump,'NORMAL')
             output(node('Constant',-350,225,r=.78),'ROUGHNESS')
     elif flower:
@@ -186,7 +215,8 @@ return transmitted*thickness*(1.-.98*Tomato*step(.75,UV.x)*step(.75,UV.y));
 float vein = abs(sin((UV.x-.5)*21.+1.3*sin(UV.y*3.14)));
 float blue = saturate((Petal.b-Petal.r)*4.);
 float3 pigment = lerp(Petal,Petal*float3(.51,.72,1.22),blue);
-return pigment*(.29+.16*UV.y+.046*vein);
+float fluting=sin(UV.x*87.+sin(13.*UV.y))*saturate(1.-34.*fwidth(UV.x));
+return pigment*(.26+.22*UV.y+.062*vein+.013*fluting);
 """,dict(Petal=vc,UV=uv))
         output(out,'BASE_COLOR')
         output(code(120,"return Petal*.34;",dict(Petal=out)),'SUBSURFACE_COLOR')
@@ -233,7 +263,8 @@ surface('LivingLeaf','HydrangeaLeaf')
 surface('LivingWood','AppleStem')
 builder = (root/'Source/ZendGarden/ZendAssets.cpp').read_bytes()
 for key,material in catalogue.items():
-    digest = hashlib.sha256((art/(key+'.zmesh')).read_bytes()+material.encode()+builder).hexdigest()
+    tags=root/'Authoring/Shoots'/(key+'.shoot')
+    digest = hashlib.sha256((tags.read_bytes() if tags.exists() else b'')+(art/(key+'.zmesh')).read_bytes()+material.encode()+builder).hexdigest()
     built[key] = digest
     if last.get(key)==digest and editor.does_asset_exist(target+'/SM_'+key):
         continue

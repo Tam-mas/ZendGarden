@@ -45,6 +45,7 @@ AStarterCharacter::AStarterCharacter() {
     GetCharacterMovement()->BrakingDecelerationWalking=2048;
     JumpMaxCount=2;JumpMaxHoldTime=0;
     Eye=CreateDefaultSubobject<UCameraComponent>(TEXT("StarterEye"));Eye->SetupAttachment(GetCapsuleComponent());Eye->SetRelativeLocation(FVector(0,0,74));Eye->bUsePawnControlRotation=true;Eye->SetFieldOfView(76);
+    Eye->SetEnableFirstPersonScale(true);Eye->SetFirstPersonScale(.59f);
     Torch=CreateDefaultSubobject<USpotLightComponent>(TEXT("HandTorch"));Torch->SetupAttachment(Eye);Torch->SetRelativeLocation(FVector(10,0,-10));Torch->SetIntensity(2000);Torch->SetAttenuationRadius(1200);Torch->SetOuterConeAngle(29);Torch->SetInnerConeAngle(13);Torch->SetVisibility(false);
 }
 AStarterCharacter::Batch* AStarterCharacter::GetBatch(const FString& Key,const FString& Material) {
@@ -55,7 +56,7 @@ AStarterCharacter::Batch* AStarterCharacter::GetBatch(const FString& Key,const F
     if(!Mesh){UE_LOG(LogTemp,Error,TEXT("Starter missing %s"),*Path);return nullptr;}
     auto* B=NewObject<Batch>(WorldActor);WorldActor->AddInstanceComponent(B);B->SetupAttachment(WorldActor->GetRootComponent());B->SetMobility(EComponentMobility::Movable);
     if(Key.StartsWith(TEXT("Plant:"))){
-        B->SetNumCustomDataFloats(2);
+        B->SetNumCustomDataFloats(PlantData);
         B->SetWorldPositionOffsetDisableDistance(1700);
     }
     if(Key.StartsWith(TEXT("RootEarth"))){
@@ -215,6 +216,7 @@ float AStarterCharacter::PlantZ(const Plant& P) const {
 void AStarterCharacter::RenderPlants() {
     struct FPlantInstances { TArray<FTransform> Poses; TArray<float> Values; };
     TMap<FString,FPlantInstances> Groups;
+    ShootSlots.Reset();
     auto* Markers=GetBatch(TEXT("Marker:Cube"),TEXT("Oak"));Markers->ClearInstances();
     for(int I=0;I<int(Garden.Current.Plants.size());++I) {
         const auto& P=Garden.Current.Plants[I];if(P.Wild && P.Cuts>=3)continue;
@@ -226,13 +228,17 @@ void AStarterCharacter::RenderPlants() {
         for(int S=0;S<3;++S)if(W[S]>.00001f){
             const float Size=Scale*Zend::GrowthMotion::FormScale(W[S]);
             const FTransform Pose(FRotator(0,P.UID*137.5f,0),FVector(P.X,P.Y,PlantZ(P)),FVector(Width,Width,Height)*Size);
-            const bool Alternate=SecondCrown[P.Kind]&&(P.UID%2==0);
-            const int Form=P.Kind+(Alternate?Zend::PlantCount:0);
+            const int Form=PlantForm(P);
+            if(S==2&&ShootCount(P)&&!FormKeys[Form*3+S].IsEmpty())
+                ShootSlots.Add(P.UID,Groups.FindOrAdd(FormKeys[Form*3+S][0]).Poses.Num());
             for(const FString& Key:FormKeys[Form*3+S]){
                 auto& Group=Groups.FindOrAdd(Key);
                 Group.Poses.Add(Pose);
                 Group.Values.Add(HabitSeed);
                 Group.Values.Add(Size);
+                Group.Values.Add(S==2?P.Trim&16383u:0u);
+                Group.Values.Add(S==2?P.Trim>>14:0u);
+                Group.Values.Add(S==2&&P.UID==AimUID?AimShoot+1:0);
             }
         }
         if(F<.52f && !P.Wild)Markers->AddInstance(FTransform(FRotator(0,0,-8),FVector(P.X-10,P.Y,PlantZ(P)+6),FVector(.02,.035,.12)));
@@ -258,7 +264,7 @@ void AStarterCharacter::RenderPlants() {
         }
         if(Changed||B->PerInstanceSMCustomData!=Group->Values){
             for(int J=0;J<Group->Values.Num();++J)
-                B->SetCustomDataValue(J/2,J%2,Group->Values[J],J+1==Group->Values.Num());
+                B->SetCustomDataValue(J/PlantData,J%PlantData,Group->Values[J],J+1==Group->Values.Num());
         }
     }
 }
@@ -348,7 +354,7 @@ void AStarterCharacter::Sync(bool Animate) {
 }
 void AStarterCharacter::Tell(const FString& Text) { Message=Text;MessageTime=5; }
 void AStarterCharacter::Cancel() { BuildKind=-1;MovingPlant=MovingProp=0;StoredIndex=-1;Stroke=false;for(auto* Part:Previews)Part->DestroyComponent();Previews.Reset(); }
-void AStarterCharacter::SetTool(int Value) { Cancel();Tool=FMath::Clamp(Value,0,8);Tell(ToolNames[Tool]); }
+void AStarterCharacter::SetTool(int Value) { Cancel();Tool=FMath::Clamp(Value,0,8);Precision=false;Tell(Tool==3?TEXT("Prune area   ·   [ ] width   ·   R individual shoot"):ToolNames[Tool]); }
 void AStarterCharacter::OpenMenu(int Page) {
     Menu=Page>=0?true:!Menu;if(Page>=0)MenuPage=Page;Cancel();Cooldown=.2f;if(!Menu)AwaitRelease=true;
     if(auto* PC=Cast<APlayerController>(GetController())){PC->bShowMouseCursor=Menu;if(Menu){FInputModeGameAndUI Input;Input.SetHideCursorDuringCapture(false);Input.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);PC->SetInputMode(Input);}else PC->SetInputMode(FInputModeGameOnly());}
@@ -366,9 +372,66 @@ void AStarterCharacter::Aim() {
     FCollisionQueryParams Params;Params.AddIgnoredActor(this);FHitResult Hit;
     Reach=GetWorld()->LineTraceSingleByChannel(Hit,From,To,ECC_Visibility,Params);
     if(Reach)Target=Hit.ImpactPoint;
+    if(Precision||AimUID)AimShootAt(From,Eye->GetForwardVector(),Reach?Hit.Distance:570.);
+}
+FTransform AStarterCharacter::MaturePose(int I) const {
+    const auto& P=Garden.Current.Plants[I];
+    const float Fit=VisualFit[I];
+    const float Width=Fit*(1-P.Pruned*(Profiles[P.Kind].Layer>=2?.20f:.07f));
+    const float Height=(SolidCrop(P.Kind)?Fit:1.f)*(1-P.Pruned*.30f);
+    return FTransform(FRotator(0,P.UID*137.5f,0),FVector(P.X,P.Y,PlantZ(P)),
+        FVector(Width,Width,Height)*(1-std::min(2,P.Cuts)*.2f));
+}
+// The organ layers share one ordering. A hovering cursor only touches
+// the selected instance, leaving the rest of the garden batched.
+void AStarterCharacter::Highlight(int UID,int Shoot) {
+    const int* Slot=ShootSlots.Find(UID);
+    if(!Slot)return;
+    const int I=Garden.PlantIndex(UID);
+    if(I<0)return;
+    for(const auto& Key:FormKeys[PlantForm(Garden.Current.Plants[I])*3+2])
+        Batches[Key]->SetCustomDataValue(*Slot,4,float(Shoot+1),true);
+}
+void AStarterCharacter::AimShootAt(FVector From,FVector Ray,double Limit) {
+    int UID=0,Choice=-1;
+    double Best=1.e9;
+    const bool Active=Precision&&Tool==3&&!Menu&&!Quiet&&!Seated&&BuildKind<0;
+    if(Active)for(int I=0;I<int(Garden.Current.Plants.size());++I){
+        const auto& P=Garden.Current.Plants[I];
+        if(P.Wild||!Garden.Ready(P)||!ShootCount(P)||(Layer>=0&&Profiles[P.Kind].Layer!=Layer)
+            ||Growth.Weights(I)[2]<.995f)continue;
+        const FTransform Pose=MaturePose(I);
+        if(FVector::Dist2D(From,Pose.GetLocation())>Limit+Profiles[P.Kind].Height*110)continue;
+        for(int J=0;J<ShootCount(P);++J){
+            if(P.Trim&(1u<<J))continue;
+            const auto& S=Shoots[ShootOffset[PlantForm(P)]+J];
+            auto Point=[&](const float* V){return Pose.TransformPosition(FVector(V[0],V[1],V[2]));};
+            const FVector Root=Point(S.Base),Tip=Point(S.Tip);
+            FVector Look,Hit;
+            FMath::SegmentDistToSegmentSafe(From,From+Ray*Limit,FMath::Lerp(Root,Tip,.18),Tip,Look,Hit);
+            const double D=FVector::DotProduct(Hit-From,Ray);
+            if(D<12||D>Limit)continue;
+            const double Gap=FVector::Dist(Look,Hit);
+            const double Radius=FMath::Clamp(FVector::Dist(Root,Tip)*.095,2.4,14.)+D*.014;
+            const double Score=Gap/Radius+D*.001;
+            if(Gap<Radius&&Score<Best){UID=P.UID;Choice=J;Best=Score;CutHere=Hit;}
+        }
+    }
+    if(UID!=AimUID||Choice!=AimShoot){
+        if(AimUID!=UID)Highlight(AimUID,-1);
+        AimUID=UID;AimShoot=Choice;Highlight(UID,Choice);
+    }
+    if(Active){Reach=UID!=0;if(Reach)Target=CutHere;}
 }
 bool AStarterCharacter::Action(bool First) {
-    Garden.Error.clear();if(!Reach||Seated){Garden.Error="Walk closer and aim at a planting spot";return false;}
+    Garden.Error.clear();
+    if(Tool==3&&Precision&&!Seated&&BuildKind<0){
+        if(!Reach||!AimUID){Garden.Error="Aim at a mature stem or bough. R for broad pruning.";return false;}
+        const bool Cut=Garden.Snip(AimUID,AimShoot);
+        if(Cut){AimUID=0;AimShoot=-1;Reach=false;Tell(TEXT("One shoot trimmed   ·   Z undo   ·   R area"));}
+        return Cut;
+    }
+    if(!Reach||Seated){Garden.Error="Walk closer and aim at a planting spot";return false;}
     const float X=Target.X,Y=Target.Y;
     const int O=Garden.ObjectAt(X,Y),P=Garden.Nearest(X,Y,Layer);
     const int Container=O>=0 && Objects[Garden.Current.Props[O].Kind].Container ? Garden.Current.Props[O].UID : 0;
@@ -392,6 +455,7 @@ bool AStarterCharacter::Action(bool First) {
 }
 void AStarterCharacter::ShowCursor() {
     if(Menu||Quiet||!Reach){for(auto* Part:Previews)Part->SetVisibility(false);return;}
+    if(Tool==3&&Precision&&BuildKind<0)return;
     const int O=Garden.ObjectAt(Target.X,Target.Y),Container=O>=0&&Objects[Garden.Current.Props[O].Kind].Container?Garden.Current.Props[O].UID:0;
     bool Valid=true;float Width=18;
     int Kind=BuildKind;const int MovingO=Garden.ObjectIndex(MovingProp);if(MovingO>=0)Kind=Garden.Current.Props[MovingO].Kind;
@@ -445,6 +509,11 @@ void AStarterCharacter::ReadInput(float Delta) {
     if(Tap(EKeys::RightMouseButton)){Cancel();Tell(TEXT("Cancelled"));}
     if((BuildKind>=0||MovingProp) && (Tap(EKeys::Q)||Tap(EKeys::E)))BuildYaw=FMath::Fmod(BuildYaw+(Tap(EKeys::E)?15.f:345.f),360.f);
     else if(Tap(EKeys::E) && FVector::Dist2D(GetActorLocation(),FVector(-760,-610,0))<230)OpenMenu(1);
+    if(Tap(EKeys::R)&&Tool==3&&BuildKind<0){
+        Precision=!Precision;Stroke=false;Aim();
+        Tell(Precision?TEXT("Aim at one mature shoot   ·   click to snip   ·   R area"):TEXT("Prune area   ·   [ ] width   ·   R individual shoot"));
+        return;
+    }
     if(Tap(EKeys::R)&&Tool==8){HoeRaise=!HoeRaise;Tell(HoeRaise?TEXT("Hoe: raise ground"):TEXT("Hoe: lower ground"));}
     if(Tap(EKeys::Z)){Cancel();if(Garden.Undo()){Changed();Tell(TEXT("Undone"));}return;}
     if(Tap(EKeys::G)){Cancel();Garden.Morning();Changed(true);Tell(TEXT("A new morning. Plants grow, water reserves fall and pruning recovers."));return;}
@@ -457,7 +526,10 @@ void AStarterCharacter::ReadInput(float Delta) {
     if(Cooldown>0||Quiet)return;
     const bool Repeat=Tool==1||Tool==2||Tool==4||Tool==7||Tool==8;
     if(!Repeat&&!Tap(EKeys::LeftMouseButton))return;
-    const bool Did=Action(!Stroke);if(Did){Stroke=true;Changed(Tool==3||Tool==4);if(Tool==4)Tell(TEXT("Gathered into your basket. Tab opens orders."));}
+    const bool Did=Action(!Stroke);if(Did){if(Tool==HeldTool){UseTime=1;PourSpot=Target;}
+        Stroke=true;
+        if(Tool==3&&Precision){Dirty=true;SaveTimer=.7f;RenderPlants();}
+        else Changed(Tool==3||Tool==4);if(Tool==4)Tell(TEXT("Gathered into your basket. Tab opens orders."));}
     else if(!Garden.Error.empty()&&Tap(EKeys::LeftMouseButton))Tell(UTF8_TO_TCHAR(Garden.Error.c_str()));
     Cooldown=Tool==1?.55f/(1+Garden.Current.Upgrades[2]):Tool==4?.12f:.3f;
 }
@@ -517,10 +589,11 @@ bool AStarterCharacter::RestoreBackup() {
 }
 void AStarterCharacter::Tick(float Delta) {
     Super::Tick(Delta);if(!Ready)return;Elapsed+=Delta;Cooldown-=Delta;MessageTime-=Delta;
+    Environment->StillSky=Garden.Current.ReducedMotion;
     Environment->WindEnabled=Garden.Current.Wind&&!Garden.Current.ReducedMotion;
     Environment->SetEnvironment(Garden.Current.Day,Garden.Current.Rain,Garden.Current.Dusk,Garden.Current.Cut,GetActorLocation(),Seated);
     if(Test){TestTick(Delta);return;}
-    Aim();ReadInput(Delta);if(Growth.Advance(Delta))RenderPlants();ShowCursor();
+    Aim();ReadInput(Delta);Carry(Delta);if(Growth.Advance(Delta))RenderPlants();ShowCursor();
     if(Dirty && (SaveTimer-=Delta)<=0){if(!Save())Tell(TEXT("Could not save; your existing file is protected."));SaveTimer=5;}
 }
 void AStarterCharacter::EndPlay(const EEndPlayReason::Type Reason) { if(!Test)Save();Super::EndPlay(Reason); }

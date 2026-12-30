@@ -1,0 +1,25 @@
+"""Run after the in-engine tool replay, in an isolated test save."""
+from pathlib import Path
+from hashlib import sha256
+import re
+import sys
+from check_captures import read_frame, check_engine
+
+folder=Path(sys.argv[1])
+log=(folder/'engine.log').read_text()
+check_engine(log)
+assert not re.search('Starter FAIL|Fatal error|Ensure condition failed|Default Material will be used',log)
+summary=re.search(r'Hand tools complete. (\d+) checks, 156 screenshots, 0 failures.',log)
+assert summary and int(summary[1])>=25
+for message in ('Aim selects intended stem','Saved crown shape','GPU receives the exact cut mask'):
+    assert log.count('Starter PASS: '+message)==2
+for subject in ('AcerBough','HydrangeaCane'):
+    pictures=[read_frame(folder/f'{subject}{i}.png',verbose=False)[1] for i in range(3)]
+    assert len({sha256(image).digest() for image in pictures})==3
+frames=set()
+for i in range(150):
+    file=folder/f'Hands{i:03d}.png'
+    assert read_frame(file,verbose=False)[0]==(1600,900)
+    frames.add(sha256(file.read_bytes()).digest())
+assert len(frames)>135, 'Tool animation stopped'
+print(f'Hand tools passed with {summary[1]} checks and {len(frames)} distinct frames.')

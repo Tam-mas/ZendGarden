@@ -56,7 +56,7 @@ text+='namespace Zend::Starter {\ninline constexpr bool SecondCrown[]={'+','.joi
 tiles=[]
 for plant in growth:
     species=plant['id']
-    carved='sculpture' in plant['stages'][2]
+    carved=bool({'sculpture','corolla'} & plant['stages'][2].keys())
     tiles.append(str(2 if species in ('Dahlia','Peony','Tulip','Cattleya','Basil') else 4 if carved else 0))
 text+='namespace Zend::Starter {\ninline constexpr int AtlasTiles[]={'+','.join(tiles)+'};\n}\n'
 outputs={'Source/ZendGarden/StarterCatalogue.h':text,'Docs/StarterCatalogue.json':json.dumps(records,indent=2)+'\n'}

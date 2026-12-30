@@ -47,8 +47,8 @@ case "$mode" in
     fi
     echo "Desktop run: $report"
     exit "$result" ;;
-  build|import|play|editor|smoke|capture|motion|botany-test|petal-test|sanctuary-test|detail-test|furniture-test|grove-test|journal-test|starter-test) ;;
-  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|botany-test|petal-test|sanctuary-test|detail-test|furniture-test|grove-test|journal-test|starter-test]' >&2; exit 2 ;;
+  build|import|play|editor|smoke|capture|motion|tools-test|botany-test|petal-test|sanctuary-test|detail-test|furniture-test|grove-test|journal-test|starter-test) ;;
+  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|tools-test|botany-test|petal-test|sanctuary-test|detail-test|furniture-test|grove-test|journal-test|starter-test]' >&2; exit 2 ;;
 esac
 
 UE_ROOT=$(python3 Tools/engine.py)
@@ -58,9 +58,11 @@ build="$engine/Build/BatchFiles/Linux/Build.sh"
 mkdir -p Saved
 # UnrealBuildTool rotates Trace.uba before it acquires -WaitMutex. Serialise
 # build and asset writes so two GPU replays can safely start together.
-exec {build_lock}>Saved/garden-build.lock
-flock "$build_lock"
-bash "$build" ZendGardenEditor Linux Development "-Project=$project" -WaitMutex
+# A detached UnrealTraceServer can outlive both the commandlet and game.
+# Keep the descriptor in this shell only while a child performs a write.
+exec 9>Saved/garden-writer.lock
+flock 9
+bash "$build" 9>&- ZendGardenEditor Linux Development "-Project=$project" -WaitMutex
 if [[ $mode == build ]]; then exit 0; fi
 
 marker=Saved/import-complete.txt
@@ -68,7 +70,7 @@ marker=Saved/import-complete.txt
 for audio in ../assets/audio/{day,night,rain,bath_birds}.wav; do
   [[ -s $audio ]] || { echo "Missing $audio. Use the full GitHub checkout." >&2; exit 1; }
 done
-key=$(find Authoring/SourceArt Authoring/Interface Content/Interface Content/Garden Content/Python/import_garden.py Source/ZendGarden/ZendAssets.cpp \
+key=$(find Authoring/SourceArt Authoring/Shoots Authoring/Interface Content/Interface Content/Garden Content/Python/import_garden.py Source/ZendGarden/ZendAssets.cpp \
   "$editor" ../assets/audio/{day,night,rain,bath_birds}.wav \
   -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
 if [[ $mode == import || ! -f $marker || ! -f Saved/import.sha256 || $(cat Saved/import.sha256) != "$key" ]] ||
@@ -76,7 +78,7 @@ if [[ $mode == import || ! -f $marker || ! -f Saved/import.sha256 || $(cat Saved
   python3 Tests/check_art.py
   if [[ $mode == import ]]; then export ZEND_FORCE_IMPORT=1; fi
   rm -f "$marker"
-  "$editor" "$project" -run=pythonscript "-script=$here/Content/Python/import_garden.py" \
+  "$editor" "$project" 9>&- -run=pythonscript "-script=$here/Content/Python/import_garden.py" \
     -unattended -nop4 -nosplash -AllowCommandletRendering -vulkan -stdout -FullStdOutLogOutput
   [[ -s $marker ]] || { echo 'Garden import failed. Inspect Saved/Logs.' >&2; exit 1; }
   python3 Tests/check_art.py --imported
@@ -86,17 +88,17 @@ fi
 cloud=Content/Python/import_clouds.py
 cloud_key=$(sha256sum "$cloud" Authoring/SourceArt/CloudLight.png)
 if [[ $mode == import || ! -s Saved/cloud.sha256 || $(cat Saved/cloud.sha256) != "$cloud_key" ||
-      ! -s Content/InSeason/M_CloudLight.uasset || ! -s Content/InSeason/CloudLight.uasset ]]; then
-  "$editor" "$project" -run=pythonscript "-script=$here/$cloud" \
+      ! -s Content/InSeason/M_ValleyCloud.uasset || ! -s Content/InSeason/M_CloudLight.uasset || ! -s Content/InSeason/CloudLight.uasset ]]; then
+  "$editor" "$project" 9>&- -run=pythonscript "-script=$here/$cloud" \
     -unattended -nop4 -nosplash -AllowCommandletRendering -vulkan -stdout -FullStdOutLogOutput
-  [[ -s Content/InSeason/M_CloudLight.uasset && -s Content/InSeason/CloudLight.uasset ]]
+  [[ -s Content/InSeason/M_ValleyCloud.uasset && -s Content/InSeason/M_CloudLight.uasset && -s Content/InSeason/CloudLight.uasset ]]
   echo "$cloud_key" > Saved/cloud.sha256
 fi
 # Keep the camera pass independent of the botanical material cache.
 visibility=Content/Python/import_visibility.py
 pass=Content/InSeason/M_GardenVisibility.uasset
 if [[ $mode == import || ! -f $pass || $visibility -nt $pass ]]; then
-  "$editor" "$project" -run=pythonscript "-script=$here/$visibility" \
+  "$editor" "$project" 9>&- -run=pythonscript "-script=$here/$visibility" \
     -unattended -nop4 -nosplash -AllowCommandletRendering -vulkan -stdout -FullStdOutLogOutput
   [[ -s $pass ]] || { echo "Visibility material import failed." >&2; exit 1; }
 fi
@@ -106,34 +108,40 @@ pond=Content/Python/import_pond.py
 pond_key=$(sha256sum "$pond" Content/Garden/pond.json Authoring/SourceArt/Pond*.zmesh Source/ZendGarden/ZendAssets.cpp)
 if [[ $mode == import || ! -s Saved/pond.sha256 || $(cat Saved/pond.sha256) != "$pond_key" ]] ||
    ! python3 Tests/check_art.py --pond-imported; then
-  "$editor" "$project" -run=pythonscript "-script=$here/$pond" \
+  "$editor" "$project" 9>&- -run=pythonscript "-script=$here/$pond" \
     -unattended -nop4 -nosplash -AllowCommandletRendering -vulkan -stdout -FullStdOutLogOutput
   python3 Tests/check_art.py --pond-imported
   echo "$pond_key" > Saved/pond.sha256
 fi
 workshop=Content/Python/import_furniture.py
-workshop_key=$(sha256sum "$workshop" Content/Garden/furniture.json Authoring/SourceArt/Craft*.zmesh Authoring/Shop/Shop*.png Source/ZendGarden/ZendAssets.cpp)
+workshop_key=$(sha256sum "$workshop" Content/Garden/furniture.json Content/Garden/hand_tools.json Authoring/SourceArt/Craft*.zmesh Authoring/Shop/Shop*.png Source/ZendGarden/ZendAssets.cpp)
 if [[ $mode == import || ! -s Saved/workshop.sha256 || $(cat Saved/workshop.sha256) != "$workshop_key" ]] ||
    ! python3 Tests/check_art.py --workshop-imported; then
-  "$editor" "$project" -run=pythonscript "-script=$here/$workshop" \
+  "$editor" "$project" 9>&- -run=pythonscript "-script=$here/$workshop" \
     -unattended -nop4 -nosplash -AllowCommandletRendering -vulkan -stdout -FullStdOutLogOutput
   python3 Tests/check_art.py --workshop-imported
   echo "$workshop_key" > Saved/workshop.sha256
 fi
 botany=Content/Python/import_botany.py
-botany_key=$(sha256sum "$botany" Content/Garden/botany.json Authoring/SourceArt/*Floret.zmesh Authoring/SourceArt/*Peel*.zmesh Source/ZendGarden/ZendAssets.cpp)
+botany_key=$(sha256sum "$botany" Content/Garden/botany.json Authoring/Shoots/*.shoot Authoring/SourceArt/*Floret.zmesh Authoring/SourceArt/*Peel*.zmesh Source/ZendGarden/ZendAssets.cpp)
 if [[ $mode == import || ! -s Saved/botany.sha256 || $(cat Saved/botany.sha256) != "$botany_key" ]] ||
    ! python3 Tests/check_art.py --botany-imported; then
-  "$editor" "$project" -run=pythonscript "-script=$here/$botany" \
+  "$editor" "$project" 9>&- -run=pythonscript "-script=$here/$botany" \
     -unattended -nop4 -nosplash -AllowCommandletRendering -vulkan -stdout -FullStdOutLogOutput
   python3 Tests/check_art.py --botany-imported
   echo "$botany_key" > Saved/botany.sha256
 fi
-exec {build_lock}>&-
+exec 9>&-
 case "$mode" in
   import) exit 0 ;;
   editor) exec "$editor" "$project" "$@" ;;
   play) exec "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 "$@" ;;
+  tools-test)
+    report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
+    echo "Tool replay $report"
+    timeout 8m "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 -vulkan -unattended -nosplash \
+      -ZendStarterTest -ZendToolCheck "-ModelContextProtocolPort=${GARDEN_TEST_PORT:-8012}" "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
+    python3 Tests/check_tools.py "$report" ;;
   botany-test|petal-test|sanctuary-test)
     options=()
     validation=()

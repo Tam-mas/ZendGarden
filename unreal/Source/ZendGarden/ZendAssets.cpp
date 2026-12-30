@@ -36,7 +36,16 @@ UStaticMesh* UZendAssets::ImportGardenMesh(const FString& Key, UMaterialInterfac
     auto UV=A.GetVertexInstanceUVs();
     auto Normal=A.GetVertexInstanceNormals();
     auto Color=A.GetVertexInstanceColors();
-    UV.SetNumChannels(1);
+    // Optional per-vertex shoot membership is separate from texture mapping.
+    const FString Groups=FPaths::ProjectDir()/TEXT("Authoring/Shoots")/(Key+TEXT(".shoot"));
+    TArray<uint8> Tags;
+    if (FPaths::FileExists(Groups))
+    {
+        Tags.SetNumUninitialized(N);
+        if (!FFileHelper::LoadFileToArray(Encoded,*Groups) ||
+            !FCompression::UncompressMemory(NAME_Zlib,Tags.GetData(),N,Encoded.GetData(),Encoded.Num())) return nullptr;
+    }
+    UV.SetNumChannels(Tags.IsEmpty()?1:2);
     const FPolygonGroupID Group=Desc.CreatePolygonGroup();
     A.GetPolygonGroupMaterialSlotNames()[Group]=FName(TEXT("Garden"));
     Desc.ReserveNewVertices(N);
@@ -59,6 +68,7 @@ UStaticMesh* UZendAssets::ImportGardenMesh(const FString& Key, UMaterialInterfac
             FVertexInstanceID C=Desc.CreateVertexInstance(FVertexID(int32(I)));
             Normal[C]=FVector3f(B[4],B[3],B[5]).GetSafeNormal();
             UV.Set(C,0,FVector2f(B[6],B[7]));
+            if (!Tags.IsEmpty()) UV.Set(C,1,FVector2f(Tags[I],0));
             Color[C]=FVector4f(B[8],B[9],B[10],FMath::Clamp(B[2]*2.5f,0.f,1.f));
             Corners.Add(C);
         }

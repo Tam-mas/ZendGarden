@@ -38,6 +38,7 @@ if '--imported' in sys.argv:
     sys.exit(0)
 
 workshop=json.loads((root/'Content/Garden/furniture.json').read_text())
+workshop['surfaces'].update(json.loads((root/'Content/Garden/hand_tools.json').read_text()))
 items=workshop['items']
 assert len(items)==42 and len(set(i['key'] for i in items))==42
 if '--workshop-imported' in sys.argv:
@@ -87,6 +88,13 @@ for key,material in surfaces.items():
     if sys.byteorder == 'big':
         indices.byteswap()
     assert max(indices) < n, key
+    tags=root/'Authoring/Shoots'/(key+'.shoot')
+    if tags.exists():
+        membership=zlib.decompress(tags.read_bytes())
+        assert len(membership)==n and 0<max(membership)<=28,key
+        # A triangle crossing a shoot boundary would tear under a cut.
+        for i in range(0,count,3):
+            assert membership[indices[i]]==membership[indices[i+1]]==membership[indices[i+2]],key
     total += count//3
     if material not in {'Plumage','Pine','Glow','Ripple','Turf','PondWater','Metal','Glass','Silk','AppleSkin','PearSkin','LemonSkin'}:
         for suffix in ['Color','Normal']:
@@ -171,6 +179,22 @@ flower_forms=[p for p in growth['plants'] if 'corolla' in p['stages'][2]]
 assert len(flower_forms)==31
 assert len({p['stages'][2]['corolla']['style'] for p in flower_forms})==11
 assert sum('corolla' in stage for p in flower_forms for stage in p['stages'])==65
+shoots=(root/'Source/ZendGarden/Shoots.h').read_text()
+offsets=list(map(int,shoots.split('ShootOffset[]={')[1].split('}')[0].split(',')))
+assert len(offsets)==251 and offsets[0]==0 and offsets[-1]==shoots.count('\n{{')
+assert sum(a<b for a,b in zip(offsets,offsets[1:126]))==45
+for i,(a,b) in enumerate(zip(offsets,offsets[1:])):
+    assert 0<=b-a<=28
+    name=growth['plants'][i%125]['id']+('Crown' if i>=125 else '')
+    for part in ['Leaf','Stem','Floret','Peel','PeelFar']:
+        if name+part not in surfaces:continue
+        path=root/'Authoring/Shoots'/(name+part+'.shoot')
+        assert path.exists()==(b>a),name
+        if b>a:
+            ids=set(zlib.decompress(path.read_bytes()))
+            assert max(ids)<=b-a,name
+            if part=='Stem' or (part=='Leaf' and name+'Stem' not in surfaces):
+                assert ids-{0}==set(range(1,b-a+1)),name
 print('Passed all 125 botanical growth sequences and 375 authored stage bounds.')
 
 # Keep the data catalogue, runtime IDs and object assemblies in agreement.

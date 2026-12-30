@@ -72,11 +72,130 @@ void AStarterCharacter::TestTick(float Delta) {
                     TestStep,ReviewTimes.Num(),Sum/ReviewTimes.Num(),ReviewTimes[89],ReviewTimes[170]);
             }
         }
-        if(TestTime<(TestPendingShot.Contains(TEXT("/Shop"))?.61f:TestPendingShot.Contains(TEXT("WindFrame"))?.09f:TestPendingShot.Contains(TEXT("WrenFlight"))?.20f:TestPendingShot.Contains(TEXT("HomeBed"))?.36f:TestPendingShot.Contains(TEXT("Sweep"))?.18f:2.f))return;
+        if(TestTime<(TestPendingShot.Contains(TEXT("/Hands"))&&!TestPendingShot.EndsWith(TEXT("Hands000.png"))?.054f:TestPendingShot.Contains(TEXT("/Shop"))?.61f:TestPendingShot.Contains(TEXT("WindFrame"))?.09f:TestPendingShot.Contains(TEXT("WrenFlight"))?.20f:TestPendingShot.Contains(TEXT("HomeBed"))?.36f:TestPendingShot.Contains(TEXT("Sweep"))?.18f:2.f))return;
         if(!TestTicks){FScreenshotRequest::RequestScreenshot(TestPendingShot,true,false);TestTicks=1;return;}
         if(IFileManager::Get().FileSize(*TestPendingShot)>1000){++TestScreens;TestPendingShot.Empty();TestTime=0;return;}
         if(TestTime>15){Check(false,TEXT("Screenshot written"));TestPendingShot.Empty();TestTime=0;}
         return;
+    }
+    if(FParse::Param(FCommandLine::Get(),TEXT("ZendToolCheck"))){
+        // Replay through the normal equipment and cut paths. Capture a fixed
+        // timestep so a slow screenshot writer cannot change the open angle.
+        constexpr int Frames=150;
+        const int Frame=TestStep;
+        if(!Frame){
+            Garden.New(false);Garden.Current.Plants.clear();
+            Plant P;P.UID=144;P.Kind=41;P.Age=Profiles[P.Kind].Days;P.Y=-1250;
+            Garden.Current.NextUID=145;
+            Garden.Current.Plants.push_back(P);Sync();
+            SetTool(1);Eye->SetFieldOfView(70);
+            Check(ShootCount(P)==6,TEXT("Six individual dahlia stems"));
+            AimShootAt(FVector::ZeroVector,FVector::ForwardVector,0);
+        }
+        if(Frame>=Frames+1&&Frame<Frames+7){
+            const int Stage=(Frame-Frames-1)%3;
+            const bool Tree=Frame>=Frames+4;
+            if(Stage==0){
+                Garden.New(false);Garden.Current.Plants.clear();
+                Plant P;P.Kind=Tree?77:26;P.UID=144;P.Age=Profiles[P.Kind].Days;P.Y=-1250;
+                Garden.Current.NextUID=145;Garden.Current.Plants.push_back(P);
+                Garden.Current.ReducedMotion=false;Quiet=false;AimUID=0;AimShoot=-1;
+                SetTool(3);Precision=true;MessageTime=0;Sync();Carry(.18f);
+            }
+            auto& P=Garden.Current.Plants[0];
+            const int Branch=Tree?0:10;
+            const unsigned Mask=1u<<Branch;
+            const auto& S=Shoots[ShootOffset[PlantForm(P)]+Branch];
+            const FVector Tip=MaturePose(0).TransformPosition(FVector(S.Tip[0],S.Tip[1],S.Tip[2]));
+            const FVector From=Tip+(Tree?FVector(-265,-96,3):FVector(-177,-58,107));
+            // TestShot clears Reach between captures. Aim each frame like
+            // the input path, including the frame that requests the cut.
+            if(Stage>0)AimShootAt(From,(Tip-From).GetSafeNormal(),570);
+            if(Stage==1){
+                Check(AimUID==P.UID&&AimShoot==Branch,TEXT("Target a woody bough"));
+                for(const auto& Key:FormKeys[PlantForm(P)*3+2])
+                    Check(Batches[Key]->PerInstanceSMCustomData[4]==float(Branch+1),TEXT("Attached organs share the preview"));
+            }
+            if(Stage==2){
+                Check(Action()&&P.Trim==Mask,TEXT("Snip bough on a woody specimen"));RenderPlants();
+                for(const auto& Key:FormKeys[PlantForm(P)*3+2])
+                    Check(Batches[Key]->PerInstanceSMCustomData[2]==float(Mask),TEXT("Attached organs share the cut"));
+            }
+            TestShot(*FString::Printf(TEXT("%s%d"),Tree?TEXT("AcerBough"):TEXT("HydrangeaCane"),Stage),From,Tip);Next();return;
+        }
+        if(Frame>=Frames+7){
+            Check(TestScreens==Frames+6,TEXT("Woody cuts and complete animation captured"));
+            UE_LOG(LogTemp,Display,TEXT("Hand tools complete. %d checks, %d screenshots, %d failures."),TestChecks,TestScreens,TestFailures);
+            FPlatformMisc::RequestExit(false);return;
+        }
+        if(Frame==Frames){
+            Check(TestScreens==Frames,TEXT("All handheld animation frames captured"));
+            Check(Garden.Undo()&&Garden.Current.Plants[0].Trim!=0,TEXT("Undo one of two cuts"));Sync();
+            Check(Garden.Undo()&&Garden.Current.Plants[0].Trim==0,TEXT("Undo remaining fine cut"));Sync();
+            SetTool(3);Target={0,-1250,4};Reach=true;
+            Check(Action()&&Garden.Current.Plants[0].Pruned==1,TEXT("Area cut unaffected"));
+            Garden.Current.ReducedMotion=true;
+            for(int K=1;K<=8;++K){
+                SetTool(K);Carry(.016f);
+                Check(HeldTool==K&&Raise==1&&Implements.Num()>0&&Implements[0]->GetStaticMesh(),
+                    TEXT("Instant reduced-motion equip"));
+            }
+            Quiet=true;Carry(.016f);
+            Check(!HeldTool&&Implements.IsEmpty(),TEXT("Quiet walk puts tools away"));
+            Next();return;
+        }
+        const float Time=Frame/15.f;
+        Environment->WindOverride=Time*.55f;
+        const float Walk=1-FMath::SmoothStep(0.f,2.25f,Time);
+        FVector From(-104-134*Walk,-1250+31*Walk,115+46*Walk);
+        FVector Focus(0,-1250,56);
+        if(Frame==29)SetTool(2);
+        if(Frame==46){
+            Target=FVector(0,-1250,4);Reach=true;
+            Check(Action(),TEXT("Water with the equipped can"));Changed();
+            PourSpot=Target;UseTime=1;
+        }
+        if(Frame==62){SetTool(3);Precision=true;MessageTime=0;}
+        if(Frame>35&&Frame<65)Focus.Z-=49*FMath::SmoothStep(35.f,45.f,float(Frame))*(1-FMath::SmoothStep(55.f,65.f,float(Frame)));
+        if(Frame>=69&&Frame<119){
+            const auto& P=Garden.Current.Plants[0];
+            auto Tip=[&](int J){
+                const auto* V=Shoots[ShootOffset[PlantForm(P)]+J].Tip;
+                return MaturePose(0).TransformPosition(FVector(V[0],V[1],V[2]));
+            };
+            const FVector A=Tip(3),B=Tip(5);
+            Focus=FMath::Lerp(Focus,FMath::Lerp(A,B,FMath::SmoothStep(87.f,97.f,float(Frame))),
+                FMath::SmoothStep(69.f,75.f,float(Frame))*(1-FMath::SmoothStep(110.f,118.f,float(Frame))));
+            if((Frame>=75&&Frame<=82)||(Frame>=97&&Frame<=104)){
+                const FVector Direction=(Focus-From).GetSafeNormal();
+                if(Frame==75){
+                    AimShootAt(From,Direction,12);
+                    Check(!AimUID,TEXT("Solid surfaces stop a snip"));
+                }
+                AimShootAt(From,Direction,570);
+                if(Frame==82||Frame==104){
+                    const int Branch=AimShoot;
+                    Check(AimUID==144&&Branch==(Frame==82?3:5),TEXT("Aim selects intended stem"));
+                    Check(Action(),TEXT("Remove only the selected shoot"));Changed();
+                    const unsigned Mask=Frame==82?8u:40u;
+                    Check(Garden.Current.Plants[0].Trim==Mask&&Garden.Current.Basket[41]==0,
+                        TEXT("Cut leaves harvest and neighbours intact"));
+                    Check(Batches[TEXT("Plant:DahliaLeaf")]->PerInstanceSMCustomData[2]==float(Mask),
+                        TEXT("GPU receives the exact cut mask"));
+                    State Saved;
+                    Check(Decode(Encode(Garden.Current),Saved)&&Saved.Plants[0].Trim==Mask,TEXT("Saved crown shape"));
+                    UseTime=1;
+                }
+            }
+        }
+        if(Frame==119)SetTool(4);
+        if(Frame==132)SetTool(7);
+        if(Frame==141)UseTime=1;
+        TestShot(*FString::Printf(TEXT("Hands%03d"),Frame),From,Focus);
+        GetCharacterMovement()->Velocity=FVector(Walk*128,0,0);
+        Carry(1.f/15);
+        if(Frame==52)Check(Spray&&Spray->IsVisible(),TEXT("Water flows out of the rose"));
+        Next();return;
     }
     if(FParse::Param(FCommandLine::Get(),TEXT("ZendBotanyCheck"))){
         if(!TestStep&&TestTime<2)return;
@@ -97,7 +216,7 @@ void AStarterCharacter::TestTick(float Delta) {
                     const auto* Part=Batches[Key];
                     const int N=Part->GetInstanceCount();
                     Check(Part->GetMaterial(0)&&N==Leaves->GetInstanceCount()
-                        &&Part->PerInstanceSMCustomData.Num()==N*2
+                        &&Part->PerInstanceSMCustomData.Num()==N*PlantData
                         &&Part->PerInstanceSMCustomData==Leaves->PerInstanceSMCustomData,
                         TEXT("Shared growth and habit across plant parts"));
                     for(int J=0;J<N;++J){
@@ -271,7 +390,7 @@ void AStarterCharacter::TestTick(float Delta) {
             }
             Sync();
             const auto& Habits=Batches[TEXT("Plant:RoseLeaf")]->PerInstanceSMCustomData;
-            Check(Habits.Num()==6&&Habits[0]!=Habits[2]&&Habits[2]!=Habits[4]&&Habits[0]!=Habits[4],
+            Check(Habits.Num()==3*PlantData&&Habits[0]!=Habits[PlantData]&&Habits[PlantData]!=Habits[2*PlantData]&&Habits[0]!=Habits[2*PlantData],
                 TEXT("Distinct stable rose habits"));
             Eye->SetFieldOfView(50);
             TestShot(TEXT("RoseTrio"),{4500,2904,143},{4890,2904,52});Next();return;

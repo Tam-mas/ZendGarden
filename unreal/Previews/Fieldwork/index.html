@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fieldwork · Zend Garden</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1080px;margin:auto;padding:clamp(16px,4vw,48px);background:#101c19;color:#f7efe0;font:16px/1.55 system-ui}
+small{display:block;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:#dcc394}
+h1,h2{font:normal clamp(2rem,5vw,3.5rem)/1.1 Georgia,serif;margin:.4em 0}
+h2{font-size:2rem}
+p{max-width:68ch;color:#c5d4c9}
+section{margin-top:2.4rem;padding-top:1.6rem;border-top:1px solid #395347}
+a{color:#f0d69e}
+video{display:block;width:100%;aspect-ratio:16/9;background:#162d23}
+nav,header,footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.65rem}
+button,select{font:inherit;border:1px solid #617869;border-radius:6px;background:#1c332a;color:inherit;padding:.48em .84em;cursor:pointer}
+button[aria-pressed=true]{background:#e9d3a6;color:#162d23}
+.frame{position:relative;overflow:hidden;aspect-ratio:16/9;margin:1rem 0;background:#162d23}
+img{position:absolute;top:0;left:0;width:200.416667%;height:100%;max-width:none}
+.after img{left:auto;right:0}
+footer{margin:2.4rem 0 1rem}
+</style>
+<header><small>Zend Garden &nbsp; / &nbsp; In Season</small><a href="Tools.mp4">Open film ↗</a></header>
+<h1>Working in the garden</h1>
+<video controls playsinline preload="metadata" poster="Pour.jpg" aria-label="Ten seconds of watering, pruning and switching tools in Unreal">
+<source src="Tools.mp4" type="video/mp4"></video>
+<p>Equip the pruners with <b>4</b>. Press <b>R</b> to select one shoot and click to cut it. Press <b>Z</b> to undo or <b>R</b> to return to the area cut.</p>
+<section>
+<small>01 &nbsp; / &nbsp; Pruning</small>
+<h2>Shape a single branch</h2>
+<p>The gold highlight follows the leaves, flowers and stem that come away together.</p>
+<nav aria-label="Pruning comparison">
+<select aria-label="Plant">
+<option value="Dahlia">Dahlia</option><option value="HydrangeaCane">Hydrangea</option><option value="AcerBough">Japanese maple</option>
+</select>
+<div><button aria-pressed="true">Selected</button> <button aria-pressed="false">Trimmed</button></div>
+</nav>
+<div class="frame"><img src="Dahlia.jpg" alt="Dahlia with one stem selected"></div>
+<a href="Dahlia.jpg">View both side by side ↗</a>
+</section>
+<section>
+<small>02 &nbsp; / &nbsp; Light and detail</small>
+<h2>From petal to ridgeline</h2>
+<p>Switch between builds at the same camera position. Look for pools of late sunlight in the trees and fine folds where light catches a petal.</p>
+<nav aria-label="Lighting comparison">
+<select aria-label="View">
+<option value="Afterglow">Afterglow</option><option value="West">West garden</option>
+<option value="Clouds">Clouds</option><option value="Highlands">Highlands</option>
+<option value="Rain">Rain</option><option value="Pond">Pond</option><option value="Lawn">Lawn</option>
+<option value="Peony">Peony</option><option value="Crocus">Crocus</option><option value="Foxglove">Foxglove</option>
+</select>
+<div><button aria-pressed="false">Before</button> <button aria-pressed="true">After</button></div>
+</nav>
+<div class="frame after"><img src="Afterglow.jpg" alt="New light over the garden at dusk"></div>
+<a href="Afterglow.jpg">View both side by side ↗</a>
+</section>
+<footer><small>Unreal Engine 5.9 &nbsp; / &nbsp; Vulkan</small><a href="../Sanctuary/index.html">Earlier plant studies ↗</a></footer>
+<script>
+for (const section of document.querySelectorAll('section')) {
+  const pick = section.querySelector('select')
+  const buttons = section.querySelectorAll('button')
+  const frame = section.querySelector('.frame')
+  const image = frame.querySelector('img')
+  function show(after) {
+    frame.classList.toggle('after',after)
+    buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === Number(after))))
+    image.src = section.querySelector('a').href = pick.value + '.jpg'
+    image.alt = pick.selectedOptions[0].text + ' · ' + buttons[Number(after)].textContent
+  }
+  buttons.forEach((button,i) => button.onclick = () => show(i === 1))
+  pick.onchange = () => show(frame.classList.contains('after'))
+  pick.onchange()
+}
+</script>
+</html>

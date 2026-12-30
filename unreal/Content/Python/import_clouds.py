@@ -71,10 +71,47 @@ return lerp(lerp(noon,sunset,Late),storm*(1.-Late*.55),Rain);
 opacity=custom(-380,230,"""
 float thin=smoothstep(.36,.86,Veil);
 float bank=saturate(1.08*Mass+.18*thin);
-float sky=lerp(bank,.62+.37*bank,Rain);
+float sky=lerp(.92*bank,.60+.37*bank,Rain);
 return sky*smoothstep(.038,.26,-ViewDir.z);
 """,dict(ViewDir=direction,Mass=(sample,'R'),Veil=(sample,'A'),Rain=rain),1)
 assert graph.connect_material_property(color,'',u.MaterialProperty.MP_EMISSIVE_COLOR)
 assert graph.connect_material_property(opacity,'',u.MaterialProperty.MP_OPACITY)
+graph.recompile_material(mat)
+assert editor.save_loaded_asset(mat,False)
+
+# A lower, light-scattering cloud deck. The high veil above remains visible
+# through clearings. Sample explicit mips because ray steps have no ddx/ddy.
+name='M_ValleyCloud'
+if editor.does_asset_exist(folder+'/'+name):
+    mat=editor.load_asset(folder+'/'+name)
+    graph.delete_all_material_expressions(mat)
+else:
+    mat=assets.create_asset(name,folder,u.Material,u.MaterialFactoryNew())
+mat.set_editor_property('blend_mode',u.BlendMode.BLEND_ADDITIVE)
+mat.set_editor_property('material_domain',u.MaterialDomain.MD_VOLUME)
+graph.set_base_material_usage(mat,u.MaterialUsage.MATUSAGE_VOLUMETRIC_CLOUD,True)
+time=node('CollectionParameter',-1300,310,collection=editor.load_asset(folder+'/GardenWind'),parameter_name='Clock')
+height=node('CloudSampleAttribute',-1300,90)
+atlas=node('TextureObject',-1300,-200,texture=light,sampler_type=u.MaterialSamplerType.SAMPLERTYPE_MASKS)
+rain=node('ScalarParameter',-1300,520,parameter_name='Rain',default_value=0.)
+density=custom(-540,45,"""
+// Interpolate successive horizontal slices of a moving density field.
+// Both axes vary across every slice, even along the cardinal sight lines.
+// Broad mips filter out detail finer than the spacing of the ray samples.
+float2 q=P.xy/305000.+float2(.39,.61)+T*float2(.00071,.00031);
+float z=H*7.25;
+float2 offset=float2(.347,.537);
+float2 uv=q+floor(z)*offset;
+float4 a=Texture2DSampleLevel(Atlas,AtlasSampler,uv,4.);
+float4 b=Texture2DSampleLevel(Atlas,AtlasSampler,uv+offset,4.);
+float4 shape=lerp(a,b,smoothstep(0.,1.,frac(z)));
+float base=.10+.058*shape.a;
+float deck=smoothstep(base,base+.11,H)*(1.-smoothstep(.23,.45,H));
+float rho=smoothstep(.40,.95,shape.r+.21*Rain-abs(H-.23))*deck;
+return (.00165+.0028*Rain)*rho*float3(.985,.992,1.);
+""",dict(Atlas=atlas,H=(height,'NormAltitudeInLayer'),P=node('WorldPosition',-1300,710),T=time,Rain=rain),3)
+white=node('Constant3Vector',-365,-260,constant=u.LinearColor(.984,.988,.994,1))
+assert graph.connect_material_property(white,'',u.MaterialProperty.MP_BASE_COLOR)
+assert graph.connect_material_property(density,'',u.MaterialProperty.MP_SUBSURFACE_COLOR)
 graph.recompile_material(mat)
 assert editor.save_loaded_asset(mat,False)

@@ -50,6 +50,14 @@ def lawn():
         c[i,j]=leaf
         h[i,j]=tone*.49
         c[(i+1)%N,j]+=leaf*.091
+    # Damp pockets of fine moss creep into the shorter grass.
+    state=rng.bit_generator.state
+    spores=noise(.84)
+    mat=np.clip((noise(23)+.33*noise(5)+.15*spores-1.02)*1.19,0,.91)
+    cushion=np.array([63,83,28])+(8*spores+7*noise(2))[...,None]
+    c=c*(1-mat[...,None])+cushion*mat[...,None]
+    h=h*(1-mat)+mat*(.34+.18*spores)
+    rng.bit_generator.state=state
     c=gaussian_filter(c,(.39,.39,0),mode='wrap')
     maps('Ground',c,gaussian_filter(h,.59,mode='wrap'),221+noise(3)*8)
 
@@ -95,13 +103,14 @@ def loam():
 def blades(k):
     # Arching three-triangle blades and short fine turf mixed in the same fan.
     from botanical_detail import write
-    count=24+6*k
+    count=33+7*k
     n=count*6
     origin=np.repeat(rand(-.18,.18,(count,1,2)),6,axis=0)
     angle=np.repeat(rand(0,6.28,(count,1)),6,axis=0)+rand(-2.7,2.7,(n,1))
     h=rand(.029,.087,(n,1))*(1+.065*k)
-    h[::3]*=.59
-    width=rand(.0011,.0036,(n,1))
+    h[::3]*=.52
+    h[1::4]*=.38
+    width=rand(.00094,.0031,(n,1))
     lean=rand(.52,1.63,(n,1))
     t=np.array([0,0,.56,.56,1])
     side=np.array([-1,1,-1,1,0])*width*(1-.62*t)
@@ -138,6 +147,15 @@ if __name__=='__main__':
     lawn()
     gravel()
     loam()
+    state=rng.bit_generator.state
     for k in range(5):
         blades(k)
+    rng.bit_generator.state=state
+    for k in range(5):
+        # Advance the original stream to keep the existing soil mounds.
+        count=24+6*k
+        rng.random(count*3+count*6*5)
     root_mounds()
+    from ground_layers import carpet
+    for k in range(5):
+        carpet(k)

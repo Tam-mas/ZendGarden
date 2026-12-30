@@ -43,10 +43,11 @@ def crowns():
         for layer in range(2):
             u,v=np.meshgrid(np.linspace(-.5,.5,4),np.linspace(0,1,3))
             w=width*(1 if layer==0 else .70)
-            x=w*u+layer*w*.26
+            # Separate the companion sapling from the parent silhouette.
+            x=w*u+layer*w*(.49 if i%2 else -.59)+v*v*width*(i-2)*.022
             y=w*(.72*u*u-.09+layer*(.4*u+.12))
-            p=np.stack([x,y,v*height*(1-.38*layer)-.68],-1)
-            uv=np.stack([tile%2+.5+u*.984,tile//2+.994-v*.988],-1)*.5
+            p=np.stack([x,y,v*height*(1-(.26+.061*i)*layer)-.68],-1)
+            uv=np.stack([(tile+layer)%2+.5+u*.984,tile//2+.994-v*.988],-1)*.5
             n=unit(np.stack([u*.91,-.44+u*.47,.62+v*.43],-1))
             c=(.34+.48*v[...,None])*np.array([[.79,.96,.91],[.68,.84,.83],[.71,.85,.78],
                                              [.85,.91,.66],[.91,.89,.59]])[i]
@@ -93,13 +94,15 @@ def ridge(scene,ring,start,width,height):
     # Draw only on the inward-facing slope. Clumps break up along streams
     # and actual cliffs. Sort by species later in the renderer.
     j,i=np.nonzero((z>2)&(z<142)&(t<.60)&(rock<.76)&(up>.58)&(a<tau))
-    density=np.clip(.62+.41*folds[j,i]+.35*spur[j,i]+.31*stone[j,i],.015,1)
+    grove=noise(x[j,i],y[j,i],39,10)
+    density=np.clip(.68+.41*folds[j,i]+.35*spur[j,i]+.31*stone[j,i]+.31*grove,.015,1)
     density*=np.clip((149-z[j,i])/41,.04,1)
     keep=rand(size=len(j))<density*[.48,.48,.35][ring]
-    for row,col in zip(j[keep],i[keep]):
+    for row,col,clump in zip(j[keep],i[keep],grove[keep]):
         h=z[row,col]
-        kind=int(rng.integers(0,3 if h>48 else 5))
-        s=rand(.46,1.12)*np.clip(1.25-h/215,.49,1.1)
+        # Birch gathers in low sheltered valleys, conifers dominate windward slopes.
+        kind=int(rng.integers(0,3 if h>48 or clump<-.12 else 5))
+        s=rand(.44,1.16)*(1+.145*clump)*np.clip(1.25-h/215,.49,1.1)
         # Interpolate within a real terrain triangle instead of placing rows.
         r,b=rand(0,1,2)
         if r+b>1:r,b=1-r,1-b

@@ -1,6 +1,7 @@
 #pragma once
 #include "GardenState.h"
 #include "StarterCatalogue.h"
+#include "Shoots.h"
 #include <string>
 namespace Zend::Starter {
 inline bool Finite(float V) { return std::isfinite(V); }
@@ -108,7 +109,10 @@ inline bool WorkArea(float X,float Y) {
         || Inside(X,Y,-900,-70,500,870) || Inside(X,Y,-590,-250,330,470)
         || Inside(X,Y,350,850,250,500);
 }
-struct Plant { int UID=0,Kind=0,Container=0; float X=0,Y=0,Age=0,Water=0,Stress=0,Pruned=0; int Cuts=0,LastGather=0; bool Wild=false; };
+struct Plant { int UID=0,Kind=0,Container=0; float X=0,Y=0,Age=0,Water=0,Stress=0,Pruned=0; int Cuts=0,LastGather=0; bool Wild=false; unsigned Trim=0; };
+inline int PlantForm(const Plant& P) { return P.Kind+(SecondCrown[P.Kind]&&P.UID%2==0?PlantCount:0); }
+inline int ShootCount(const Plant& P) { const int I=PlantForm(P);return ShootOffset[I+1]-ShootOffset[I]; }
+inline unsigned ShootMask(const Plant& P) { return (1u<<ShootCount(P))-1; }
 struct Object { int UID=0,Kind=0,Price=0; float X=0,Y=0,Yaw=0; };
 struct Patch { float X=0,Y=0,Radius=65; int Until=1; };
 struct Path { float X=0,Y=0,Width=110; };
@@ -279,6 +283,19 @@ struct Garden {
         }
         if(!Any)Error="No mature plants in the gathering square";
         return Any;
+    }
+    bool Snip(int UID,int Index) {
+        const int I=PlantIndex(UID);
+        if(I<0)return Fail("Aim at a mature shoot");
+        auto& P=Current.Plants[I];
+        if(P.Wild||!Ready(P)||Index<0||Index>=ShootCount(P))return Fail("Choose a mature flowering stem or bough");
+        const unsigned Bit=1u<<Index;
+        if(P.Trim&Bit)return Fail("This shoot is already cut");
+        if((P.Trim|Bit)==ShootMask(P))return Fail("Leave one growing shoot");
+        Before();
+        P.Trim|=Bit;
+        P.Stress=std::max(0.f,P.Stress-.12f);
+        return true;
     }
     float PruneMax() const { return 130*std::pow(1.1f,Current.Upgrades[1]); }
     bool Prune(float X,float Y,float Width,bool First=true) {

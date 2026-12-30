@@ -48,6 +48,7 @@ public:
     int StarterBranch(FVector From,FVector Direction) const;
     bool EnvironmentOnly=false,WindEnabled=true;
     float WindOverride=-1;
+    bool StillSky=false;
     UPROPERTY() TObjectPtr<class UMaterialParameterCollection> WindCollection;
     void DressLawn(const Zend::Starter::Garden& Plot);
     void SetEnvironment(int Day,bool Rain,bool Dusk,unsigned Cut,const FVector& Observer,bool Sitting);
@@ -96,6 +97,8 @@ private:
     USkyLightComponent* Bounce = nullptr;
     class USkyAtmosphereComponent* Atmosphere = nullptr;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CloudMaterial;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ValleyCloud;
+    TArray<class ULocalFogVolumeComponent*> Vapour;
     UDirectionalLightComponent* Sun = nullptr;
     UExponentialHeightFogComponent* Mist = nullptr;
     UAudioComponent* DaySound = nullptr;

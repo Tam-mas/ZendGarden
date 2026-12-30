@@ -1,3 +1,13 @@
+### [2026-12-30 16:02] Added
+
+**Tech:** Added animated first-person tools, selective pruning on 45 varieties, volumetric clouds, moving ground mist and more detailed plants and woodland in Unreal.
+
+**Dev:** Store shoot membership in a second UV channel and pass the cut and hover state through instanced materials. Keep the broad pruning action alongside saved cuts in starter plot version 4. Read versions 1–3. Add a 156-frame tool replay, a save migration test and triangle membership checks. Prevent detached trace servers from keeping the launcher locked.
+
+**Plain:** Press 4 to equip the pruners. Press R to pick one golden shoot and click to remove it, or press R again to return to the pruning square. Watch the watering can tip and shadows travel over the lawn.
+
+**Why:** Give players more control over plant shapes and bring a sense of movement to quiet moments in the garden.
+
 ### [2026-12-30 15:11] Added
 
 **Tech:** Remodelled open flowers across 31 varieties in the Unreal garden and rebuilt the landscape, sky and ground materials.

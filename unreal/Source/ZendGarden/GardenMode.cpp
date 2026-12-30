@@ -11,6 +11,8 @@
 #include "Components/PointLightComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Components/VolumetricCloudComponent.h"
+#include "Components/LocalFogVolumeComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Canvas.h"
@@ -419,6 +421,25 @@ void ASeasonPawn::BeginPlay()
         Shell->SetMaterial(0,CloudMaterial);
     }else UE_LOG(LogTemp,Error,TEXT("Missing garden sky assets"));
     Sun=Part<UDirectionalLightComponent>();
+    if(auto* Material=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/InSeason/M_ValleyCloud.M_ValleyCloud"))){
+        ValleyCloud=UMaterialInstanceDynamic::Create(Material,this);
+        auto* Deck=Part<UVolumetricCloudComponent>();
+        Deck->SetMaterial(ValleyCloud);
+        Deck->SetLayerBottomAltitude(.79f);
+        Deck->SetLayerHeight(.84f);
+        Deck->SetTracingStartMaxDistance(32.f);
+        Deck->SetTracingMaxDistance(18.f);
+        Deck->SetViewSampleCountScale(.63f);
+        Deck->SetShadowViewSampleCountScale(.35f);
+        Deck->SetReflectionViewSampleCountScale(.24f);
+        Deck->SetStopTracingTransmittanceThreshold(.036f);
+        Sun->bCastCloudShadows=true;
+        Sun->CloudShadowExtent=4.f;
+        Sun->CloudShadowStrength=.49f;
+        Sun->CloudShadowMapResolutionScale=.50f;
+        Sun->CloudShadowRaySampleCountScale=.5f;
+        Sun->MarkRenderStateDirty();
+    }else UE_LOG(LogTemp,Error,TEXT("Missing valley cloud volume"));
     Sun->SetAtmosphereSunLight(true);
     Sun->SetLightSourceAngle(.72f);
     // Trace the final few centimetres under leaf margins without long halos.
@@ -430,6 +451,18 @@ void ASeasonPawn::BeginPlay()
     Mist->SetFogHeightFalloff(.31f);
     Mist->SetDirectionalInscatteringStartDistance(3600.f);
     Mist->SetFogMaxOpacity(.91f);
+    Mist->SetVolumetricFog(true);
+    Mist->SetVolumetricFogDistance(8400.f);
+    Mist->SetVolumetricFogScatteringDistribution(.62f);
+    Mist->SetVolumetricFogAlbedo(FColor(215,227,238));
+    for(int I=0;I<7;++I){
+        auto* Haze=Part<ULocalFogVolumeComponent>();
+        Haze->SetWorldScale3D(FVector(4.8f+I%3));
+        Haze->SetFogAlbedo(FLinearColor(.71f,.80f,.87f));
+        Haze->SetHeightFogFalloff(3.6f);
+        Haze->SetFogPhaseG(.46f);
+        Vapour.Add(Haze);
+    }
     Bounce=Part<USkyLightComponent>();
     Bounce->SetMobility(EComponentMobility::Movable);
     auto Loop=[this](const FString& Key)
@@ -513,11 +546,18 @@ void ASeasonPawn::Sky()
         CloudMaterial->SetScalarParameterValue(TEXT("Rain"),P.Rain?1.f:0.f);
         CloudMaterial->SetScalarParameterValue(TEXT("Dusk"),Late?1.f:0.f);
     }
+    if(ValleyCloud)ValleyCloud->SetScalarParameterValue(TEXT("Rain"),P.Rain?1.f:0.f);
+    for(auto* Haze:Vapour){
+        Haze->SetHeightFogExtinction(P.Rain?.51f:Late?.38f:.13f);
+        Haze->SetRadialFogExtinction(P.Rain?.14f:.044f);
+    }
+    Mist->SetVolumetricFogExtinctionScale(P.Rain?1.1f:Late?1.23f:.74f);
+    Sun->SetVolumetricScatteringIntensity(P.Rain?.65f:Late?1.76f:1.16f);
     Atmosphere->SetSkyLuminanceFactor(Late?FLinearColor(1.52f,1.24f,1.43f):
         P.Rain?FLinearColor(.89f,.94f,1.f):FLinearColor(.56f,.76f,1.05f));
     Atmosphere->SetMieScatteringScale(P.Rain?.009f:Late?.006f:.0027f);
     Sun->SetWorldRotation(FRotator(Late?-11.f:SunHeight,Late?-118:-67,0));
-    Sun->SetIntensity((Late?4.45f:7.55f)*(P.Rain?.49f:1.f));
+    Sun->SetIntensity((Late?4.95f:8.1f)*(P.Rain?.49f:1.f));
     Sun->SetLightColor(Late?FLinearColor(1,.62f,.39f):
         P.Rain?FLinearColor(.86f,.94f,1):FLinearColor(1,.901f,.767f));
     Mist->SetStartDistance(P.Rain?320:1190);
@@ -525,7 +565,7 @@ void ASeasonPawn::Sky()
     Mist->SetFogInscatteringColor(Late?FLinearColor(.31f,.265f,.415f):
         P.Rain?FLinearColor(.57f,.68f,.72f):FLinearColor(.45f,.615f,.76f));
     Mist->SetDirectionalInscatteringColor(Late?FLinearColor(.63f,.22f,.062f):FLinearColor(.22f,.18f,.123f));
-    Bounce->SetIntensity(Late?1.54f:P.Rain?1.48f:1.14f);
+    Bounce->SetIntensity(Late?1.63f:P.Rain?1.58f:1.24f);
     Bounce->RecaptureSky();
     for (auto* Lamp:Lamps) Lamp->SetIntensity(Late ? 800.f : 0.f);
     for (auto& Pair:Surfaces)
@@ -859,8 +899,14 @@ void ASeasonPawn::Tick(float Seconds)
     if (!Ready) return;
     const float Delta=FMath::Min(Seconds,.08f);
     Clock+=Delta;
+    const float Drift=WindOverride>=0?WindOverride:StillSky?0.f:Clock;
+    for(int I=0;I<Vapour.Num();++I){
+        const float A=I*.8976f+.13f;
+        Vapour[I]->SetWorldLocation(FVector(8100*FMath::Cos(A)+783*FMath::Sin(Drift*.027f+I),
+            7180*FMath::Sin(A)+446*FMath::Cos(Drift*.034f+I),-260+65*I));
+    }
     if(!WindCollection)WindCollection=LoadObject<UMaterialParameterCollection>(nullptr,TEXT("/Game/InSeason/GardenWind.GardenWind"));
-    if(WindCollection){auto* W=GetWorld()->GetParameterCollectionInstance(WindCollection);W->SetScalarParameterValue(TEXT("Clock"),WindOverride>=0?WindOverride:Clock);W->SetScalarParameterValue(TEXT("Enabled"),WindEnabled?1.45f:0.f);}
+    if(WindCollection){auto* W=GetWorld()->GetParameterCollectionInstance(WindCollection);W->SetScalarParameterValue(TEXT("Clock"),Drift);W->SetScalarParameterValue(TEXT("Enabled"),WindEnabled?1.45f:0.f);}
     Guide-=Delta;
     MessageTime-=Delta;
     if (!Smoke)

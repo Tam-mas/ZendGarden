@@ -11,6 +11,40 @@ void Mature(Garden& G,int UID) {
 }
 int main() {
     assert(Profiles[0].GodotID==2 && Profiles[0].Days==3 && Profiles[1].Days==4 && Profiles[21].Days==9);
+    Garden Trim;Trim.New(false);
+    assert(Trim.PlantAt(1,-500,-400));
+    const int UID=Trim.Current.Plants.back().UID;
+    assert(!Trim.Snip(UID,1));
+    Mature(Trim,UID);
+    const auto Intact=Encode(Trim.Current);
+    assert(Trim.Snip(UID,0)&&!Trim.Snip(UID,0)&&Trim.Snip(UID,2));
+    assert(!Trim.Snip(UID,7)&&!Trim.Snip(UID,-1));
+    assert(Trim.Current.Plants.back().Trim==5&&Trim.Current.Basket[1]==0&&Trim.Ready(Trim.Current.Plants.back()));
+    State Reload;assert(Decode(Encode(Trim.Current),Reload)&&Reload.Plants.back().Trim==5);
+    Reload.Plants.back().Trim=128;
+    assert(!Decode(Encode(Reload),Reload));
+    assert(Trim.Undo()&&Trim.Current.Plants.back().Trim==1&&Trim.Undo()&&Intact==Encode(Trim.Current));
+    for(int I=0;I<6;++I)assert(Trim.Snip(UID,I));
+    assert(!Trim.Snip(UID,6));
+    // Preserve even the upper 14-bit word and the alternate crown mapping.
+    Garden Top; Top.New(false);
+    Plant Tree;
+    Tree.Kind=83;Tree.Age=Profiles[Tree.Kind].Days;Tree.UID=Top.Current.NextUID++;
+    Tree.X=-500;Tree.Y=-400;
+    Top.Current.Plants.push_back(Tree);
+    assert(ShootCount(Tree)==27&&Top.Snip(Tree.UID,26));
+    assert(Decode(Encode(Top.Current),Reload)&&Reload.Plants.back().Trim==(1u<<26));
+    Top.Morning();
+    assert(Top.Current.Plants.back().Trim==(1u<<26));
+    assert(Top.Gather(-500,-400)&&Top.Current.Plants.back().Trim==(1u<<26));
+    for(int K=0;K<Zend::PlantCount;++K){
+        for(int Id:{501,502}){
+            Tree.Kind=K;Tree.UID=Id;
+            assert(ShootCount(Tree)<=28);
+            assert(ShootCount(Tree)>=0);
+            if(SecondCrown[K])assert(ShootCount(Tree)>1);
+        }
+    }
     Garden G;G.New(false);const auto Fresh=Encode(G.Current);State Copy;assert(Decode(Fresh,Copy)&&Encode(Copy)==Fresh);
     assert(G.Current.Coins==80 && G.Current.Plants.size()==3);
     // Same-layer occupancy and cross-layer underplanting, no planting on structures or paths.
@@ -137,8 +171,18 @@ int main() {
     assert(Decode(Encode(Upgraded.Current),Copy)&&Copy.Day==12);
     // A real version-one fixture has exactly 25 basket entries and no interface extension.
     Garden Legacy;Legacy.New(false);std::istringstream Lines(Encode(Legacy.Current));std::string Line,Old;
-    std::getline(Lines,Line);std::istringstream Words(Line);std::string Word;int N=0;while(Words>>Word){if(N==1)Word="1";if(N<16)Old+=Word+" ";++N;}Old+="\n";
-    std::getline(Lines,Line);Old+=Line+"\n";std::getline(Lines,Line);std::istringstream Basket(Line);for(int I=0;I<25;++I){Basket>>Word;Old+=Word+" ";}Old+="\n";while(std::getline(Lines,Line))Old+=Line+"\n";
+    std::getline(Lines,Line);
+    std::string Third=Line+"\n";
+    Third[12]='3';
+    std::istringstream Words(Line);std::string Word;int N=0;while(Words>>Word){if(N==1)Word="1";if(N<16)Old+=Word+" ";++N;}Old+="\n";
+    std::getline(Lines,Line);Old+=Line+"\n";Third+=Line+"\n";
+    std::getline(Lines,Line);Third+=Line+"\n";std::istringstream Basket(Line);for(int I=0;I<25;++I){Basket>>Word;Old+=Word+" ";}Old+="\n";
+    int Row=0;
+    while(std::getline(Lines,Line)){
+        if(Row>=2&&Row<5)Line.resize(Line.rfind(' ')); // no shoot mask before v4
+        Old+=Line+"\n";Third+=Line+"\n";++Row;
+    }
+    assert(Decode(Third,Copy)&&Encode(Copy)==Encode(Legacy.Current));
     assert(Decode(Old,Copy)&&Copy.Plants.size()==3&&!Copy.ExhibitionInstalled&&Copy.Wind);Legacy.Current=Copy;Legacy.InstallExhibition();assert(Legacy.Current.Plants.size()==378&&Legacy.Current.Props.size()==28);
     Garden Room;
     assert(!Room.CanPlant(1,-620,-390)); // sun sign
