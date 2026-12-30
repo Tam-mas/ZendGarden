@@ -11,6 +11,8 @@ editor = u.EditorAssetLibrary
 graph = u.MaterialEditingLibrary
 wind = editor.load_asset(target+'/GardenWind')
 catalogue = json.loads((root/'Content/Garden/botany.json').read_text())
+grove = json.loads((root/'Content/Garden/arboretum.json').read_text())
+catalogue.update({mesh:'Grove' for record in grove for mesh in record['meshes']})
 cache = root/'Saved/botany-cache.json'
 last = json.loads(cache.read_text()) if cache.exists() else {}
 built = {}
@@ -26,7 +28,7 @@ def surface(key,default=None):
         mat = u.AssetToolsHelpers.get_asset_tools().create_asset(name,target,u.Material,u.MaterialFactoryNew())
     graph.set_base_material_usage(mat,u.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES,True)
     leaf = key=='LivingLeaf'
-    flower = key=='Silk'
+    flower = key in ('Silk','Grove')
     fruit = key.endswith('Skin')
     mat.set_editor_property('two_sided',leaf or flower)
     mat.set_editor_property('blend_mode',u.BlendMode.BLEND_MASKED)
@@ -68,6 +70,9 @@ def surface(key,default=None):
     # A stable habit per plant, shared by the wood, foliage, blossom and peel.
     # The broad displacement is smooth across a branch junction. Leaves have
     # a second short-period vibration which tapers out at the stem end.
+    # All organ layers bend by the same amount at each branch junction.
+    rise=node('PerInstanceCustomData',-1200,1950,data_index=18)
+    length=node('PerInstanceCustomData',-1200,2050,data_index=19)
     output(code(880,"""
 float h = max(0,L.z);
 float r = length(L.xy);
@@ -78,6 +83,8 @@ float arc = dot(dir,L.xy)*.029 + h*.023 + angle;
 float2 habit = dir*(sin(arc)*.035*h+.051*r*cos(arc*.69));
 float3 offset = float3(habit,.075*r*sin(arc+1.04))*envelope;
 offset *= min(1.,5.5/max(.001,length(offset)))*step(.00001,Id)*saturate(Strength);
+offset.z+=Rise*r*saturate(h*.052);
+"""+("offset.z-=Stretch*saturate((UV.y-.764)/.222);" if fruit else "")+"""
 float scale = Id>0?saturate(Size):1.;
 [branch] if (Enabled*Pin<=0. || (Strength<=0. && Flutter<=0.)) return scale*offset;
 float t = fmod(max(0,Clock-dot(P.xy,float2(.0014,.0006))),29);
@@ -86,7 +93,7 @@ float surge = .62+.32*cos((t-9)*3.06)+.06*sin(t*8+dot(P.xy,float2(.02,-.01)));
 float lean = (gust*surge-.19*smoothstep(12,13,t)*(1-smoothstep(13,15,t)))*Enabled*Pin;
 float ripple = Flutter*Enabled*Pin*(.27+gust)*sin(Clock*8.4+L.y*.12+angle+L.z*.08)*saturate(UV.y*2.);
 return scale*(offset + float3(.3*ripple,ripple,.82*ripple) + Strength*float3(lean,(.35+.16*sin(t*2+P.x*.003))*lean,-.18*lean*lean));
-""",dict(L=local,P=pos,Clock=clock,Enabled=enabled,Id=seed,Size=size,Pin=(vc,'A'),Strength=strength,Flutter=flutter,UV=uv)),'WORLD_POSITION_OFFSET')
+""",dict(L=local,P=pos,Clock=clock,Enabled=enabled,Id=seed,Size=size,Pin=(vc,'A'),Strength=strength,Flutter=flutter,UV=uv,Rise=rise,Stretch=length)),'WORLD_POSITION_OFFSET')
 
     # Three 8-bit distances fit exactly in one 32-bit instance float.
     # Carry signed distances to the pixel shader so a long triangle can
@@ -124,9 +131,12 @@ float v=max(Base.r,max(Base.g,Base.b));
 float green=saturate(18.*(Base.g-max(Base.r,Base.b)*.96));
 float3 tint=abs(Dye)*(.035+.91*v);
 """ + ("""
-if(Dye.r<0.)return lerp(Base,tint,.71);
-return lerp(Base,tint,(1.-green)*.91);
-""" if foliage else """return lerp(Base,tint,.94);""")
+// Retain the existing midrib, shaded petal folds and pale tips.
+float veins=saturate(5.*abs(Base.g-Base.r));
+float3 colour=lerp(Base,tint,Dye.r<0.?(.55+.19*veins):(1.-green)*.87);
+float cool=saturate(abs(Dye.b)-abs(Dye.r));
+return colour*lerp(float3(1.065,1.,.91),float3(.86,1.02,1.16),cool);
+""" if foliage else """return lerp(Base,tint,.92);""")
         return code(-305,apply,dict(Base=base,Dye=dye))
     if default:
         def texture(suffix,sampler,y):
@@ -211,7 +221,8 @@ tint*=1.+(1.-green)*(.24*Vein.r+.052*Age.z);
 tint=lerp(tint,tint*float3(1.17,1.08,.89),Age.y*(1.-green));
 return lerp(tint,fruit,skin);
 """,dict(Paint=vc,LeafMap=albedo,Vein=anatomy,Age=patina,SurfacePos=pos,UV=uv,Tomato=tomato,Broad=broad,Noise=node('PerInstanceRandom',-1140,-835)))
-            output(variety(out,True),'BASE_COLOR')
+            dyed=variety(out,True)
+            output(dyed,'BASE_COLOR')
             output(code(38,"""
 float3 n = float3(Bump.xy*lerp(.43,.74,Vein.b),1.);
 n.x += Vein.g*.29+sign(Vein.g)*Vein.r*.104;
@@ -225,13 +236,35 @@ float leaf = smoothstep(.0,.052,Paint.g-Paint.r);
 float thickness = saturate(.82+.13*Age.z-.39*Vein.r-.56*Wax);
 float3 transmitted=BaseRGB*lerp(float3(.96,.74,.72),float3(.49,.75,.34),leaf);
 return transmitted*thickness*(1.-.98*Tomato*step(.75,UV.x)*step(.75,UV.y));
-""",dict(BaseRGB=out,Paint=vc,Age=patina,Vein=anatomy,Tomato=tomato,UV=uv,Wax=wax)),'SUBSURFACE_COLOR')
+""",dict(BaseRGB=dyed,Paint=vc,Age=patina,Vein=anatomy,Tomato=tomato,UV=uv,Wax=wax)),'SUBSURFACE_COLOR')
             output(code(437,"return .573+.21*Vein.r+.13*(1.-Vein.b)-.356*Tomato*step(.75,UV.x)*step(.75,UV.y)-.23*Wax+.07*Age.z;",dict(Vein=anatomy,Tomato=tomato,UV=uv,Wax=wax,Age=patina),True),'ROUGHNESS')
         else:
             output(code(-90,"return Paint*Bark;",dict(Paint=vc,Bark=albedo)),'BASE_COLOR')
             output(code(420,'return Cut*step(0.,Mark.x);',dict(Mark=flag,Cut=(albedo,'A')),True),'OPACITY_MASK')
             output(bump,'NORMAL')
             output(node('Constant',-350,225,r=.78),'ROUGHNESS')
+    elif key=='Grove':
+        # UV.y > 1 marks bark and fruit. Keep veins on blades only and
+        # suppress thin features before they become subpixel noise.
+        paint=code(-120,"""
+float u=abs(UV.x-.5)*2.;
+float t=frac(UV.y);
+float veinMask=exp(-u*48.)+.36*pow(abs(cos(26.*t-6.*u)),14.);
+float fade=1.-smoothstep(.012,.095,fwidth(UV.y));
+float fiber=sin(84.*UV.x+2.8*sin(UV.y*6.));
+float green=smoothstep(.008,.12,Pigment.g-max(Pigment.b,Pigment.r)*.86);
+float fine=cos(163.*UV.y+5.*sin(48.*UV.x)+4.*sin(61.*UV.y));
+float blotch=sin(23.*t+sin(19.*u))*sin(17.*UV.x+6.*t);
+float relief=UV.y<1.5 ? .24*veinMask+.045*fiber+.031*fine : .116*fiber;
+float3 blade=pow(max(.0001,Pigment),1.32)*float3(.43,.49,.32);
+float3 tissue=pow(max(.0001,Pigment),1.16)*float3(.68,.57,.62);
+float3 tone=lerp(tissue,blade,green);
+tone*=lerp(float3(1.1,.82,.77),float3(.95,1.,1.04),saturate(1.-u*.54+.18*blotch));
+return tone*(.64+.32*t+(relief+.062*blotch)*fade);
+""",dict(Pigment=vc,UV=uv))
+        output(paint,'BASE_COLOR')
+        output(code(100,'return Colour*(UV.y<1.5?.21:.023);',dict(Colour=paint,UV=uv)),'SUBSURFACE_COLOR')
+        output(code(190,'return UV.y<1.5?.56:.69;',dict(UV=uv),True),'ROUGHNESS')
     elif flower:
         out = code(-140,"""
 float vein = abs(sin((UV.x-.5)*21.+1.3*sin(UV.y*3.14)));
@@ -280,13 +313,14 @@ return float3(blush,pore,spot);
     return mat
 
 
-materials = {k:surface(k) for k in ['Silk','LemonSkin','AppleSkin','PearSkin']}
+materials = {k:surface(k) for k in ['Grove','Silk','LemonSkin','AppleSkin','PearSkin']}
 surface('LivingLeaf','HydrangeaLeaf')
 surface('LivingWood','AppleStem')
 builder = (root/'Source/ZendGarden/ZendAssets.cpp').read_bytes()+(root/'Source/ZendGarden/Shoots.h').read_bytes()
+grove_axes=(root/'Source/ZendGarden/GroveShoots.h').read_bytes()
 for key,material in catalogue.items():
     tags=root/'Authoring/Shoots'/(key+'.shoot')
-    digest = hashlib.sha256((tags.read_bytes() if tags.exists() else b'')+(art/(key+'.zmesh')).read_bytes()+material.encode()+builder).hexdigest()
+    digest = hashlib.sha256((tags.read_bytes() if tags.exists() else b'')+(art/(key+'.zmesh')).read_bytes()+material.encode()+builder+(grove_axes if material=='Grove' else b'')).hexdigest()
     built[key] = digest
     if last.get(key)==digest and editor.does_asset_exist(target+'/SM_'+key):
         continue

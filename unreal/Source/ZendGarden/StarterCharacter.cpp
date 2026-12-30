@@ -93,7 +93,12 @@ void AStarterCharacter::BuildWorld() {
     for(int X:{79,403})for(int Y:{130,386})Box(FVector(X,Y,123),FVector(8,8,123));
     // Low timber edges and labelled habitats make layering and care readable in one small area.
     auto Rail=[this](FVector At,float Length,bool AlongY,float Thickness,float Height){
-        const FString Key=FString::Printf(TEXT("Rail%d"),Length==288?310:Length==156?140:Length==212?180:int(Length));
+        // All rails are unit-length meshes. Match a nearby timber grain
+        // density, then scale the board to the exact bed dimensions below.
+        int Grain=140;
+        for(int Candidate:{180,260,310,330,380,410,620})
+            if(FMath::Abs(Length-Candidate)<FMath::Abs(Length-Grain))Grain=Candidate;
+        const FString Key=FString::Printf(TEXT("Rail%d"),Grain);
         Add(Key,FTransform(FRotator(0,AlongY?90:0,0),At,FVector((Length+(AlongY?0:2*Thickness))/100,Thickness/7,Height/10)));
     };
     for(int I=0;I<3;++I) {
@@ -131,13 +136,13 @@ void AStarterCharacter::BuildWorld() {
         Box(FVector(4850,Y,44),FVector(45,115,44));
     }
     for(int Side:{-1,1}){
-        for(int Y=-4250;Y<=4250;Y+=250){
+        for(int Y=-6076;Y<=6076;Y+=248){
             Cube(TEXT("FencePost"),FVector(Side*5190,Y,52),FVector(11,11,104),TEXT("Cedar"));
             for(int Z:{41,82})Rail(FVector(Side*5190,Y,Z),260,true,5,11);
         }
         for(int X=-5060;X<=5060;X+=253){
-            Cube(TEXT("FencePost"),FVector(X,Side*4390,52),FVector(11,11,104),TEXT("Cedar"));
-            for(int Z:{41,82})Rail(FVector(X,Side*4390,Z),260,false,5,11);
+            Cube(TEXT("FencePost"),FVector(X,Side*(HalfDepth-10),52),FVector(11,11,104),TEXT("Cedar"));
+            for(int Z:{41,82})Rail(FVector(X,Side*(HalfDepth-10),Z),260,false,5,11);
         }
     }
     for(const auto& Key:GardenParts(TEXT("PottingBench")))Add(Key,FTransform(FVector(-760,-610,0)));
@@ -157,7 +162,24 @@ void AStarterCharacter::PreparePlants() {
     Zend::Botany::FSurfaces Plants;
     // The second half indexes alternate woody forms. Retain the same fork
     // network for a saved plant across every stage, move, undo and reload.
-    FormKeys.SetNum(Zend::PlantCount*6);
+    FormKeys.SetNum((GroveForm+VarietyCount-GroveStart)*3);
+    for(int K=GroveStart;K<VarietyCount;++K){
+        const float H=Profiles[K].Height;
+        for(int S=0;S<3;++S){
+            const FString Key=TEXT("Plant:")+FString(UTF8_TO_TCHAR(GroveKeys[K-GroveStart]))
+                +(S==0?TEXT("Young"):S==1?TEXT("Developing"):TEXT(""))+TEXT("Leaf");
+            auto* B=GetBatch(Key);
+            if(!B)continue;
+            FormKeys[Looks[K].Parent*3+S].Add(Key);
+            const int Range=H<.28f?1090:H<.85f?1820:H<1.9f?2770:H<3.f?4170:13000;
+            B->SetCullDistances(0,S==2?Range:FMath::Min(Range,H>=3?(S?4950:2750):(S?2070:1040)));
+            B->SetWorldPositionOffsetDisableDistance(S==2?1320:710);
+            if(S<2)B->ShadowCacheInvalidationBehavior=EShadowCacheInvalidationBehavior::Rigid;
+            if(!S&&H<2)B->SetCastShadow(false);
+            B->SetAffectDistanceFieldLighting(false);
+            B->SetVisibleInRayTracing(false);
+        }
+    }
     for(int K=0;K<Zend::PlantCount;++K){
         const float H=Profiles[K].Height;
         // Small specimens are occluded by the rows in front at long range.
@@ -218,7 +240,7 @@ void AStarterCharacter::BeginPlay() {
     }else UE_LOG(LogTemp,Error,TEXT("Starter missing garden visibility pass"));
     Garden.New(!Test);FString Bytes;
     if((!Test||TestResume) && IFileManager::Get().FileExists(*SaveFile))ProtectSave=!FFileHelper::LoadFileToString(Bytes,*SaveFile)||!Zend::Starter::Decode(TCHAR_TO_UTF8(*Bytes),Garden.Current);
-    if(!Test&&!ProtectSave&&!Garden.Current.Terraces){Garden.InstallExhibition();Dirty=true;SaveTimer=1;}
+    if(!Test&&!ProtectSave&&!Garden.Current.Arboretum){Garden.InstallExhibition();Dirty=true;SaveTimer=1;}
     Environment=GetWorld()->SpawnActorDeferred<ASeasonPawn>(ASeasonPawn::StaticClass(),FTransform::Identity);Environment->EnvironmentOnly=true;UGameplayStatics::FinishSpawningActor(Environment,FTransform::Identity);
     BuildWorld();SetActorLocation(FVector(-750,-150,94));
     if(auto* PC=Cast<APlayerController>(GetController())){PC->SetControlRotation(FRotator(-15,0,0));PC->SetInputMode(FInputModeGameOnly());PC->bShowMouseCursor=false;PC->bEnableClickEvents=true;}
@@ -239,10 +261,11 @@ void AStarterCharacter::RenderPlants() {
         const auto& FormSize=Looks[P.Kind];
         const float Width=FormSize.Width*Fit*(1-P.Pruned*(Profiles[P.Kind].Layer>=2?.20f:.07f)),Height=FormSize.Height*(SolidCrop(P.Kind)?Fit:1.f)*(1-P.Pruned*.30f);
         const auto W=Growth.Weights(I);
+        const auto Habit=GrowthHabit(P.Kind);
         const float HabitSeed=FMath::Frac(P.UID*.61803398875);
         for(int S=0;S<3;++S)if(W[S]>.00001f){
             const float Size=Scale*Zend::GrowthMotion::FormScale(W[S]);
-            const FTransform Pose(FRotator(0,P.UID*137.5f,0),FVector(P.X,P.Y,PlantZ(P)),FVector(Width,Width,Height)*Size);
+            const FTransform Pose(FRotator(0,P.UID*137.5f,0),FVector(P.X,P.Y,PlantZ(P)),FVector(Width,Width*Habit.Depth,Height)*Size);
             const int Form=PlantForm(P);
             if(S==2&&ShootCount(P)&&!FormKeys[Form*3+S].IsEmpty())
                 ShootSlots.Add(P.UID,Groups.FindOrAdd(FormKeys[Form*3+S][0]).Poses.Num());
@@ -258,6 +281,8 @@ void AStarterCharacter::RenderPlants() {
                 Group.Values.Add(FormSize.Red);
                 Group.Values.Add(FormSize.Green);
                 Group.Values.Add(FormSize.Blue);
+                Group.Values.Add(Habit.Rise*Width);
+                Group.Values.Add(Habit.Length*Height);
             }
         }
         if(F<.52f && !P.Wild)Markers->AddInstance(FTransform(FRotator(0,0,-8),FVector(P.X-10,P.Y,PlantZ(P)+6),FVector(.02,.035,.12)));
@@ -424,7 +449,7 @@ FTransform AStarterCharacter::MaturePose(int I) const {
     const float Width=FormSize.Width*Fit*(1-P.Pruned*(Profiles[P.Kind].Layer>=2?.20f:.07f));
     const float Height=FormSize.Height*(SolidCrop(P.Kind)?Fit:1.f)*(1-P.Pruned*.30f);
     return FTransform(FRotator(0,P.UID*137.5f,0),FVector(P.X,P.Y,PlantZ(P)),
-        FVector(Width,Width,Height)*(1-std::min(2,P.Cuts)*.2f));
+        FVector(Width,Width*GrowthHabit(P.Kind).Depth,Height)*(1-std::min(2,P.Cuts)*.2f));
 }
 // The organ layers share one ordering. A hovering cursor only touches
 // the selected instance, leaving the rest of the garden batched.
@@ -448,6 +473,15 @@ void AStarterCharacter::Highlight(int UID,int Shoot,bool UpdateMask) {
 // Only build world-space segments when someone actually uses fine pruning.
 // RenderPlants invalidates them on growth, a move, a broad cut or an undo.
 // Snipping an individual shoot changes its bit only, never the plant pose.
+FVector AStarterCharacter::ShootPoint(int I,const float* Local,const FTransform& Pose) const {
+    const auto Habit=GrowthHabit(Garden.Current.Plants[I].Kind);
+    FVector Out=Pose.TransformPosition(FVector(Local[0],Local[1],Local[2]));
+    // Mirror the shared material's still-air arch so the target follows
+    // the variety, including after a broad cut and clearance adjustment.
+    const double Radius=std::hypot(Local[0],Local[1]);
+    Out.Z+=Habit.Rise*Pose.GetScale3D().X*Radius*FMath::Clamp(Local[2]*.052,0.,1.);
+    return Out;
+}
 void AStarterCharacter::CacheShoots(){
     PickPlants.Reset();PickStems.Reset();
     for(int I=0;I<int(Garden.Current.Plants.size());++I){
@@ -456,9 +490,9 @@ void AStarterCharacter::CacheShoots(){
         const FTransform Pose=MaturePose(I);
         const int First=PickStems.Num();
         FBox Box(ForceInit);
-        auto Point=[&](const float* V){return Pose.TransformPosition(FVector(V[0],V[1],V[2]));};
+        auto Point=[&](const float* V){return ShootPoint(I,V,Pose);};
         for(int J=0;J<ShootCount(P);++J){
-            const auto& S=Shoots[ShootOffset[PlantForm(P)]+J];
+            const auto& S=BranchLine(P,J);
             const FVector Root=Point(S.Base),Tip=Point(S.Tip);
             Box+=Root;Box+=Tip;
             PickStems.Add(FPickStem{Root,Tip,
@@ -684,7 +718,7 @@ bool AStarterCharacter::RestoreBackup() {
     }
     if(!FFileHelper::SaveStringToFile(Bytes,*(SaveFile+TEXT(".tmp")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)||!IFileManager::Get().Move(*SaveFile,*(SaveFile+TEXT(".tmp")),true))return false;
     Garden.Current=std::move(Restored);
-    if(!Bytes.StartsWith(TEXT("ZENDSTARTER 5 ")))Garden.InstallExhibition();
+    if(!Bytes.StartsWith(TEXT("ZENDSTARTER 6 ")))Garden.InstallExhibition();
     Garden.History.clear();ProtectSave=false;Cancel();Sync();RestorePose();Dirty=false;return true;
 }
 void AStarterCharacter::Tick(float Delta) {

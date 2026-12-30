@@ -1,8 +1,10 @@
 # Zend Garden · In Season
 
-A playable starter garden with four connected walks on 104 × 88 metres, built and tested with Unreal Engine 5.9. Grow two cosmos for Hazel, gather your first basket, then buy a chair and find somewhere peaceful to sit. Movement, planting, watering, harvesting and pruning follow the original Godot game, adapted to Unreal character collision and the new botanical models.
+A playable starter garden with connected garden walks on 104 × 124 metres, built and tested with Unreal Engine 5.9. Grow two cosmos for Hazel, gather your first basket, then buy a chair and find somewhere peaceful to sit. Movement, planting, watering, harvesting and pruning follow the original Godot game, adapted to Unreal character collision and the new botanical models.
 
-[Browse 100 new beds](Previews/Terraces/index.html) · [Garden walk](Previews/Terraces/Walk.mp4) · [Bare hands and pruning](Previews/Terraces/Pruning.mp4) · [Willow Water koi](Previews/Terraces/Koi.mp4) · [Planting terraces and hills](Previews/Terraces/Terraces.mp4) · [Field notes](Docs/Terraces.md)
+[Explore the final 82 beds and mountain films](Previews/Arboretum/index.html) · [All 302 original catalogue plants](Docs/HomePlants.md) · [Arboretum notes and testing](Docs/Arboretum.md)
+
+[Browse the earlier 100 beds](Previews/Terraces/index.html) · [Garden walk](Previews/Terraces/Walk.mp4) · [Bare hands and pruning](Previews/Terraces/Pruning.mp4) · [Willow Water koi](Previews/Terraces/Koi.mp4) · [Planting terraces and hills](Previews/Terraces/Terraces.mp4) · [Field notes](Docs/Terraces.md)
 
 [Watch all eight tool slots and six close cuts](Previews/CloseWork/index.html) · [Controls, films and test notes](Docs/CloseWork.md) · [Earlier lighting comparisons](Previews/Fieldwork/index.html)
 
@@ -18,7 +20,7 @@ Open **Tab → Shop** for the original 41 designs plus the cedar chair. The firs
 
 [Compare the old and new pond and orchard](Previews/Grove/index.html) · [Plant register and original catalogue coverage](Docs/HomePlants.md) · [Walks, save migration and HUD controls](Docs/StarterArea.md)
 
-Choose **Tab → Seeds → Details → Guide me to this bed** for directions to any of the 225 varieties. **Tab → Settings → HUD** cycles three layouts. The original centre connects to The Beginning, Willow Water, Fern Hollow and Sunrise Terrace. Each variety has three living specimens on a new save.
+Choose **Tab → Seeds → Details → Guide me to this bed** for directions to any of the 307 varieties. **Tab → Settings → HUD** cycles three layouts. The original centre connects to The Beginning, Willow Water, Fern Hollow and Sunrise Terrace. Cedar Walk and Palm Walk extend beyond the old end fences. Each variety has three living specimens on a new save.
 
 ![Willow Water in the playable garden](Previews/Grove/WillowWater.jpg)
 
@@ -96,7 +98,7 @@ After a successful twenty-view run, build the labelled JPEG sheets and local int
 | 1–9 | Walk, plant, water, prune, gather, move, remove/pack, rake, hoe. |
 | Left mouse | Use the selected tool. Hold to plant, water, gather, rake or hoe. |
 | Tab / Escape | Garden book: seeds, shop, basket, guide, settings and stored plants. Escape cancels a placement first. |
-| [ / ] | Choose among 225 seeds or adjust pruning width. |
+| [ / ] | Choose among 307 seeds or adjust pruning width. |
 | 4 then R | Toggle between broad pruning and a single highlighted shoot. Click to cut. Z undoes one action. |
 | V / N | Change camera view / toggle bare hands. Both choices are also in Settings. |
 | L | Target all layers/objects, groundcover, flowers or shrubs. |
@@ -111,7 +113,7 @@ After a successful twenty-view run, build the labelled JPEG sheets and local int
 
 Water reserves, stress, site and season determine maturity using the Godot care rules. Gather mature plants to fill the basket and leave them to regrow. Broad pruning also gathers ripe produce and relieves stress. Three cuts clear plants outside beds, while plants in beds recover. Smooth growth scales solid forms from the root over six seconds. Resting plants display one form, including at fractional ages. Native spatial antialiasing avoids temporal trails. Settings can make the transitions instant without changing plant state.
 
-Individual cuts work on all 225 mature varieties, including wild specimens. They shape the plant without harvesting it. Hold **Alt** in single-shoot mode to slide the cut along the selected axis. The gold section is removed. A second cut can shorten the remainder. Keep at least one shoot. Cuts persist on the mature form across saves and subsequent harvests.
+Individual cuts work on all 307 mature varieties, including wild specimens. They shape the plant without harvesting it. Hold **Alt** in single-shoot mode to slide the cut along the selected axis. The gold section is removed. A second cut can shorten the remainder. Keep at least one shoot. Cuts persist on the mature form across saves and subsequent harvests.
 
 The starter writes `Saved/SaveGames/Starter.plot` and its `.bak` backup. It stores growth, care, inventory, furniture, terrain, upgrades, settings and player position. Invalid existing files are protected from overwrite; Settings can restore the previous valid save while retaining the replaced file. Godot saves are never opened. The earlier `InSeason.plot` remains available with `./garden.sh play -ZendLegacy`; its visual-study controls and accelerated growth are separate from the starter.
 
@@ -124,7 +126,7 @@ MESA_VK_DEVICE_SELECT=10de:2c05 \
   '-ExecCmds=r.ScreenPercentage 100,r.VSync 0,t.MaxFPS 60'
 ```
 
-This exercises a disposable garden and records 406 game screenshots, then starts Unreal again to verify reload and capture a resume view. For a shorter 720p check of six journal pages, the tool table, pond and two matched camera pans, use `./garden.sh journal-test -RenderOffScreen` with the same environment. The pan report requires Pillow and NumPy. See the [starter test report](Previews/Starter.md) and [scope and Godot mapping](Docs/StarterArea.md). The full world, progression, companions, breeding, irrigation and Challenge Garden remain future work.
+This exercises a disposable garden and records 488 game screenshots, then starts Unreal again to verify reload and capture a resume view. For a shorter 720p check of six journal pages, the tool table, pond and two matched camera pans, use `./garden.sh journal-test -RenderOffScreen` with the same environment. The pan report requires Pillow and NumPy. See the [starter test report](Previews/Starter.md) and [scope and Godot mapping](Docs/StarterArea.md). The full world, progression, companions, breeding, irrigation and Challenge Garden remain future work.
 
 ### Orchard and pond review
 
@@ -154,7 +156,7 @@ Use `node Authoring/Tools/grow_stages.mjs /path/to/ProcThreeTree --trees-only` t
 The source meshes and photos are included. The launcher imports the workshop after pond water is available. Use these steps only to change the authored designs.
 
 * Run `python3 Authoring/Tools/furniture.py` to rebuild assemblies, the append-only shop entries and their mesh lookup. Dimensions are in metres. Preserve the order in `sizes` when extending a saved catalogue.
-* Run `python3 Authoring/Tools/highlands.py` after the base scenery scripts. This replaces three ridge meshes and populates the slopes with five instanced crown profiles baked from ProcThreeTree stands using NumPy, SciPy and Pillow. Then run `python3 Authoring/Tools/ground_layers.py` to build the lighter tree stands and the near-lawn details.
+* Run `python3 Authoring/Tools/highlands.py` after the base scenery scripts. This replaces three ridge meshes and populates the slopes with five instanced crown profiles baked from ProcThreeTree stands using NumPy, SciPy and Pillow. Then run `python3 Authoring/Tools/ground_layers.py` to build the lighter tree stands and the near-lawn details. Finish with `python3 Authoring/Tools/alpine.py` for the current cliffs, ridge materials and treeline.
 * After regenerating the ProcThreeTree stage meshes and metadata, run `python3 Authoring/Tools/organ_detail.py`, then `python3 Authoring/Tools/botanical_detail.py`, `node Authoring/Tools/crown_variants.mjs /path/to/ProcThreeTree`, `python3 Authoring/Tools/petal_edges.py`, `python3 Authoring/Tools/corollas.py` and `python3 Tools/starter_catalogue.py`. This pass uses NumPy, SciPy and Pillow. It refines the fruit skins and opens up four kinds of flowering shrub. Each processed stage records its detail count and a local camera target in `growth.json`.
 * Finish the landscape with `python3 Authoring/Tools/alpine.py`, `python3 Authoring/Tools/meadow.py` and `python3 Authoring/Tools/cloudbank.py`. See [source dependencies and replay instructions](Docs/Sanctuary.md).
 * Run `python3 Authoring/Tools/shoots.py` after regenerating plants and crowns. Run `python3 Authoring/Tools/hand_tools.py` to rebuild the first-person kit including the gloves and sleeves.

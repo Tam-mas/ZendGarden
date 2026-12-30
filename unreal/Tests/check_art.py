@@ -1,6 +1,6 @@
 """Validate the exact layout, zlib streams, material inputs and imported assets."""
 from pathlib import Path
-import array
+import numpy as np
 import ast
 import json
 import math
@@ -48,6 +48,9 @@ if '--workshop-imported' in sys.argv:
         assert (root/'Content/InSeason'/(name+'.uasset')).stat().st_size>0,name
     sys.exit(0)
 botany=json.loads((root/'Content/Garden/botany.json').read_text())
+grove=json.loads((root/'Content/Garden/arboretum.json').read_text())
+assert len(grove)==82
+botany.update({mesh:'Grove' for plant in grove for mesh in plant['meshes']})
 if '--botany-imported' in sys.argv:
     names=['SM_'+k for k in botany]+['M_'+m for m in set(botany.values())|{'LivingLeaf','LivingWood'}]
     for name in names:
@@ -84,10 +87,11 @@ for key,material in surfaces.items():
     n,count = struct.unpack_from('<II',raw)
     assert 8+44*n+4*count == len(raw) == struct.unpack_from('<I',data)[0] <= 128*1024*1024
     assert n and count and count%3 == 0
-    indices = array.array('I',raw[8+44*n:])
-    if sys.byteorder == 'big':
-        indices.byteswap()
-    assert max(indices) < n, key
+    indices=np.frombuffer(raw,'<u4',count,8+44*n).reshape(-1,3)
+    assert indices.max()<n,key
+    if key.startswith('Grove'):
+        points=np.frombuffer(raw,'<f4',n*11,8).reshape(n,11)
+        assert np.isfinite(points).all() and np.allclose(np.linalg.norm(points[:,3:6],axis=1),1,atol=.001),key
     if key.startswith('CraftWear'):
         # A weight seam would leave stitching floating off the moving glove.
         assert material=='Canvas' and count//3<30000
@@ -103,10 +107,10 @@ for key,material in surfaces.items():
         membership=zlib.decompress(tags.read_bytes())
         assert len(membership)==n and 0<max(membership)<=28,key
         # A triangle crossing a shoot boundary would tear under a cut.
-        for i in range(0,count,3):
-            assert membership[indices[i]]==membership[indices[i+1]]==membership[indices[i+2]],key
+        slots=np.frombuffer(membership,np.uint8)[indices]
+        assert np.all(slots==slots[:,:1]),key
     total += count//3
-    if material not in {'Plumage','Pine','Glow','Ripple','Turf','PondWater','Metal','Glass','Canvas','Silk','AppleSkin','PearSkin','LemonSkin'}:
+    if material not in {'Plumage','Pine','Glow','Ripple','Turf','PondWater','Metal','Glass','Canvas','Grove','Silk','AppleSkin','PearSkin','LemonSkin'}:
         for suffix in ['Color','Normal']:
             texture=art/(material+suffix+'.png')
             assert texture.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n',texture
@@ -154,7 +158,7 @@ for plant in growth['plants']:
                 del mesh
         if plant['id']=='Rose':
             assert stage['roseSpirals']==7
-        vertices=list(struct.iter_unpack('<11f',raw[8:8+44*n]))
+        vertices=np.frombuffer(raw,'<f4',n*11,8).reshape(n,11)
         # Sculpted blades should have unit-length normals. The two ends of
         # each succulent ring meet in space but sample different UVs.
         if 'corolla' in stage:
@@ -170,9 +174,9 @@ for plant in growth['plants']:
                 for end in range(start+w*h,n+1,w*h):
                     for i in range(end-3*w,end):
                         assert sum(a*b for a,b in zip(vertices[i][3:6],vertices[i-w][3:6]))>=0,key
-            assert all(.97<sum(x*x for x in v[3:6])<1.03 for v in vertices),key
+            assert np.all(abs((vertices[:,3:6]**2).sum(axis=1)-1)<.03),key
         if 'sculpture' in stage:
-            assert all(.97 < sum(x*x for x in v[3:6]) < 1.03 for v in vertices),key
+            assert np.all(abs((vertices[:,3:6]**2).sum(axis=1)-1)<.03),key
             for style,num in stage['sculpture']['organs'].items():
                 if style not in ('jade','rosette','wax','aloe'):
                     continue
@@ -181,10 +185,10 @@ for plant in growth['plants']:
                 assert start>=0,key
                 for at in range(start,n,w):
                     a,b=vertices[at],vertices[at+w-1]
-                    assert a[:6]==b[:6] and a[8:]==b[8:],key
+                    assert np.array_equal(a[:6],b[:6]) and np.array_equal(a[8:],b[8:]),key
         for axis in range(3):
-            assert abs(min(v[axis] for v in vertices)-stage['bounds']['min'][axis])<.0001,key
-            assert abs(max(v[axis] for v in vertices)-stage['bounds']['max'][axis])<.0001,key
+            assert abs(vertices[:,axis].min()-stage['bounds']['min'][axis])<.0001,key
+            assert abs(vertices[:,axis].max()-stage['bounds']['max'][axis])<.0001,key
 flower_forms=[p for p in growth['plants'] if 'corolla' in p['stages'][2]]
 assert len(flower_forms)==31
 assert len({p['stages'][2]['corolla']['style'] for p in flower_forms})==11
@@ -236,11 +240,11 @@ rectangles = [[float(n) for n in r] for r in re.findall(r'Inside\(X,Y,(-?\d+),(-
 assert rectangles == starter_lawn['areas_cm'], 'Regenerate starter_lawn.py after changing the work areas'
 
 # Original-photo provenance, shrub stems, and continuous surroundings are part of the build.
-assert len(interface['plants'])==225 and len(interface['textures'])==248
+assert len(interface['plants'])==307 and len(interface['textures'])==330
 assert sum(p['godot_id']<0 for p in interface['plants'])==4
 profiles=json.loads((root/'Docs/StarterCatalogue.json').read_text())
 assert len(profiles)==len(interface['plants'])
-assert len({p['godot_id'] for p in profiles if p['godot_id']>=0})==220
+assert len({p['godot_id'] for p in profiles if p['godot_id']>=0})==302
 assert len({p['category'] for p in interface['plants'][125:]})==8
 for k,(p,care) in enumerate(zip(interface['plants'],profiles)):
     assert p['id']==k and care['godot_id']==p['godot_id'] and care['id']==p['key']
@@ -250,7 +254,16 @@ for k,(p,care) in enumerate(zip(interface['plants'],profiles)):
 for name in ('WearBareGrip','WearBareShears','WearBareSleeve','Portrait','Apron','Arm','Calf','Boot',
              'Thigh','Koi0','Koi1','Koi2'):
     assert workshop['surfaces']['Craft'+name+'Canvas']=='Canvas'
-print('Passed the 100 new bed profiles, eight categories, character wardrobe and koi.')
+grove_header=(root/'Source/ZendGarden/GroveShoots.h').read_text()
+ends=list(map(int,grove_header.split('GroveOffset[]={')[1].split('}')[0].split(',')))
+assert len(ends)==83 and ends[0]==0 and ends[-1]==grove_header.count('\n{{')
+for i,spec in enumerate(grove,225):
+    assert len(spec['meshes'])==3 and spec['id']==profiles[i]['id']
+    assert spec['height']==profiles[i]['height'] and spec['godot_id']==profiles[i]['godot_id']
+    slots=set(zlib.decompress((root/'Authoring/Shoots'/(spec['meshes'][-1]+'.shoot')).read_bytes()))
+    assert slots-{0}==set(range(1,1+ends[i-224]-ends[i-225])),spec['id']
+    assert len({(art/(m+'.zmesh')).read_bytes() for m in spec['meshes']})==3
+print('Passed the 182 new bed profiles, eight categories, character wardrobe and koi.')
 for key in interface['textures']:
     assert (root/'Authoring/Interface'/(key+'.png')).read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
 for plant in growth['plants']:

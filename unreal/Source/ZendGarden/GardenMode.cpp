@@ -192,7 +192,11 @@ bool ASeasonPawn::Build()
                     if(!B)return false;
                     Beds.Add(Piece,B);
                 }
-                Groups.FindOrAdd(Piece).Emplace(FRotator(0,-Row[5]->AsNumber(),0),Position(Row),FVector(Row[4]->AsNumber()));
+                FVector PieceScale(Row[4]->AsNumber());
+                // The metre-based 104 x 88 m ground exchanges X and Y on import.
+                if(EnvironmentOnly&&Key==TEXT("Earth"))
+                    PieceScale*=FVector(Zend::Starter::HalfWidth/4400,Zend::Starter::HalfDepth/5200,1);
+                Groups.FindOrAdd(Piece).Emplace(FRotator(0,-Row[5]->AsNumber(),0),Position(Row),PieceScale);
             }
         }
         if (Key==TEXT("Glow"))
@@ -209,8 +213,8 @@ bool ASeasonPawn::Build()
         const auto& R=Value->AsArray();const FString Key=R[0]->AsString();
         FVector At=Position(R),Scale(R[4]->AsNumber());
         // Move the foothills and their tree roots together beyond the new fence.
-        if(EnvironmentOnly&&Key==TEXT("Valley0"))Scale*=FVector(3,3,1);
-        if(EnvironmentOnly&&Key.StartsWith(TEXT("Distant")))At*=FVector(3,3,1);
+        if(EnvironmentOnly&&Key==TEXT("Valley0"))Scale*=FVector(3,4.2,1);
+        if(EnvironmentOnly&&Key.StartsWith(TEXT("Distant")))At*=FVector(3,4.2,1);
         Groups.FindOrAdd(Key).Emplace(FRotator(0,-R[5]->AsNumber(),0),At,Scale);
     }
     if(EnvironmentOnly){
@@ -261,7 +265,7 @@ bool ASeasonPawn::Build()
         }
         // All random choices precede masking so a moved chair only changes its own patch.
         FRandomStream R(963);
-        for(int J=-110;J<110;++J)for(int I=-130;I<130;++I){
+        for(int J=-155;J<155;++J)for(int I=-130;I<130;++I){
             const float X=I*40+R.FRandRange(3,37),Y=J*40+R.FRandRange(3,37);
             const float Lush=.5f+.23f*FMath::Sin(.015f*X+.01f*Y)+.16f*FMath::Cos(.027f*Y)+R.FRandRange(-.16f,.16f);
             const float Size=R.FRandRange(.72f,1.08f),Yaw=R.FRandRange(0,360);
@@ -599,7 +603,10 @@ void ASeasonPawn::Sky()
             if(P.Rain)Tint*=FLinearColor(.64f,.70f,.64f);
             else if(P.Season==3)Tint=FLinearColor(.89f,.88f,.86f);
         }
-        if(Key==TEXT("M_Ridge"))Tint=Late?FLinearColor(.95f,.93f,1.13f):FLinearColor(.85f,.936f,1.05f);
+        if(Key==TEXT("M_Ridge")){
+            M->SetScalarParameterValue(TEXT("Roughness"),.91f);
+            Tint=Late?FLinearColor(.78f,.74f,.86f):FLinearColor(.57f,.62f,.71f);
+        }
         if(Key==TEXT("M_HillsideLeaf"))Tint=P.Season==2?FLinearColor(1.1f,.91f,.6f):FLinearColor(.74f,.89f,.91f);
         if(Key==TEXT("M_Distant2Leaf")&&P.Season==2)Tint=FLinearColor(1.8f,1.1f,.34f);
         if (Key==TEXT("M_Meadow") || Key==TEXT("M_Turf") || Key==TEXT("M_GrassLeaf"))

@@ -9,6 +9,24 @@ folder=Path(sys.argv[1])
 log=(folder/'engine.log').read_text()
 check_engine(log)
 assert not re.search('Starter FAIL|Fatal error|Ensure condition failed|Default Material will be used',log)
+if 'Arboretum beds complete.' in log:
+    assert 'Arboretum beds complete. 82 screenshots, 0 failures.' in log
+    assert log.count('Starter PASS: Young, developing and mature specimens in the right bed')==82
+    for k in range(225,307):
+        assert read_frame(folder/f'HomeBed{k:03d}.png',verbose=False)[0]==(1600,900)
+    print('Verified three stages in all 82 new beds.')
+    sys.exit()
+if 'Arboretum tour complete.' in log:
+    assert 'Arboretum tour complete. 768 screenshots, 0 failures.' in log
+    for start in range(0,768,48):
+        frames=set()
+        for i in range(start,start+48):
+            path=folder/f'Study{i:03d}.png'
+            assert read_frame(path,verbose=False)[0]==(1600,900)
+            frames.add(sha256(path.read_bytes()).digest())
+        assert len(frames)>=46
+    print('Arboretum tour passed with 768 rendered frames.')
+    sys.exit()
 if 'Garden tour complete.' in log:
     assert re.search(r'Garden tour complete. (\d+) checks, 696 screenshots, 0 failures.',log)
     for name,number in [('Walk',120),('Harvest',192),('Branch',84),('Stream',120),('Terrace',180)]:
@@ -22,9 +40,9 @@ if 'Garden tour complete.' in log:
     sys.exit()
 if '-ZendCloseWork' in sys.argv:
     summary=re.search(r'Close work complete. (\d+) checks, 744 screenshots, 0 failures.',log)
-    assert summary and int(summary[1])>=225*4
-    for label,count in [('Catalogue selection',225),('Catalogue snip',225),
-                        ('Do not pick the removed organ',225),('Portrait cut',6),
+    assert summary and int(summary[1])>=307*4
+    for label,count in [('Catalogue selection',307),('Catalogue snip',307),
+                        ('Do not pick the removed organ',307),('Portrait cut',6),
                         ('Held the intended tool',8),('Wrist stays in cuff',10)]:
         assert log.count('Starter PASS: '+label)==count,label
     for name,number in [('Gear',384),('Snip',360)]:
@@ -34,7 +52,7 @@ if '-ZendCloseWork' in sys.argv:
             assert read_frame(path,verbose=False)[0]==(1600,900)
             hashes.add(sha256(path.read_bytes()).digest())
         assert len(hashes)>.9*number,(name,len(hashes))
-    print(f'Close work passed with {summary[1]} checks, 225 species and 744 frames.')
+    print(f'Close work passed with {summary[1]} checks, 307 species and 744 frames.')
     sys.exit()
 summary=re.search(r'Hand tools complete. (\d+) checks, 156 screenshots, 0 failures.',log)
 assert summary and int(summary[1])>=25

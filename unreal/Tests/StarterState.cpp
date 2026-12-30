@@ -61,9 +61,9 @@ int main() {
     assert(Twig.Snip(2,0,195)&&Twig.Snip(2,1,95)&&Twig.Snip(2,0,83));
     assert(!Twig.Snip(2,0,84)&&!Twig.Snip(2,1,255)&&!Twig.Snip(2,0,-3));
     Twig.Current.Bare=Twig.Current.ThirdPerson=true;
-    for(int Slot:{125,128,191,192,224})Twig.Current.ToggleFavourite(Slot);
+    for(int Slot:{125,128,191,192,224,225,255,256,306})Twig.Current.ToggleFavourite(Slot);
     assert(Decode(Encode(Twig.Current),Reload)&&Reload.Bare&&Reload.ThirdPerson);
-    for(int Slot:{125,128,191,192,224})assert(Reload.Favourite(Slot));
+    for(int Slot:{125,128,191,192,224,225,255,256,306})assert(Reload.Favourite(Slot));
     assert(Reload.Plants[1].Stops[0]==83&&Reload.Plants[1].Stops[1]==95);
     assert(Twig.Undo()&&Twig.Current.Plants[1].Stops[0]==195);
     Plant Packed;
@@ -155,8 +155,8 @@ int main() {
     for(int I=0;I<40;++I){G.Morning();}
     assert(G.History.size()==32);
     // The collection is made of normal living plants, with three stable stages per species.
-    assert(!StaticClear(600,-960)&&!StaticClear(NAN,0)&&StaticClear(2001,0)&&StaticClear(0,1601)&&!StaticClear(5200,0)&&!StaticClear(0,4400)&&StaticClear(-1800,0));
-    for(int Y=-4400;Y<=4400;Y+=53)for(int X=-5200;X<=5200;X+=68){
+    assert(!StaticClear(600,-960)&&!StaticClear(NAN,0)&&StaticClear(2001,0)&&StaticClear(0,1601)&&!StaticClear(5200,0)&&StaticClear(0,4400)&&!StaticClear(0,6200)&&StaticClear(-1800,0));
+    for(int Y=-6200;Y<=6200;Y+=53)for(int X=-5200;X<=5200;X+=68){
         int First=-1;
         for(int N=0;N<ExhibitCount+3;++N){
             const auto B=Bed(N);
@@ -169,8 +169,16 @@ int main() {
         }
         assert(BedIndex(X,Y)==First);
     }
-    assert(BedIndex(NAN,0)==-1);
-    Garden Collection;Collection.New();assert(Collection.Current.Plants.size()==678);
+    assert(BedIndex(NAN,0)==-1&&BedIndex(0,INFINITY)==-1);
+    for(int K=0;K<VarietyCount;++K){
+        const auto H=GrowthHabit(K);
+        assert(H.Depth>0&&H.Depth<=1&&std::isfinite(H.Rise)&&std::abs(H.Length)<3);
+        if(K>=GroveStart){
+            assert(Looks[K].Parent==GroveForm+K-GroveStart);
+            assert(Profiles[K].GodotID>=0);
+        }
+    }
+    Garden Collection;Collection.New();assert(Collection.Current.Plants.size()==924);
     const auto CollectionSave=Encode(Collection.Current);Collection.InstallExhibition();assert(Encode(Collection.Current)==CollectionSave);
     assert(Decode(CollectionSave,Copy)&&Encode(Copy)==CollectionSave);
     for(int I=0;I<ExhibitCount;++I){const auto B=Exhibit(I);assert(StaticClear(B.X,B.Y));
@@ -179,7 +187,7 @@ int main() {
     }
     Collection.Current.Favourites=(uint64_t(1)<<44)|1;Collection.Current.Wind=false;Collection.Current.Recent={44,25,0,-1,-1};
     assert(Decode(Encode(Collection.Current),Copy)&&Copy.Favourites==Collection.Current.Favourites&&!Copy.Wind&&Copy.Recent==Collection.Current.Recent);
-    auto Invalid=Collection.Current;Invalid.Recent={1,1,-1,-1,-1};assert(!Decode(Encode(Invalid),Copy));Invalid=Collection.Current;Invalid.FourthFavourites=uint64_t(1)<<33;assert(!Decode(Encode(Invalid),Copy));
+    auto Invalid=Collection.Current;Invalid.Recent={1,1,-1,-1,-1};assert(!Decode(Encode(Invalid),Copy));Invalid=Collection.Current;Invalid.FifthFavourites=uint64_t(1)<<51;assert(!Decode(Encode(Invalid),Copy));
     // Every category can be planted, grown, collected and saved outside the old boundary.
     for(int K=0;K<VarietyCount;++K){
         Garden Patch;
@@ -226,12 +234,12 @@ int main() {
     V2+="1 0 0 0 0\n1 1 0 500 100 2 0 0 0 0 0 0\n";
     assert(Decode(V2,Copy)&&Copy.Favourite(2)&&Copy.Basket[44]==2);
     Garden Upgraded;Upgraded.Current=Copy;Upgraded.InstallExhibition();Upgraded.InstallExhibition();
-    assert(Upgraded.Current.Plants.size()==616&&Upgraded.Current.Plants[0].UID==1&&Upgraded.Current.Props.size()==27);
+    assert(Upgraded.Current.Plants.size()==862&&Upgraded.Current.Plants[0].UID==1&&Upgraded.Current.Props.size()==27);
     assert(Decode(Encode(Upgraded.Current),Copy)&&Copy.Day==12);
     // A real version-one fixture has exactly 25 basket entries and no interface extension.
     Garden Legacy;Legacy.New(false);std::istringstream Lines(Encode(Legacy.Current));std::string Line,Old;
     std::getline(Lines,Line);
-    for(int I=0;I<5;++I)Line.resize(Line.rfind(' '));
+    for(int I=0;I<7;++I)Line.resize(Line.rfind(' '));
     std::string Third=Line+"\n";
     Third[12]='3';
     std::istringstream Words(Line);std::string Word;int N=0;while(Words>>Word){if(N==1)Word="1";if(N<16)Old+=Word+" ";++N;}Old+="\n";
@@ -243,7 +251,7 @@ int main() {
         Old+=Line+"\n";Third+=Line+"\n";++Row;
     }
     assert(Decode(Third,Copy)&&Encode(Copy)==Encode(Legacy.Current));
-    assert(Decode(Old,Copy)&&Copy.Plants.size()==3&&!Copy.ExhibitionInstalled&&Copy.Wind);Legacy.Current=Copy;Legacy.InstallExhibition();assert(Legacy.Current.Plants.size()==678&&Legacy.Current.Props.size()==28);
+    assert(Decode(Old,Copy)&&Copy.Plants.size()==3&&!Copy.ExhibitionInstalled&&Copy.Wind);Legacy.Current=Copy;Legacy.InstallExhibition();assert(Legacy.Current.Plants.size()==924&&Legacy.Current.Props.size()==28);
     // Simulate opening a populated v4 garden with a previous whole cut.
     std::istringstream ThirdFormat(Third);
     std::string V4;
@@ -256,8 +264,15 @@ int main() {
     assert(Decode(V4,Copy)&&Copy.Plants.front().Trim==1);
     Copy.HomeInstalled=true;Copy.ExhibitionInstalled=true;
     Garden Prior;Prior.Current=Copy;Prior.InstallExhibition();Prior.InstallExhibition();
-    assert(Prior.Current.Plants.size()==303&&Prior.Current.Props.size()==Copy.Props.size()&&Prior.Current.Plants.front().Trim==1);
+    assert(Prior.Current.Plants.size()==549&&Prior.Current.Props.size()==Copy.Props.size()&&Prior.Current.Plants.front().Trim==1);
     assert(Decode(Encode(Prior.Current),Copy)&&Copy.Terraces);
+    std::string V5="ZENDSTARTER 5 6 71 2 0 0 0 0 0 0 .12 0 0 0 0 0 1 1 -1 -1 -1 -1 -1 0 1 0 4294967296 1 1 0\n";
+    for(int I=0;I<246;++I)V5+=I==229?"7 ":"0 ";
+    V5+="1 0 0 0 0\n1 224 0 500 100 2 0 0 0 0 0 0 0 1 57 0\n";
+    assert(Decode(V5,Copy)&&Copy.Favourite(224)&&Copy.Basket[224]==7&&!Copy.Arboretum);
+    Prior.Current=Copy;Prior.InstallExhibition();Prior.InstallExhibition();
+    assert(Prior.Current.Plants.size()==247&&Prior.Current.Plants.front().Stops[0]==57);
+    assert(Decode(Encode(Prior.Current),Copy)&&Copy.Arboretum&&Copy.Favourite(224)&&!Copy.Favourite(256));
     Garden Room;
     assert(!Room.CanPlant(1,-620,-390)); // sun sign
     assert(!Room.CanPlant(0,-495,-517)); // rail
@@ -284,7 +299,7 @@ int main() {
         assert(Spec.Clearance>0 && Spec.Clearance<=Spec.Crown);
         if(Spec.Layer!=3 && P.Kind!=89)continue;
         if(P.Kind>=Zend::PlantCount){
-            assert(Spec.Height>2 && Spec.Height<16 && Grove.Fit(P.Kind,P.X,P.Y,P.Container,P.UID)>.55f);
+            assert(Spec.Height>(Spec.GodotID==263?1.35f:2.f) && Spec.Height<16 && Grove.Fit(P.Kind,P.X,P.Y,P.Container,P.UID)>.55f);
             continue;
         }
         assert(Grove.Fit(P.Kind,P.X,P.Y,P.Container,P.UID)==1.f);

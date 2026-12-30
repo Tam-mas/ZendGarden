@@ -1,14 +1,16 @@
 #pragma once
 #include "GardenState.h"
 #include "StarterCatalogue.h"
-#include "Shoots.h"
+#include "GroveShoots.h"
 #include <string>
 namespace Zend::Starter {
 inline bool Finite(float V) { return std::isfinite(V); }
 inline bool Inside(float X,float Y,float A,float B,float C,float D) { return X>=A && X<=B && Y>=C && Y<=D; }
 struct ExhibitBed { float X,Y,Width,Depth; };
 inline constexpr int NewSpeciesStart=25,InnerCount=20,ExhibitCount=VarietyCount;
-inline constexpr float HalfWidth=5200,HalfDepth=4400;
+inline constexpr float HalfWidth=5200,HalfDepth=6200;
+inline constexpr int GroveStart=225,GroveForm=2*PlantCount;
+static_assert(VarietyCount-GroveStart==std::size(GroveKeys));
 inline constexpr int ObjectLimit=160;
 inline int ExhibitKind(int I) {
     if(I>=PlantCount)return I;
@@ -25,6 +27,8 @@ inline int ExhibitKind(int I) {
     return 17+N-97;
 }
 inline const char* District(float X,float Y) {
+    if(Y < -4400)return "Cedar Walk";
+    if(Y > 4400)return "Palm Walk";
     if(Y < -1800)return "Sunrise Terrace";
     if(Y > 1800)return "The Beginning";
     if(X < -2120)return "Fern Hollow";
@@ -44,17 +48,33 @@ inline int TerraceSlot(int I){
             Table[From]=To;
             Table[To]=From;
         }
+        // Four rows, each with nine trees at 9.4 m spacing. Narrower
+        // understory beds occupy the spaces in between and the two ends.
+        int Tall=0,Low=0;
+        for(int K=GroveStart;K<VarietyCount;++K){
+            const bool Tree=Profiles[K].Layer==3;
+            while(Low%21>=2&&Low%21<=18&&(Low%21)%2==0)++Low;
+            const int Cell=Tree?(Tall/9)*21+2+2*(Tall%9):Low++;
+            if(Tree)++Tall;
+            Table[K-PlantCount]=GroveStart-PlantCount+Cell;
+        }
         return Table;
     }();
     return Slots[I-PlantCount];
 }
 inline int FaceSide(int I){
+    if(I>=GroveStart){const int Row=(TerraceSlot(I)-100)/21;return (Row==0||Row==3)?-1:1;}
     if(I>=PlantCount)return TerraceSlot(I)<50?1:-1;
     if(I<InnerCount)return I<5||I>=15?-1:1;
     if(I<86)return I<53?1:-1;
     return (I<107?(I-86)%7:(I-107)%6)<3?1:-1;
 }
 inline ExhibitBed Exhibit(int I) {
+    if(I>=GroveStart){
+        const int J=TerraceSlot(I)-100,Row=J/21;
+        const bool Tree=Profiles[I].Layer==3;
+        return {470.f*(J%21-10),(Row<2?-1.f:1.f)*(4780+Row%2*930),Tree?422.f:316.f,Tree?285.f:196.f};
+    }
     if(I>=PlantCount){
         // Leave the cross walks open and give trees more clearance at the sign.
         const int J=TerraceSlot(I), Col=J%25-12;
@@ -84,27 +104,37 @@ inline ExhibitBed Bed(int I) {
 // Build a conservative grid once. A lawn rebuild makes tens of thousands
 // of queries. Include the full 4 m clearance envelope as well as each bed.
 struct BedGrid {
-    static constexpr int Columns=27,Rows=23;
-    std::array<std::vector<int>,Columns*Rows> Cells;
+    static constexpr int Columns=27,Rows=32;
+    std::array<std::vector<int>,Columns*Rows> Cells,Roots;
+    std::array<ExhibitBed,ExhibitCount+3> Bounds;
     static int Col(float X){return int(std::clamp((X+HalfWidth)/400.f,0.f,float(Columns-1)));}
     static int Row(float Y){return int(std::clamp((Y+HalfDepth)/400.f,0.f,float(Rows-1)));}
     BedGrid(){
         for(int I=0;I<ExhibitCount+3;++I){
-            const auto B=Bed(I);
+            const auto B=Bounds[I]=Bed(I);
+            for(int Y=Row(B.Y-B.Depth/2);Y<=Row(B.Y+B.Depth/2);++Y)
+                for(int X=Col(B.X-B.Width/2);X<=Col(B.X+B.Width/2);++X)
+                    Roots[Y*Columns+X].push_back(I);
             for(int Y=Row(B.Y-B.Depth/2-400);Y<=Row(B.Y+B.Depth/2+400);++Y)
                 for(int X=Col(B.X-B.Width/2-400);X<=Col(B.X+B.Width/2+400);++X)
                     Cells[Y*Columns+X].push_back(I);
         }
     }
 };
-inline const std::vector<int>& NearbyBeds(float X,float Y){
+inline const BedGrid& GardenGrid(){
     static const BedGrid Index;
+    return Index;
+}
+inline int CellAt(float X,float Y){return BedGrid::Row(Y)*BedGrid::Columns+BedGrid::Col(X);}
+inline const std::vector<int>& NearbyBeds(float X,float Y){
     static const std::vector<int> Empty;
     if(!Finite(X)||!Finite(Y))return Empty;
-    return Index.Cells[BedGrid::Row(Y)*BedGrid::Columns+BedGrid::Col(X)];
+    return GardenGrid().Cells[CellAt(X,Y)];
 }
 inline int BedIndex(float X,float Y) {
-    for(int I:NearbyBeds(X,Y)){const auto B=Bed(I);if(std::abs(X-B.X)<=B.Width/2&&std::abs(Y-B.Y)<=B.Depth/2)return I;}
+    if(!Finite(X)||!Finite(Y))return -1;
+    const auto& Index=GardenGrid();
+    for(int I:Index.Roots[CellAt(X,Y)]){const auto& B=Index.Bounds[I];if(std::abs(X-B.X)<=B.Width/2&&std::abs(Y-B.Y)<=B.Depth/2)return I;}
     return -1;
 }
 inline float BoxGap(float X,float Y,float CX,float CY,float RX,float RY) {
@@ -115,7 +145,7 @@ struct Clearance { float Rail=10000,Sign=10000; };
 inline Clearance BedGap(float X,float Y) {
     Clearance Gap;
     for(int I:NearbyBeds(X,Y)){
-        const auto B=Bed(I);const float U=X-B.X,V=Y-B.Y;
+        const auto& B=GardenGrid().Bounds[I];const float U=X-B.X,V=Y-B.Y;
         const float A=std::abs(U)-B.Width/2,D=std::abs(V)-B.Depth/2;
         if(A>400||D>400)continue;
         const float Edge=std::max(A,D);
@@ -143,7 +173,7 @@ inline bool StaticClear(float X,float Y,float Margin=0) {
         const float A=X+DX,B=Y+DY;
         if(Inside(A,B,4800,4900,530,770)||Inside(A,B,4800,4900,1330,1570))return false;
         for(const auto& Lamp:FixedLamps)if(Distance2(A,B,Lamp[0],Lamp[1])<25*25)return false;
-        if (std::abs(A)>HalfWidth-45 || std::abs(B)>HalfDepth-45 || !Zend::Open(A,B,HalfWidth-45) || Inside(A,B,-850,-680,-735,-485) || Inside(A,B,-830,-100,550,820)) return false;
+        if (std::abs(A)>HalfWidth-45 || std::abs(B)>HalfDepth-45 || !Zend::Open(A,B,HalfDepth-45) || Inside(A,B,-850,-680,-735,-485) || Inside(A,B,-830,-100,550,820)) return false;
     }
     return true;
 }
@@ -162,8 +192,44 @@ inline unsigned PackedStops(const Plant& P,int Group){
     for(int J=0;J<3&&3*Group+J<28;++J)Bits|=unsigned(P.Stops[3*Group+J])<<(8*J);
     return Bits;
 }
-inline int PlantForm(const Plant& P) { const int Source=Looks[P.Kind].Parent;return Source+(SecondCrown[Source]&&P.UID%2==0?PlantCount:0); }
-inline int ShootCount(const Plant& P) { const int I=PlantForm(P);return ShootOffset[I+1]-ShootOffset[I]; }
+// The terrace accessions retain their parent shoot indices in old saves.
+// Depth reshapes the plan view. Rise bows the canes across their span.
+// Orchard skin length is measured downwards from the fruit attachment.
+struct Habit { float Depth=1, Rise=0, Length=0; };
+inline Habit GrowthHabit(int K){
+    if(K<PlantCount||K>=GroveStart)return {};
+    const int ID=Profiles[K].GodotID;
+    // Compact rosettes and fungi have low profiles. Upright spikes,
+    // arching grasses and spreading shrubs carry a larger range of habits.
+    const float Range=Profiles[K].Layer==0?.055f:Profiles[K].Layer==3?.098f:.17f;
+    Habit H{.73f+.026f*((ID*17)%11), Range*((ID*7)%13-6)/6.f,0};
+    switch(ID){
+        case 84: H={.91f,-.082f,.6f};break;  // peach
+        case 85: H={.77f,.071f,1.1f};break;  // plum
+        case 86: H={.87f,.025f,-1.1f};break;
+        case 87: H={.95f,-.031f,-.55f};break;
+        case 88: H={.88f,.052f,-.93f};break;
+        case 89: H={.81f,-.08f,-1.62f};break;
+        case 90: H={.96f,.086f,-.66f};break;
+        case 91: H={.75f,-.063f,1.24f};break;
+        case 227: H={.91f,.072f,-2.38f};break;
+        case 228: H={.86f,-.071f,-.78f};break;
+        case 233: H={.93f,-.056f,1.05f};break;
+        case 234: H={.87f,-.088f,1.6f};break;
+        case 235: H={.72f,.076f,-1.74f};break;
+        case 236: H={.91f,.093f,-1.18f};break;
+    }
+    return H;
+}
+inline int PlantForm(const Plant& P) { const int Source=Looks[P.Kind].Parent;return Source+(Source<PlantCount&&SecondCrown[Source]&&P.UID%2==0?PlantCount:0); }
+inline int ShootCount(const Plant& P) {
+    const int I=PlantForm(P);
+    return I<GroveForm?ShootOffset[I+1]-ShootOffset[I]:GroveOffset[I-GroveForm+1]-GroveOffset[I-GroveForm];
+}
+inline const Shoot& BranchLine(const Plant& P,int J){
+    const int I=PlantForm(P);
+    return I<GroveForm?Shoots[ShootOffset[I]+J]:GroveAxes[GroveOffset[I-GroveForm]+J];
+}
 inline unsigned ShootMask(const Plant& P) { return (1u<<ShootCount(P))-1; }
 struct Object {
     int UID=0,Kind=0,Price=0;
@@ -197,10 +263,10 @@ inline constexpr const char* UpgradeNames[]={"Watering can","Shears","Trowel","R
 struct State {
     int Day=1,Coins=80,NextUID=1,Orders=0,RakePetals=0;
     unsigned Cut=0;
-    uint64_t Favourites=0,UpperFavourites=0,ThirdFavourites=0,FourthFavourites=0;
-    bool Terraces=false,Bare=false,ThirdPerson=false;
-    bool Favourite(unsigned K) const {return K<VarietyCount && ((K<64?Favourites:K<128?UpperFavourites:K<192?ThirdFavourites:FourthFavourites)>>(K%64)&1);}
-    void ToggleFavourite(unsigned K){if(K<VarietyCount)(K<64?Favourites:K<128?UpperFavourites:K<192?ThirdFavourites:FourthFavourites)^=uint64_t(1)<<(K%64);}
+    uint64_t Favourites=0,UpperFavourites=0,ThirdFavourites=0,FourthFavourites=0,FifthFavourites=0;
+    bool Arboretum=false,Terraces=false,Bare=false,ThirdPerson=false;
+    bool Favourite(unsigned K) const {return K<VarietyCount && ((K<64?Favourites:K<128?UpperFavourites:K<192?ThirdFavourites:K<256?FourthFavourites:FifthFavourites)>>(K%64)&1);}
+    void ToggleFavourite(unsigned K){if(K<VarietyCount)(K<64?Favourites:K<128?UpperFavourites:K<192?ThirdFavourites:K<256?FourthFavourites:FifthFavourites)^=uint64_t(1)<<(K%64);}
     bool HomeInstalled=false;
     std::array<int,5> Recent{{-1,-1,-1,-1,-1}};
     bool Wind=true,ExhibitionInstalled=false;
@@ -223,7 +289,7 @@ struct Garden {
     State Current;
     std::vector<State> History;
     std::string Error;
-    static constexpr int Capacity=1324;
+    static constexpr int Capacity=1570;
     bool Fail(const char* Why) { Error=Why; return false; }
     void Before(bool First=true) { Error.clear(); if (!First) return; if(History.size()==32)History.erase(History.begin()); History.push_back(Current); }
     bool Undo() { if(History.empty())return Fail("Nothing to undo"); auto& Restore=History.back();
@@ -243,7 +309,8 @@ struct Garden {
     }
     bool OnPath(float X,float Y,float Margin=0) const {
         const float A=std::abs(X),B=std::abs(Y);
-        for(float Lane:{1800.f,3940.f})if(std::abs(B-Lane)<55+Margin&&A<4550+Margin)return true;
+        for(float Lane:{1800.f,3940.f,5245.f})if(std::abs(B-Lane)<55+Margin&&A<(Lane>4400?5000:4550)+Margin)return true;
+        if(std::abs(A-2115)<55+Margin&&B>=3940-Margin&&B<5245+Margin)return true;
         for(float Lane:{2120.f,4550.f,2950.f,3750.f})if(std::abs(A-Lane)<55+Margin&&B<(Lane==2120||Lane==4550?3940:1800)+Margin)return true;
         if((std::abs(std::abs(X)-1200)<48+Margin&&std::abs(Y)<1048+Margin)||(std::abs(std::abs(Y)-1000)<48+Margin&&std::abs(X)<1248+Margin))return true;
         if(std::abs(Y-(127+92*std::sin(X*.0043f+.64f)))<58+Margin)return true;
@@ -456,8 +523,8 @@ struct Garden {
     }
     bool CutBranch(int I) { if(I<0||I>3 || Current.Cut&(1u<<I))return false;Before();Current.Cut|=1u<<I;return true; }
     void InstallExhibition() {
-        if(Current.Terraces)return;
-        const int Start=Current.HomeInstalled?PlantCount:Current.ExhibitionInstalled?InnerCount:0;
+        if(Current.Arboretum)return;
+        const int Start=Current.Terraces?GroveStart:Current.HomeInstalled?PlantCount:Current.ExhibitionInstalled?InnerCount:0;
         if(Current.Plants.size()+(ExhibitCount-Start)*3>Capacity || (!Current.HomeInstalled&&Current.Props.size()+28>ObjectLimit))return;
         for(int I=Start;I<ExhibitCount;++I){
             const auto B=Exhibit(I);
@@ -469,7 +536,7 @@ struct Garden {
                 Current.Plants.push_back(P);
             }
         }
-        Current.Terraces=true;
+        Current.Arboretum=Current.Terraces=true;
         if(Current.HomeInstalled)return;
         // Gifts can be moved or packed. Only bought items refund petals.
         auto Gift=[this](int Kind,float X,float Y,float Yaw=0){

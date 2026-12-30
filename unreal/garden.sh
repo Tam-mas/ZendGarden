@@ -123,7 +123,7 @@ if [[ $mode == import || ! -s Saved/workshop.sha256 || $(cat Saved/workshop.sha2
   echo "$workshop_key" > Saved/workshop.sha256
 fi
 botany=Content/Python/import_botany.py
-botany_key=$(sha256sum "$botany" Content/Garden/botany.json Authoring/Shoots/*.shoot Authoring/SourceArt/*Floret.zmesh Authoring/SourceArt/*Peel*.zmesh Source/ZendGarden/ZendAssets.cpp Source/ZendGarden/Shoots.h)
+botany_key=$(sha256sum "$botany" Content/Garden/botany.json Content/Garden/arboretum.json Authoring/SourceArt/Grove*Leaf.zmesh Source/ZendGarden/GroveShoots.h Authoring/Shoots/*.shoot Authoring/SourceArt/*Floret.zmesh Authoring/SourceArt/*Peel*.zmesh Source/ZendGarden/ZendAssets.cpp Source/ZendGarden/Shoots.h)
 if [[ $mode == import || ! -s Saved/botany.sha256 || $(cat Saved/botany.sha256) != "$botany_key" ]] ||
    ! python3 Tests/check_art.py --botany-imported; then
   "$editor" "$project" 9>&- -run=pythonscript "-script=$here/$botany" \

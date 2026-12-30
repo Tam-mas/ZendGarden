@@ -1,0 +1,1478 @@
+[
+  {
+    "id": "Grove10",
+    "godot_id": 10,
+    "habit": "climber",
+    "source": null,
+    "meshes": [
+      "Grove10YoungLeaf",
+      "Grove10DevelopingLeaf",
+      "Grove10Leaf"
+    ],
+    "height": 1.357665,
+    "spread_cm": [
+      43,
+      55,
+      55,
+      55
+    ]
+  },
+  {
+    "id": "Grove11",
+    "godot_id": 11,
+    "habit": "shield",
+    "source": null,
+    "meshes": [
+      "Grove11YoungLeaf",
+      "Grove11DevelopingLeaf",
+      "Grove11Leaf"
+    ],
+    "height": 0.329573,
+    "spread_cm": [
+      39,
+      71,
+      71,
+      71
+    ]
+  },
+  {
+    "id": "Grove12",
+    "godot_id": 12,
+    "habit": "carpet",
+    "source": null,
+    "meshes": [
+      "Grove12YoungLeaf",
+      "Grove12DevelopingLeaf",
+      "Grove12Leaf"
+    ],
+    "height": 0.155214,
+    "spread_cm": [
+      25,
+      25,
+      25,
+      25
+    ]
+  },
+  {
+    "id": "Grove13",
+    "godot_id": 13,
+    "habit": "moss",
+    "source": null,
+    "meshes": [
+      "Grove13YoungLeaf",
+      "Grove13DevelopingLeaf",
+      "Grove13Leaf"
+    ],
+    "height": 0.080324,
+    "spread_cm": [
+      13,
+      13,
+      13,
+      13
+    ]
+  },
+  {
+    "id": "Grove18",
+    "godot_id": 18,
+    "habit": "shield",
+    "source": null,
+    "meshes": [
+      "Grove18YoungLeaf",
+      "Grove18DevelopingLeaf",
+      "Grove18Leaf"
+    ],
+    "height": 0.116874,
+    "spread_cm": [
+      23,
+      23,
+      23,
+      23
+    ]
+  },
+  {
+    "id": "Grove36",
+    "godot_id": 36,
+    "habit": "paw",
+    "source": null,
+    "meshes": [
+      "Grove36YoungLeaf",
+      "Grove36DevelopingLeaf",
+      "Grove36Leaf"
+    ],
+    "height": 0.931481,
+    "spread_cm": [
+      19,
+      37,
+      38,
+      38
+    ]
+  },
+  {
+    "id": "Grove37",
+    "godot_id": 37,
+    "habit": "button",
+    "source": null,
+    "meshes": [
+      "Grove37YoungLeaf",
+      "Grove37DevelopingLeaf",
+      "Grove37Leaf"
+    ],
+    "height": 0.658499,
+    "spread_cm": [
+      18,
+      30,
+      30,
+      30
+    ]
+  },
+  {
+    "id": "Grove60",
+    "godot_id": 60,
+    "habit": "jasmine",
+    "source": null,
+    "meshes": [
+      "Grove60YoungLeaf",
+      "Grove60DevelopingLeaf",
+      "Grove60Leaf"
+    ],
+    "height": 1.331203,
+    "spread_cm": [
+      44,
+      64,
+      66,
+      66
+    ]
+  },
+  {
+    "id": "Grove61",
+    "godot_id": 61,
+    "habit": "jasmine",
+    "source": null,
+    "meshes": [
+      "Grove61YoungLeaf",
+      "Grove61DevelopingLeaf",
+      "Grove61Leaf"
+    ],
+    "height": 1.150096,
+    "spread_cm": [
+      43,
+      62,
+      62,
+      62
+    ]
+  },
+  {
+    "id": "Grove62",
+    "godot_id": 62,
+    "habit": "jasmine",
+    "source": null,
+    "meshes": [
+      "Grove62YoungLeaf",
+      "Grove62DevelopingLeaf",
+      "Grove62Leaf"
+    ],
+    "height": 0.905034,
+    "spread_cm": [
+      32,
+      54,
+      54,
+      54
+    ]
+  },
+  {
+    "id": "Grove68",
+    "godot_id": 68,
+    "habit": "bamboo",
+    "source": null,
+    "meshes": [
+      "Grove68YoungLeaf",
+      "Grove68DevelopingLeaf",
+      "Grove68Leaf"
+    ],
+    "height": 3.383356,
+    "spread_cm": [
+      23,
+      56,
+      116,
+      116
+    ]
+  },
+  {
+    "id": "Grove69",
+    "godot_id": 69,
+    "habit": "bamboo",
+    "source": null,
+    "meshes": [
+      "Grove69YoungLeaf",
+      "Grove69DevelopingLeaf",
+      "Grove69Leaf"
+    ],
+    "height": 3.05467,
+    "spread_cm": [
+      22,
+      56,
+      98,
+      98
+    ]
+  },
+  {
+    "id": "Grove70",
+    "godot_id": 70,
+    "habit": "bamboo",
+    "source": null,
+    "meshes": [
+      "Grove70YoungLeaf",
+      "Grove70DevelopingLeaf",
+      "Grove70Leaf"
+    ],
+    "height": 3.671252,
+    "spread_cm": [
+      25,
+      59,
+      125,
+      125
+    ]
+  },
+  {
+    "id": "Grove71",
+    "godot_id": 71,
+    "habit": "bamboo",
+    "source": null,
+    "meshes": [
+      "Grove71YoungLeaf",
+      "Grove71DevelopingLeaf",
+      "Grove71Leaf"
+    ],
+    "height": 2.629976,
+    "spread_cm": [
+      21,
+      65,
+      103,
+      103
+    ]
+  },
+  {
+    "id": "Grove72",
+    "godot_id": 72,
+    "habit": "bamboo",
+    "source": null,
+    "meshes": [
+      "Grove72YoungLeaf",
+      "Grove72DevelopingLeaf",
+      "Grove72Leaf"
+    ],
+    "height": 2.378478,
+    "spread_cm": [
+      16,
+      58,
+      79,
+      79
+    ]
+  },
+  {
+    "id": "Grove78",
+    "godot_id": 78,
+    "habit": "conifer",
+    "source": null,
+    "meshes": [
+      "Grove78YoungLeaf",
+      "Grove78DevelopingLeaf",
+      "Grove78Leaf"
+    ],
+    "height": 10.503517,
+    "spread_cm": [
+      36,
+      105,
+      225,
+      225
+    ]
+  },
+  {
+    "id": "Grove79",
+    "godot_id": 79,
+    "habit": "conifer",
+    "source": null,
+    "meshes": [
+      "Grove79YoungLeaf",
+      "Grove79DevelopingLeaf",
+      "Grove79Leaf"
+    ],
+    "height": 8.702884,
+    "spread_cm": [
+      30,
+      119,
+      186,
+      186
+    ]
+  },
+  {
+    "id": "Grove80",
+    "godot_id": 80,
+    "habit": "bamboo",
+    "source": null,
+    "meshes": [
+      "Grove80YoungLeaf",
+      "Grove80DevelopingLeaf",
+      "Grove80Leaf"
+    ],
+    "height": 6.612265,
+    "spread_cm": [
+      50,
+      60,
+      222,
+      176
+    ]
+  },
+  {
+    "id": "Grove82",
+    "godot_id": 82,
+    "habit": "fig",
+    "source": "Lemon",
+    "meshes": [
+      "Grove82YoungLeaf",
+      "Grove82DevelopingLeaf",
+      "Grove82Leaf"
+    ],
+    "height": 3.948037,
+    "spread_cm": [
+      17,
+      69,
+      205,
+      194
+    ]
+  },
+  {
+    "id": "Grove96",
+    "godot_id": 96,
+    "habit": "spear",
+    "source": null,
+    "meshes": [
+      "Grove96YoungLeaf",
+      "Grove96DevelopingLeaf",
+      "Grove96Leaf"
+    ],
+    "height": 1.333304,
+    "spread_cm": [
+      17,
+      51,
+      57,
+      57
+    ]
+  },
+  {
+    "id": "Grove103",
+    "godot_id": 103,
+    "habit": "sprouts",
+    "source": null,
+    "meshes": [
+      "Grove103YoungLeaf",
+      "Grove103DevelopingLeaf",
+      "Grove103Leaf"
+    ],
+    "height": 0.690725,
+    "spread_cm": [
+      27,
+      32,
+      32,
+      32
+    ]
+  },
+  {
+    "id": "Grove105",
+    "godot_id": 105,
+    "habit": "palmate",
+    "source": null,
+    "meshes": [
+      "Grove105YoungLeaf",
+      "Grove105DevelopingLeaf",
+      "Grove105Leaf"
+    ],
+    "height": 1.333964,
+    "spread_cm": [
+      41,
+      50,
+      50,
+      50
+    ]
+  },
+  {
+    "id": "Grove123",
+    "godot_id": 123,
+    "habit": "lobed",
+    "source": null,
+    "meshes": [
+      "Grove123YoungLeaf",
+      "Grove123DevelopingLeaf",
+      "Grove123Leaf"
+    ],
+    "height": 0.402677,
+    "spread_cm": [
+      22,
+      40,
+      40,
+      40
+    ]
+  },
+  {
+    "id": "Grove134",
+    "godot_id": 134,
+    "habit": "beans",
+    "source": null,
+    "meshes": [
+      "Grove134YoungLeaf",
+      "Grove134DevelopingLeaf",
+      "Grove134Leaf"
+    ],
+    "height": 0.230955,
+    "spread_cm": [
+      13,
+      22,
+      22,
+      22
+    ]
+  },
+  {
+    "id": "Grove153",
+    "godot_id": 153,
+    "habit": "orchid",
+    "source": null,
+    "meshes": [
+      "Grove153YoungLeaf",
+      "Grove153DevelopingLeaf",
+      "Grove153Leaf"
+    ],
+    "height": 0.577124,
+    "spread_cm": [
+      18,
+      25,
+      25,
+      25
+    ]
+  },
+  {
+    "id": "Grove154",
+    "godot_id": 154,
+    "habit": "orchid",
+    "source": null,
+    "meshes": [
+      "Grove154YoungLeaf",
+      "Grove154DevelopingLeaf",
+      "Grove154Leaf"
+    ],
+    "height": 0.681465,
+    "spread_cm": [
+      20,
+      26,
+      26,
+      26
+    ]
+  },
+  {
+    "id": "Grove156",
+    "godot_id": 156,
+    "habit": "orchid",
+    "source": null,
+    "meshes": [
+      "Grove156YoungLeaf",
+      "Grove156DevelopingLeaf",
+      "Grove156Leaf"
+    ],
+    "height": 0.378507,
+    "spread_cm": [
+      13,
+      18,
+      18,
+      18
+    ]
+  },
+  {
+    "id": "Grove178",
+    "godot_id": 178,
+    "habit": "allium",
+    "source": null,
+    "meshes": [
+      "Grove178YoungLeaf",
+      "Grove178DevelopingLeaf",
+      "Grove178Leaf"
+    ],
+    "height": 1.161592,
+    "spread_cm": [
+      19,
+      43,
+      45,
+      45
+    ]
+  },
+  {
+    "id": "Grove183",
+    "godot_id": 183,
+    "habit": "pink",
+    "source": null,
+    "meshes": [
+      "Grove183YoungLeaf",
+      "Grove183DevelopingLeaf",
+      "Grove183Leaf"
+    ],
+    "height": 0.386152,
+    "spread_cm": [
+      15,
+      20,
+      20,
+      20
+    ]
+  },
+  {
+    "id": "Grove184",
+    "godot_id": 184,
+    "habit": "spire",
+    "source": null,
+    "meshes": [
+      "Grove184YoungLeaf",
+      "Grove184DevelopingLeaf",
+      "Grove184Leaf"
+    ],
+    "height": 0.65022,
+    "spread_cm": [
+      23,
+      30,
+      30,
+      30
+    ]
+  },
+  {
+    "id": "Grove185",
+    "godot_id": 185,
+    "habit": "nigella",
+    "source": null,
+    "meshes": [
+      "Grove185YoungLeaf",
+      "Grove185DevelopingLeaf",
+      "Grove185Leaf"
+    ],
+    "height": 0.469914,
+    "spread_cm": [
+      18,
+      23,
+      23,
+      23
+    ]
+  },
+  {
+    "id": "Grove189",
+    "godot_id": 189,
+    "habit": "heart",
+    "source": null,
+    "meshes": [
+      "Grove189YoungLeaf",
+      "Grove189DevelopingLeaf",
+      "Grove189Leaf"
+    ],
+    "height": 0.626167,
+    "spread_cm": [
+      23,
+      30,
+      30,
+      30
+    ]
+  },
+  {
+    "id": "Grove191",
+    "godot_id": 191,
+    "habit": "plume",
+    "source": null,
+    "meshes": [
+      "Grove191YoungLeaf",
+      "Grove191DevelopingLeaf",
+      "Grove191Leaf"
+    ],
+    "height": 0.874024,
+    "spread_cm": [
+      28,
+      43,
+      43,
+      43
+    ]
+  },
+  {
+    "id": "Grove193",
+    "godot_id": 193,
+    "habit": "phlox",
+    "source": null,
+    "meshes": [
+      "Grove193YoungLeaf",
+      "Grove193DevelopingLeaf",
+      "Grove193Leaf"
+    ],
+    "height": 0.978452,
+    "spread_cm": [
+      32,
+      46,
+      46,
+      46
+    ]
+  },
+  {
+    "id": "Grove197",
+    "godot_id": 197,
+    "habit": "mantle",
+    "source": null,
+    "meshes": [
+      "Grove197YoungLeaf",
+      "Grove197DevelopingLeaf",
+      "Grove197Leaf"
+    ],
+    "height": 0.406528,
+    "spread_cm": [
+      39,
+      78,
+      78,
+      78
+    ]
+  },
+  {
+    "id": "Grove212",
+    "godot_id": 212,
+    "habit": "fuchsia",
+    "source": null,
+    "meshes": [
+      "Grove212YoungLeaf",
+      "Grove212DevelopingLeaf",
+      "Grove212Leaf"
+    ],
+    "height": 1.142623,
+    "spread_cm": [
+      41,
+      56,
+      62,
+      62
+    ]
+  },
+  {
+    "id": "Grove218",
+    "godot_id": 218,
+    "habit": "mango",
+    "source": "Olive",
+    "meshes": [
+      "Grove218YoungLeaf",
+      "Grove218DevelopingLeaf",
+      "Grove218Leaf"
+    ],
+    "height": 4.849315,
+    "spread_cm": [
+      19,
+      43,
+      190,
+      129
+    ]
+  },
+  {
+    "id": "Grove219",
+    "godot_id": 219,
+    "habit": "banana",
+    "source": null,
+    "meshes": [
+      "Grove219YoungLeaf",
+      "Grove219DevelopingLeaf",
+      "Grove219Leaf"
+    ],
+    "height": 3.135972,
+    "spread_cm": [
+      23,
+      77,
+      147,
+      147
+    ]
+  },
+  {
+    "id": "Grove220",
+    "godot_id": 220,
+    "habit": "papaya",
+    "source": null,
+    "meshes": [
+      "Grove220YoungLeaf",
+      "Grove220DevelopingLeaf",
+      "Grove220Leaf"
+    ],
+    "height": 3.879896,
+    "spread_cm": [
+      12,
+      61,
+      185,
+      169
+    ]
+  },
+  {
+    "id": "Grove221",
+    "godot_id": 221,
+    "habit": "pitaya",
+    "source": null,
+    "meshes": [
+      "Grove221YoungLeaf",
+      "Grove221DevelopingLeaf",
+      "Grove221Leaf"
+    ],
+    "height": 1.628173,
+    "spread_cm": [
+      18,
+      85,
+      159,
+      159
+    ]
+  },
+  {
+    "id": "Grove222",
+    "godot_id": 222,
+    "habit": "guava",
+    "source": "Lemon",
+    "meshes": [
+      "Grove222YoungLeaf",
+      "Grove222DevelopingLeaf",
+      "Grove222Leaf"
+    ],
+    "height": 3.376809,
+    "spread_cm": [
+      14,
+      40,
+      120,
+      114
+    ]
+  },
+  {
+    "id": "Grove223",
+    "godot_id": 223,
+    "habit": "lychee",
+    "source": "Olive",
+    "meshes": [
+      "Grove223YoungLeaf",
+      "Grove223DevelopingLeaf",
+      "Grove223Leaf"
+    ],
+    "height": 4.394289,
+    "spread_cm": [
+      18,
+      28,
+      125,
+      82
+    ]
+  },
+  {
+    "id": "Grove224",
+    "godot_id": 224,
+    "habit": "longan",
+    "source": "Magnolia",
+    "meshes": [
+      "Grove224YoungLeaf",
+      "Grove224DevelopingLeaf",
+      "Grove224Leaf"
+    ],
+    "height": 4.523051,
+    "spread_cm": [
+      19,
+      36,
+      150,
+      107
+    ]
+  },
+  {
+    "id": "Grove225",
+    "godot_id": 225,
+    "habit": "jackfruit",
+    "source": "Apple",
+    "meshes": [
+      "Grove225YoungLeaf",
+      "Grove225DevelopingLeaf",
+      "Grove225Leaf"
+    ],
+    "height": 5.725004,
+    "spread_cm": [
+      23,
+      55,
+      268,
+      166
+    ]
+  },
+  {
+    "id": "Grove226",
+    "godot_id": 226,
+    "habit": "starfruit",
+    "source": "Pear",
+    "meshes": [
+      "Grove226YoungLeaf",
+      "Grove226DevelopingLeaf",
+      "Grove226Leaf"
+    ],
+    "height": 3.618645,
+    "spread_cm": [
+      15,
+      61,
+      202,
+      184
+    ]
+  },
+  {
+    "id": "Grove229",
+    "godot_id": 229,
+    "habit": "loquat",
+    "source": "Magnolia",
+    "meshes": [
+      "Grove229YoungLeaf",
+      "Grove229DevelopingLeaf",
+      "Grove229Leaf"
+    ],
+    "height": 4.010273,
+    "spread_cm": [
+      16,
+      36,
+      124,
+      109
+    ]
+  },
+  {
+    "id": "Grove230",
+    "godot_id": 230,
+    "habit": "mulberry",
+    "source": "Apple",
+    "meshes": [
+      "Grove230YoungLeaf",
+      "Grove230DevelopingLeaf",
+      "Grove230Leaf"
+    ],
+    "height": 3.632117,
+    "spread_cm": [
+      15,
+      34,
+      110,
+      101
+    ]
+  },
+  {
+    "id": "Grove231",
+    "godot_id": 231,
+    "habit": "tamarillo",
+    "source": "Pear",
+    "meshes": [
+      "Grove231YoungLeaf",
+      "Grove231DevelopingLeaf",
+      "Grove231Leaf"
+    ],
+    "height": 2.757909,
+    "spread_cm": [
+      11,
+      41,
+      110,
+      110
+    ]
+  },
+  {
+    "id": "Grove232",
+    "godot_id": 232,
+    "habit": "breadfruit",
+    "source": "Lemon",
+    "meshes": [
+      "Grove232YoungLeaf",
+      "Grove232DevelopingLeaf",
+      "Grove232Leaf"
+    ],
+    "height": 4.901954,
+    "spread_cm": [
+      20,
+      67,
+      257,
+      200
+    ]
+  },
+  {
+    "id": "Grove237",
+    "godot_id": 237,
+    "habit": "custard",
+    "source": "Lemon",
+    "meshes": [
+      "Grove237YoungLeaf",
+      "Grove237DevelopingLeaf",
+      "Grove237Leaf"
+    ],
+    "height": 3.352477,
+    "spread_cm": [
+      14,
+      44,
+      126,
+      123
+    ]
+  },
+  {
+    "id": "Grove246",
+    "godot_id": 246,
+    "habit": "fishbone",
+    "source": null,
+    "meshes": [
+      "Grove246YoungLeaf",
+      "Grove246DevelopingLeaf",
+      "Grove246Leaf"
+    ],
+    "height": 0.425106,
+    "spread_cm": [
+      17,
+      39,
+      39,
+      39
+    ]
+  },
+  {
+    "id": "Grove247",
+    "godot_id": 247,
+    "habit": "whip",
+    "source": null,
+    "meshes": [
+      "Grove247YoungLeaf",
+      "Grove247DevelopingLeaf",
+      "Grove247Leaf"
+    ],
+    "height": 0.473699,
+    "spread_cm": [
+      34,
+      40,
+      40,
+      40
+    ]
+  },
+  {
+    "id": "Grove248",
+    "godot_id": 248,
+    "habit": "night",
+    "source": null,
+    "meshes": [
+      "Grove248YoungLeaf",
+      "Grove248DevelopingLeaf",
+      "Grove248Leaf"
+    ],
+    "height": 0.847289,
+    "spread_cm": [
+      20,
+      83,
+      83,
+      83
+    ]
+  },
+  {
+    "id": "Grove253",
+    "godot_id": 253,
+    "habit": "pearls",
+    "source": null,
+    "meshes": [
+      "Grove253YoungLeaf",
+      "Grove253DevelopingLeaf",
+      "Grove253Leaf"
+    ],
+    "height": 0.252961,
+    "spread_cm": [
+      21,
+      21,
+      21,
+      21
+    ]
+  },
+  {
+    "id": "Grove254",
+    "godot_id": 254,
+    "habit": "tail",
+    "source": null,
+    "meshes": [
+      "Grove254YoungLeaf",
+      "Grove254DevelopingLeaf",
+      "Grove254Leaf"
+    ],
+    "height": 0.339722,
+    "spread_cm": [
+      23,
+      28,
+      28,
+      28
+    ]
+  },
+  {
+    "id": "Grove257",
+    "godot_id": 257,
+    "habit": "jaws",
+    "source": null,
+    "meshes": [
+      "Grove257YoungLeaf",
+      "Grove257DevelopingLeaf",
+      "Grove257Leaf"
+    ],
+    "height": 0.191792,
+    "spread_cm": [
+      18,
+      18,
+      18,
+      18
+    ]
+  },
+  {
+    "id": "Grove258",
+    "godot_id": 258,
+    "habit": "fern",
+    "source": null,
+    "meshes": [
+      "Grove258YoungLeaf",
+      "Grove258DevelopingLeaf",
+      "Grove258Leaf"
+    ],
+    "height": 2.74472,
+    "spread_cm": [
+      18,
+      98,
+      149,
+      149
+    ]
+  },
+  {
+    "id": "Grove259",
+    "godot_id": 259,
+    "habit": "fern",
+    "source": null,
+    "meshes": [
+      "Grove259YoungLeaf",
+      "Grove259DevelopingLeaf",
+      "Grove259Leaf"
+    ],
+    "height": 3.148021,
+    "spread_cm": [
+      21,
+      104,
+      172,
+      172
+    ]
+  },
+  {
+    "id": "Grove260",
+    "godot_id": 260,
+    "habit": "fern",
+    "source": null,
+    "meshes": [
+      "Grove260YoungLeaf",
+      "Grove260DevelopingLeaf",
+      "Grove260Leaf"
+    ],
+    "height": 3.735916,
+    "spread_cm": [
+      24,
+      93,
+      208,
+      208
+    ]
+  },
+  {
+    "id": "Grove261",
+    "godot_id": 261,
+    "habit": "fern",
+    "source": null,
+    "meshes": [
+      "Grove261YoungLeaf",
+      "Grove261DevelopingLeaf",
+      "Grove261Leaf"
+    ],
+    "height": 3.312501,
+    "spread_cm": [
+      22,
+      88,
+      178,
+      178
+    ]
+  },
+  {
+    "id": "Grove262",
+    "godot_id": 262,
+    "habit": "fern",
+    "source": null,
+    "meshes": [
+      "Grove262YoungLeaf",
+      "Grove262DevelopingLeaf",
+      "Grove262Leaf"
+    ],
+    "height": 4.501693,
+    "spread_cm": [
+      29,
+      99,
+      248,
+      239
+    ]
+  },
+  {
+    "id": "Grove263",
+    "godot_id": 263,
+    "habit": "fern",
+    "source": null,
+    "meshes": [
+      "Grove263YoungLeaf",
+      "Grove263DevelopingLeaf",
+      "Grove263Leaf"
+    ],
+    "height": 1.620505,
+    "spread_cm": [
+      21,
+      88,
+      88,
+      88
+    ]
+  },
+  {
+    "id": "Grove264",
+    "godot_id": 264,
+    "habit": "palm",
+    "source": null,
+    "meshes": [
+      "Grove264YoungLeaf",
+      "Grove264DevelopingLeaf",
+      "Grove264Leaf"
+    ],
+    "height": 6.954962,
+    "spread_cm": [
+      21,
+      47,
+      285,
+      142
+    ]
+  },
+  {
+    "id": "Grove265",
+    "godot_id": 265,
+    "habit": "palm",
+    "source": null,
+    "meshes": [
+      "Grove265YoungLeaf",
+      "Grove265DevelopingLeaf",
+      "Grove265Leaf"
+    ],
+    "height": 6.254469,
+    "spread_cm": [
+      19,
+      56,
+      265,
+      167
+    ]
+  },
+  {
+    "id": "Grove266",
+    "godot_id": 266,
+    "habit": "fan",
+    "source": null,
+    "meshes": [
+      "Grove266YoungLeaf",
+      "Grove266DevelopingLeaf",
+      "Grove266Leaf"
+    ],
+    "height": 4.734216,
+    "spread_cm": [
+      14,
+      56,
+      206,
+      168
+    ]
+  },
+  {
+    "id": "Grove267",
+    "godot_id": 267,
+    "habit": "fishtail",
+    "source": null,
+    "meshes": [
+      "Grove267YoungLeaf",
+      "Grove267DevelopingLeaf",
+      "Grove267Leaf"
+    ],
+    "height": 5.300694,
+    "spread_cm": [
+      16,
+      60,
+      238,
+      181
+    ]
+  },
+  {
+    "id": "Grove268",
+    "godot_id": 268,
+    "habit": "palm",
+    "source": null,
+    "meshes": [
+      "Grove268YoungLeaf",
+      "Grove268DevelopingLeaf",
+      "Grove268Leaf"
+    ],
+    "height": 5.908695,
+    "spread_cm": [
+      54,
+      54,
+      249,
+      149
+    ]
+  },
+  {
+    "id": "Grove269",
+    "godot_id": 269,
+    "habit": "fig",
+    "source": "Magnolia",
+    "meshes": [
+      "Grove269YoungLeaf",
+      "Grove269DevelopingLeaf",
+      "Grove269Leaf"
+    ],
+    "height": 7.272045,
+    "spread_cm": [
+      77,
+      77,
+      339,
+      165
+    ]
+  },
+  {
+    "id": "Grove270",
+    "godot_id": 270,
+    "habit": "kapok",
+    "source": "Apple",
+    "meshes": [
+      "Grove270YoungLeaf",
+      "Grove270DevelopingLeaf",
+      "Grove270Leaf"
+    ],
+    "height": 7.870402,
+    "spread_cm": [
+      83,
+      83,
+      432,
+      179
+    ]
+  },
+  {
+    "id": "Grove271",
+    "godot_id": 271,
+    "habit": "conifer",
+    "source": null,
+    "meshes": [
+      "Grove271YoungLeaf",
+      "Grove271DevelopingLeaf",
+      "Grove271Leaf"
+    ],
+    "height": 8.502805,
+    "spread_cm": [
+      29,
+      98,
+      182,
+      182
+    ]
+  },
+  {
+    "id": "Grove272",
+    "godot_id": 272,
+    "habit": "conifer",
+    "source": null,
+    "meshes": [
+      "Grove272YoungLeaf",
+      "Grove272DevelopingLeaf",
+      "Grove272Leaf"
+    ],
+    "height": 7.802618,
+    "spread_cm": [
+      29,
+      161,
+      214,
+      214
+    ]
+  },
+  {
+    "id": "Grove274",
+    "godot_id": 274,
+    "habit": "bean",
+    "source": "Magnolia",
+    "meshes": [
+      "Grove274YoungLeaf",
+      "Grove274DevelopingLeaf",
+      "Grove274Leaf"
+    ],
+    "height": 5.536552,
+    "spread_cm": [
+      23,
+      37,
+      172,
+      111
+    ]
+  },
+  {
+    "id": "Grove275",
+    "godot_id": 275,
+    "habit": "quandong",
+    "source": "Apple",
+    "meshes": [
+      "Grove275YoungLeaf",
+      "Grove275DevelopingLeaf",
+      "Grove275Leaf"
+    ],
+    "height": 6.734083,
+    "spread_cm": [
+      26,
+      45,
+      271,
+      134
+    ]
+  },
+  {
+    "id": "Grove276",
+    "godot_id": 276,
+    "habit": "candlenut",
+    "source": "Pear",
+    "meshes": [
+      "Grove276YoungLeaf",
+      "Grove276DevelopingLeaf",
+      "Grove276Leaf"
+    ],
+    "height": 5.955641,
+    "spread_cm": [
+      24,
+      55,
+      306,
+      164
+    ]
+  },
+  {
+    "id": "Grove277",
+    "godot_id": 277,
+    "habit": "lauan",
+    "source": "Lemon",
+    "meshes": [
+      "Grove277YoungLeaf",
+      "Grove277DevelopingLeaf",
+      "Grove277Leaf"
+    ],
+    "height": 7.085983,
+    "spread_cm": [
+      75,
+      75,
+      356,
+      184
+    ]
+  },
+  {
+    "id": "Grove285",
+    "godot_id": 285,
+    "habit": "mane",
+    "source": null,
+    "meshes": [
+      "Grove285YoungLeaf",
+      "Grove285DevelopingLeaf",
+      "Grove285Leaf"
+    ],
+    "height": 0.241016,
+    "spread_cm": [
+      29,
+      29,
+      29,
+      29
+    ]
+  },
+  {
+    "id": "Grove291",
+    "godot_id": 291,
+    "habit": "earthstar",
+    "source": null,
+    "meshes": [
+      "Grove291YoungLeaf",
+      "Grove291DevelopingLeaf",
+      "Grove291Leaf"
+    ],
+    "height": 0.086769,
+    "spread_cm": [
+      17,
+      17,
+      17,
+      17
+    ]
+  },
+  {
+    "id": "Grove296",
+    "godot_id": 296,
+    "habit": "trumpet",
+    "source": null,
+    "meshes": [
+      "Grove296YoungLeaf",
+      "Grove296DevelopingLeaf",
+      "Grove296Leaf"
+    ],
+    "height": 0.172089,
+    "spread_cm": [
+      21,
+      23,
+      23,
+      23
+    ]
+  },
+  {
+    "id": "Grove297",
+    "godot_id": 297,
+    "habit": "coral",
+    "source": null,
+    "meshes": [
+      "Grove297YoungLeaf",
+      "Grove297DevelopingLeaf",
+      "Grove297Leaf"
+    ],
+    "height": 0.180028,
+    "spread_cm": [
+      21,
+      26,
+      26,
+      26
+    ]
+  },
+  {
+    "id": "Grove299",
+    "godot_id": 299,
+    "habit": "potato",
+    "source": null,
+    "meshes": [
+      "Grove299YoungLeaf",
+      "Grove299DevelopingLeaf",
+      "Grove299Leaf"
+    ],
+    "height": 0.53216,
+    "spread_cm": [
+      19,
+      27,
+      27,
+      27
+    ]
+  },
+  {
+    "id": "Grove300",
+    "godot_id": 300,
+    "habit": "potato",
+    "source": null,
+    "meshes": [
+      "Grove300YoungLeaf",
+      "Grove300DevelopingLeaf",
+      "Grove300Leaf"
+    ],
+    "height": 0.578661,
+    "spread_cm": [
+      23,
+      32,
+      32,
+      32
+    ]
+  },
+  {
+    "id": "Grove301",
+    "godot_id": 301,
+    "habit": "potato",
+    "source": null,
+    "meshes": [
+      "Grove301YoungLeaf",
+      "Grove301DevelopingLeaf",
+      "Grove301Leaf"
+    ],
+    "height": 0.388129,
+    "spread_cm": [
+      20,
+      24,
+      24,
+      24
+    ]
+  }
+]

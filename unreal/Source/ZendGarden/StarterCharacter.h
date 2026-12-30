@@ -65,7 +65,7 @@ private:
     void Cube(const FString& Key,FVector At,FVector Size,const FString& Material,FRotator Rotation=FRotator::ZeroRotator);
     void Label(const FString& Text,FVector At,float Size=18,float Yaw=180);
     void Sync(bool Animate=false);
-    static constexpr int PlantData=18;
+    static constexpr int PlantData=20;
     bool Precision=false,AlongBranch=false;
     int AimKeep=0;
     int AimUID=0,AimShoot=-1;
@@ -94,6 +94,8 @@ private:
     float Gait=0,SwimTime=0,SwimDelay=0;
     bool BareGrip=false,BodyShown=false;
     void GardenTour();
+    void ArboretumTour();
+    FVector ShootPoint(int I,const float* Local,const FTransform& Pose) const;
     void Equip(int Next);
     int HeldTool=0;
     float Raise=0,Stride=0,Pace=0,UseTime=0;

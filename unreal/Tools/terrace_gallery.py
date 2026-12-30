@@ -14,7 +14,7 @@ beds=Path(sys.argv[2]) if len(sys.argv)>2 else None
 if beds:
     sky=Path(sys.argv[3])
     subprocess.run([sys.executable,root/'Tests/check_botany.py',sky,'--sanctuary'],check=True)
-plants=json.loads((root/'Content/Garden/interface.json').read_text())['plants'][125:]
+plants=json.loads((root/'Content/Garden/interface.json').read_text())['plants'][125:225]
 assert len(plants)==100
 subprocess.run([sys.executable,root/'Tests/check_tools.py',tour],check=True)
 if beds:subprocess.run([sys.executable,root/'Tests/check_starter.py',beds],check=True)

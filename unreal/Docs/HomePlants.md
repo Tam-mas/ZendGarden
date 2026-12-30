@@ -1,24 +1,24 @@
 # Home garden plant register
 
-The journal has 225 playable varieties with three stages each. The 221 varieties with a Godot care profile represent 220 distinct entries from the 302-entry original catalogue. Both sunflowers use the same care profile. Four extra low ferns have their own portraits and care defaults.
+The journal has 307 playable varieties with three stages each. All 302 original plants have their Godot care profiles. Both sunflowers use the same care profile. Four extra low ferns have their own portraits and care defaults.
 
-Beds 126–225 use related ProcThreeTree forms with new proportions and pigments. They are approximations, especially for closely related orchids, orchard fruit and fungi. The table counts catalogue matches. Some models are related garden varieties. The list below gives the actual ProcThreeTree source of each model so that a shared recipe or a substitute is visible. Pink oyster uses a recoloured, reshaped oyster cluster. Saffron milkcap uses a modified chanterelle cluster as an approximation. The first thirteen planted tree species use individual proportions. Their mature crowns reach 4.2 to 11 metres high. See the [orchard and pond review](../Previews/Grove/index.html).
+Beds 226–307 have separate meshes for each stage. Broadleaf trees take their bough directions from ProcThreeTree trees. The other new plants use specialised surface generators. Beds 126–225 use related ProcThreeTree forms with new proportions and pigments. They are approximations, especially for closely related orchids, orchard fruit and fungi. The table counts distinct original catalogue IDs. Each entry lists its construction method or the ProcThreeTree model used as a starting point. Pink oyster uses a recoloured, reshaped oyster cluster. Saffron milkcap uses a modified chanterelle cluster as an approximation. The first thirteen planted tree species use individual proportions. Their mature crowns reach 4.2 to 11 metres high. See the [orchard and pond review](../Previews/Grove/index.html).
 
 | Category | New | Represented | Original | Remaining |
 | --- | ---: | ---: | ---: | ---: |
-| Flowers | 24 | 54 | 70 | 16 |
-| Grasses | 13 | 27 | 36 | 9 |
-| Shrubs | 13 | 28 | 29 | 1 |
-| Trees | 15 | 25 | 61 | 36 |
-| Natives | 6 | 16 | 19 | 3 |
-| Produce | 5 | 22 | 27 | 5 |
-| Cacti & succulents | 18 | 32 | 40 | 8 |
-| Mushrooms | 6 | 16 | 20 | 4 |
-| **Total** | **100** | **220** | **302** | **82** |
+| Flowers | 16 | 70 | 70 | 0 |
+| Grasses | 9 | 36 | 36 | 0 |
+| Shrubs | 1 | 29 | 29 | 0 |
+| Trees | 36 | 61 | 61 | 0 |
+| Natives | 3 | 19 | 19 | 0 |
+| Produce | 5 | 27 | 27 | 0 |
+| Cacti & succulents | 8 | 40 | 40 | 0 |
+| Mushrooms | 4 | 20 | 20 | 0 |
+| **Total** | **82** | **302** | **302** | **0** |
 
 ## Flowers
 
-| Journal name | Original name | ProcThreeTree recipe | Added in this pass |
+| Journal name | Original name | Model source | Added in this pass |
 | --- | --- | --- | --- |
 | [Oxeye Daisy](../Previews/Collection/HomeBed000.jpg) | Daisy | Oxeye Daisy |  |
 | [Garden Cosmos](../Previews/Collection/HomeBed001.jpg) | Cosmos | Garden Cosmos |  |
@@ -51,38 +51,50 @@ Beds 126–225 use related ProcThreeTree forms with new proportions and pigments
 | [Snapdragon](../Previews/Collection/HomeBed052.jpg) | Snapdragon | Snapdragon 'Potomac Lavender' |  |
 | [Columbine](../Previews/Collection/HomeBed053.jpg) | Columbine | Common Columbine |  |
 | [Sweet violet](../Previews/Collection/HomeBed054.jpg) | Sweet violet | Sweet Violet |  |
-| [Blue delphinium](../Previews/Terraces/125.jpg) | Blue delphinium | Large-leaved Lupine via Lupine (variant) | Yes |
-| [Burgundy hollyhock](../Previews/Terraces/126.jpg) | Burgundy hollyhock | Foxglove via Foxglove (variant) | Yes |
-| [Slipper orchid](../Previews/Terraces/127.jpg) | Slipper orchid | Corsage Orchid via Cattleya (variant) | Yes |
-| [Dancing-lady orchid](../Previews/Terraces/128.jpg) | Dancing-lady orchid | Corsage Orchid via Cattleya (variant) | Yes |
-| [Pansy orchid](../Previews/Terraces/129.jpg) | Pansy orchid | Corsage Orchid via Cattleya (variant) | Yes |
-| [Blue Vanda orchid](../Previews/Terraces/130.jpg) | Blue Vanda orchid | Corsage Orchid via Cattleya (variant) | Yes |
-| [Australian rock orchid](../Previews/Terraces/131.jpg) | Australian rock orchid | Corsage Orchid via Cattleya (variant) | Yes |
-| [Early purple orchid](../Previews/Terraces/132.jpg) | Early purple orchid | Large-leaved Lupine via Lupine (variant) | Yes |
-| [Corncockle](../Previews/Terraces/133.jpg) | Corncockle | Red Campion via Campion (variant) | Yes |
-| [Ragged robin](../Previews/Terraces/134.jpg) | Ragged robin | Red Campion via Campion (variant) | Yes |
-| [Meadow cranesbill](../Previews/Terraces/135.jpg) | Meadow cranesbill | Sweet Violet via SweetViolet (variant) | Yes |
-| [Field scabious](../Previews/Terraces/136.jpg) | Field scabious | Cornflower via Cornflower (variant) | Yes |
-| [Blanket flower](../Previews/Terraces/137.jpg) | Blanket flower | Black-eyed Susan via BlackEyedSusan (variant) | Yes |
-| [Strawflower](../Previews/Terraces/138.jpg) | Strawflower | Zinnia 'Persian Carpet Mix' via Zinnia (variant) | Yes |
-| [Australian blue pincushion](../Previews/Terraces/139.jpg) | Australian blue pincushion | Cornflower via Cornflower (variant) | Yes |
-| [Fringed lily](../Previews/Terraces/140.jpg) | Fringed lily | Chocolate Lily via ChocolateLily (variant) | Yes |
-| [Hyacinth](../Previews/Terraces/141.jpg) | Hyacinth | Large-leaved Lupine via Lupine (variant) | Yes |
-| [Ranunculus](../Previews/Terraces/142.jpg) | Ranunculus | Garden Dahlia via Dahlia (variant) | Yes |
-| [Windflower](../Previews/Terraces/143.jpg) | Windflower | California Poppy via Poppy (variant) | Yes |
-| [Calendula](../Previews/Terraces/144.jpg) | Calendula | Zinnia 'Persian Carpet Mix' via Zinnia (variant) | Yes |
-| [Hellebore](../Previews/Terraces/145.jpg) | Hellebore | Common Columbine via Columbine (variant) | Yes |
-| [Penstemon](../Previews/Terraces/146.jpg) | Penstemon | Snapdragon 'Potomac Lavender' via Snapdragon (variant) | Yes |
-| [Canterbury bells](../Previews/Terraces/147.jpg) | Canterbury bells | English Bluebell via Bluebell (variant) | Yes |
-| [Oriental lily](../Previews/Terraces/148.jpg) | Oriental lily | Chocolate Lily via ChocolateLily (variant) | Yes |
-
-**Still to come**
-
-Clematis, Nasturtium, Common jasmine, Pink jasmine, Winter jasmine, Zygopetalum orchid, Spider orchid, Bee orchid, Giant ornamental allium, Sweet William, Stock, Love-in-a-mist, Bleeding heart, Astilbe, Tall garden phlox, Lady's mantle.
+| [Blue delphinium](../Previews/Arboretum/125.jpg) | Blue delphinium | Large-leaved Lupine via Lupine (variant) |  |
+| [Burgundy hollyhock](../Previews/Arboretum/126.jpg) | Burgundy hollyhock | Foxglove via Foxglove (variant) |  |
+| [Slipper orchid](../Previews/Arboretum/127.jpg) | Slipper orchid | Corsage Orchid via Cattleya (variant) |  |
+| [Dancing-lady orchid](../Previews/Arboretum/128.jpg) | Dancing-lady orchid | Corsage Orchid via Cattleya (variant) |  |
+| [Pansy orchid](../Previews/Arboretum/129.jpg) | Pansy orchid | Corsage Orchid via Cattleya (variant) |  |
+| [Blue Vanda orchid](../Previews/Arboretum/130.jpg) | Blue Vanda orchid | Corsage Orchid via Cattleya (variant) |  |
+| [Australian rock orchid](../Previews/Arboretum/131.jpg) | Australian rock orchid | Corsage Orchid via Cattleya (variant) |  |
+| [Early purple orchid](../Previews/Arboretum/132.jpg) | Early purple orchid | Large-leaved Lupine via Lupine (variant) |  |
+| [Corncockle](../Previews/Arboretum/133.jpg) | Corncockle | Red Campion via Campion (variant) |  |
+| [Ragged robin](../Previews/Arboretum/134.jpg) | Ragged robin | Red Campion via Campion (variant) |  |
+| [Meadow cranesbill](../Previews/Arboretum/135.jpg) | Meadow cranesbill | Sweet Violet via SweetViolet (variant) |  |
+| [Field scabious](../Previews/Arboretum/136.jpg) | Field scabious | Cornflower via Cornflower (variant) |  |
+| [Blanket flower](../Previews/Arboretum/137.jpg) | Blanket flower | Black-eyed Susan via BlackEyedSusan (variant) |  |
+| [Strawflower](../Previews/Arboretum/138.jpg) | Strawflower | Zinnia 'Persian Carpet Mix' via Zinnia (variant) |  |
+| [Australian blue pincushion](../Previews/Arboretum/139.jpg) | Australian blue pincushion | Cornflower via Cornflower (variant) |  |
+| [Fringed lily](../Previews/Arboretum/140.jpg) | Fringed lily | Chocolate Lily via ChocolateLily (variant) |  |
+| [Hyacinth](../Previews/Arboretum/141.jpg) | Hyacinth | Large-leaved Lupine via Lupine (variant) |  |
+| [Ranunculus](../Previews/Arboretum/142.jpg) | Ranunculus | Garden Dahlia via Dahlia (variant) |  |
+| [Windflower](../Previews/Arboretum/143.jpg) | Windflower | California Poppy via Poppy (variant) |  |
+| [Calendula](../Previews/Arboretum/144.jpg) | Calendula | Zinnia 'Persian Carpet Mix' via Zinnia (variant) |  |
+| [Hellebore](../Previews/Arboretum/145.jpg) | Hellebore | Common Columbine via Columbine (variant) |  |
+| [Penstemon](../Previews/Arboretum/146.jpg) | Penstemon | Snapdragon 'Potomac Lavender' via Snapdragon (variant) |  |
+| [Canterbury bells](../Previews/Arboretum/147.jpg) | Canterbury bells | English Bluebell via Bluebell (variant) |  |
+| [Oriental lily](../Previews/Arboretum/148.jpg) | Oriental lily | Chocolate Lily via ChocolateLily (variant) |  |
+| [Clematis](../Previews/Arboretum/225.jpg) | Clematis | climber surfaces | Yes |
+| [Nasturtium](../Previews/Arboretum/226.jpg) | Nasturtium | shield surfaces | Yes |
+| [Common jasmine](../Previews/Arboretum/232.jpg) | Common jasmine | jasmine surfaces | Yes |
+| [Pink jasmine](../Previews/Arboretum/233.jpg) | Pink jasmine | jasmine surfaces | Yes |
+| [Winter jasmine](../Previews/Arboretum/234.jpg) | Winter jasmine | jasmine surfaces | Yes |
+| [Zygopetalum orchid](../Previews/Arboretum/249.jpg) | Zygopetalum orchid | orchid surfaces | Yes |
+| [Spider orchid](../Previews/Arboretum/250.jpg) | Spider orchid | orchid surfaces | Yes |
+| [Bee orchid](../Previews/Arboretum/251.jpg) | Bee orchid | orchid surfaces | Yes |
+| [Giant ornamental allium](../Previews/Arboretum/252.jpg) | Giant ornamental allium | allium surfaces | Yes |
+| [Sweet William](../Previews/Arboretum/253.jpg) | Sweet William | pink surfaces | Yes |
+| [Stock](../Previews/Arboretum/254.jpg) | Stock | spire surfaces | Yes |
+| [Love-in-a-mist](../Previews/Arboretum/255.jpg) | Love-in-a-mist | nigella surfaces | Yes |
+| [Bleeding heart](../Previews/Arboretum/256.jpg) | Bleeding heart | heart surfaces | Yes |
+| [Astilbe](../Previews/Arboretum/257.jpg) | Astilbe | plume surfaces | Yes |
+| [Tall garden phlox](../Previews/Arboretum/258.jpg) | Tall garden phlox | phlox surfaces | Yes |
+| [Lady's mantle](../Previews/Arboretum/259.jpg) | Lady's mantle | mantle surfaces | Yes |
 
 ## Grasses
 
-| Journal name | Original name | ProcThreeTree recipe | Added in this pass |
+| Journal name | Original name | Model source | Added in this pass |
 | --- | --- | --- | --- |
 | [Japanese Forest Grass](../Previews/Collection/HomeBed002.jpg) | Golden forest grass | Japanese Forest Grass |  |
 | [Blue Fescue](../Previews/Collection/HomeBed018.jpg) | Blue fescue | Blue Fescue |  |
@@ -98,27 +110,32 @@ Clematis, Nasturtium, Common jasmine, Pink jasmine, Winter jasmine, Zygopetalum 
 | [Pink muhly grass](../Previews/Collection/HomeBed062.jpg) | Pink muhly grass | Pink Muhly |  |
 | [Creeping bentgrass](../Previews/Collection/HomeBed063.jpg) | Creeping bentgrass | Creeping Bent |  |
 | [Sheep's fescue](../Previews/Collection/HomeBed064.jpg) | Sheep's fescue | Sheep Fescue |  |
-| [Zebra grass](../Previews/Terraces/149.jpg) | Zebra grass | Switchgrass via Switchgrass (variant) | Yes |
-| [Feather reed grass](../Previews/Terraces/150.jpg) | Feather reed grass | Fountain Grass via FountainGrass (variant) | Yes |
-| [Autumn moor grass](../Previews/Terraces/151.jpg) | Autumn moor grass | Purple Moor Grass via MoorGrass (variant) | Yes |
-| [Dwarf mondo grass](../Previews/Terraces/152.jpg) | Dwarf mondo grass | Japanese Silver Sedge via Sedge (variant) | Yes |
-| [Black mondo grass](../Previews/Terraces/153.jpg) | Black mondo grass | Japanese Silver Sedge via Sedge (variant) | Yes |
-| [Velvet zoysia](../Previews/Terraces/154.jpg) | Velvet zoysia | Creeping Bent via Bentgrass (variant) | Yes |
-| [Buffalo grass](../Previews/Terraces/155.jpg) | Buffalo grass | Creeping Bent via Bentgrass (variant) | Yes |
-| [Creeping red fescue](../Previews/Terraces/156.jpg) | Creeping red fescue | Sheep Fescue via SheepFescue (variant) | Yes |
-| [Bearskin fescue](../Previews/Terraces/157.jpg) | Bearskin fescue | Sheep Fescue via SheepFescue (variant) | Yes |
-| [Blue moor grass](../Previews/Terraces/158.jpg) | Blue moor grass | Blue Fescue via BlueFescue (variant) | Yes |
-| [Evergold sedge](../Previews/Terraces/159.jpg) | Evergold sedge | Japanese Silver Sedge via Sedge (variant) | Yes |
-| [Snowline sedge](../Previews/Terraces/160.jpg) | Snowline sedge | Japanese Silver Sedge via Sedge (variant) | Yes |
-| [Dwarf golden sweet flag](../Previews/Terraces/161.jpg) | Dwarf golden sweet flag | Japanese Forest Grass via Grass (variant) | Yes |
-
-**Still to come**
-
-Creeping thyme, Moss carpet, Dichondra, Slender weaver's bamboo, Golden bamboo, Black bamboo, Himalayan blue bamboo, Red bamboo 'Jiuzhaigou', Giant bamboo.
+| [Zebra grass](../Previews/Arboretum/149.jpg) | Zebra grass | Switchgrass via Switchgrass (variant) |  |
+| [Feather reed grass](../Previews/Arboretum/150.jpg) | Feather reed grass | Fountain Grass via FountainGrass (variant) |  |
+| [Autumn moor grass](../Previews/Arboretum/151.jpg) | Autumn moor grass | Purple Moor Grass via MoorGrass (variant) |  |
+| [Dwarf mondo grass](../Previews/Arboretum/152.jpg) | Dwarf mondo grass | Japanese Silver Sedge via Sedge (variant) |  |
+| [Black mondo grass](../Previews/Arboretum/153.jpg) | Black mondo grass | Japanese Silver Sedge via Sedge (variant) |  |
+| [Velvet zoysia](../Previews/Arboretum/154.jpg) | Velvet zoysia | Creeping Bent via Bentgrass (variant) |  |
+| [Buffalo grass](../Previews/Arboretum/155.jpg) | Buffalo grass | Creeping Bent via Bentgrass (variant) |  |
+| [Creeping red fescue](../Previews/Arboretum/156.jpg) | Creeping red fescue | Sheep Fescue via SheepFescue (variant) |  |
+| [Bearskin fescue](../Previews/Arboretum/157.jpg) | Bearskin fescue | Sheep Fescue via SheepFescue (variant) |  |
+| [Blue moor grass](../Previews/Arboretum/158.jpg) | Blue moor grass | Blue Fescue via BlueFescue (variant) |  |
+| [Evergold sedge](../Previews/Arboretum/159.jpg) | Evergold sedge | Japanese Silver Sedge via Sedge (variant) |  |
+| [Snowline sedge](../Previews/Arboretum/160.jpg) | Snowline sedge | Japanese Silver Sedge via Sedge (variant) |  |
+| [Dwarf golden sweet flag](../Previews/Arboretum/161.jpg) | Dwarf golden sweet flag | Japanese Forest Grass via Grass (variant) |  |
+| [Creeping thyme](../Previews/Arboretum/227.jpg) | Creeping thyme | carpet surfaces | Yes |
+| [Moss carpet](../Previews/Arboretum/228.jpg) | Moss carpet | moss surfaces | Yes |
+| [Dichondra](../Previews/Arboretum/229.jpg) | Dichondra | shield surfaces | Yes |
+| [Slender weaver's bamboo](../Previews/Arboretum/235.jpg) | Slender weaver's bamboo | bamboo surfaces | Yes |
+| [Golden bamboo](../Previews/Arboretum/236.jpg) | Golden bamboo | bamboo surfaces | Yes |
+| [Black bamboo](../Previews/Arboretum/237.jpg) | Black bamboo | bamboo surfaces | Yes |
+| [Himalayan blue bamboo](../Previews/Arboretum/238.jpg) | Himalayan blue bamboo | bamboo surfaces | Yes |
+| [Red bamboo 'Jiuzhaigou'](../Previews/Arboretum/239.jpg) | Red bamboo 'Jiuzhaigou' | bamboo surfaces | Yes |
+| [Giant bamboo](../Previews/Arboretum/242.jpg) | Giant bamboo | bamboo surfaces | Yes |
 
 ## Shrubs
 
-| Journal name | Original name | ProcThreeTree recipe | Added in this pass |
+| Journal name | Original name | Model source | Added in this pass |
 | --- | --- | --- | --- |
 | [Garden Rose](../Previews/Collection/HomeBed014.jpg) | Rose | Garden Rose |  |
 | [Rosemary](../Previews/Collection/Collection31.jpg) | Rosemary | Rosemary |  |
@@ -135,27 +152,24 @@ Creeping thyme, Moss carpet, Dichondra, Slender weaver's bamboo, Golden bamboo, 
 | [Forsythia](../Previews/Collection/HomeBed072.jpg) | Forsythia | Golden Bell |  |
 | [Spirea](../Previews/Collection/HomeBed073.jpg) | Spirea | Japanese Spirea |  |
 | [Abelia](../Previews/Collection/HomeBed074.jpg) | Abelia | Glossy Abelia |  |
-| [Rose 'Mister Lincoln'](../Previews/Terraces/162.jpg) | Rose 'Mister Lincoln' | Garden Rose via Rose (variant) | Yes |
-| [Rose 'Iceberg'](../Previews/Terraces/163.jpg) | Rose 'Iceberg' | Garden Rose via Rose (variant) | Yes |
-| [Rose 'Golden Celebration'](../Previews/Terraces/164.jpg) | Rose 'Golden Celebration' | Garden Rose via Rose (variant) | Yes |
-| [Rose 'Just Joey'](../Previews/Terraces/165.jpg) | Rose 'Just Joey' | Garden Rose via Rose (variant) | Yes |
-| [Rose 'Scentimental'](../Previews/Terraces/166.jpg) | Rose 'Scentimental' | Garden Rose via Rose (variant) | Yes |
-| [Daphne](../Previews/Terraces/167.jpg) | Daphne | Japanese Pieris via Pieris (variant) | Yes |
-| [Weigela](../Previews/Terraces/168.jpg) | Weigela | Glossy Abelia via Abelia (variant) | Yes |
-| [Deutzia](../Previews/Terraces/169.jpg) | Deutzia | Japanese Spirea via Spirea (variant) | Yes |
-| [Flowering quince](../Previews/Terraces/170.jpg) | Flowering quince | Satsuki Azalea via Azalea (variant) | Yes |
-| [Escallonia](../Previews/Terraces/171.jpg) | Escallonia | Glossy Abelia via Abelia (variant) | Yes |
-| [Hebe](../Previews/Terraces/172.jpg) | Hebe | Japanese Pieris via Pieris (variant) | Yes |
-| [Ceanothus](../Previews/Terraces/173.jpg) | Ceanothus | Common Lilac via Lilac (variant) | Yes |
-| [Mexican orange blossom](../Previews/Terraces/174.jpg) | Mexican orange blossom | Sweet Mock Orange via MockOrange (variant) | Yes |
-
-**Still to come**
-
-Hardy fuchsia.
+| [Rose 'Mister Lincoln'](../Previews/Arboretum/162.jpg) | Rose 'Mister Lincoln' | Garden Rose via Rose (variant) |  |
+| [Rose 'Iceberg'](../Previews/Arboretum/163.jpg) | Rose 'Iceberg' | Garden Rose via Rose (variant) |  |
+| [Rose 'Golden Celebration'](../Previews/Arboretum/164.jpg) | Rose 'Golden Celebration' | Garden Rose via Rose (variant) |  |
+| [Rose 'Just Joey'](../Previews/Arboretum/165.jpg) | Rose 'Just Joey' | Garden Rose via Rose (variant) |  |
+| [Rose 'Scentimental'](../Previews/Arboretum/166.jpg) | Rose 'Scentimental' | Garden Rose via Rose (variant) |  |
+| [Daphne](../Previews/Arboretum/167.jpg) | Daphne | Japanese Pieris via Pieris (variant) |  |
+| [Weigela](../Previews/Arboretum/168.jpg) | Weigela | Glossy Abelia via Abelia (variant) |  |
+| [Deutzia](../Previews/Arboretum/169.jpg) | Deutzia | Japanese Spirea via Spirea (variant) |  |
+| [Flowering quince](../Previews/Arboretum/170.jpg) | Flowering quince | Satsuki Azalea via Azalea (variant) |  |
+| [Escallonia](../Previews/Arboretum/171.jpg) | Escallonia | Glossy Abelia via Abelia (variant) |  |
+| [Hebe](../Previews/Arboretum/172.jpg) | Hebe | Japanese Pieris via Pieris (variant) |  |
+| [Ceanothus](../Previews/Arboretum/173.jpg) | Ceanothus | Common Lilac via Lilac (variant) |  |
+| [Mexican orange blossom](../Previews/Arboretum/174.jpg) | Mexican orange blossom | Sweet Mock Orange via MockOrange (variant) |  |
+| [Hardy fuchsia](../Previews/Arboretum/260.jpg) | Hardy fuchsia | fuchsia surfaces | Yes |
 
 ## Trees
 
-| Journal name | Original name | ProcThreeTree recipe | Added in this pass |
+| Journal name | Original name | Model source | Added in this pass |
 | --- | --- | --- | --- |
 | [Cherry blossom](../Previews/Collection/HomeBed075.jpg) | Cherry blossom | Cherry Bloom |  |
 | [Silver birch](../Previews/Collection/HomeBed076.jpg) | Silver birch | Silver Birch |  |
@@ -167,29 +181,61 @@ Hardy fuchsia.
 | [Apple](../Previews/Collection/HomeBed082.jpg) | Apple | Apple Tree |  |
 | [Ginkgo](../Previews/Collection/HomeBed083.jpg) | Ginkgo | Ginkgo |  |
 | [Pear](../Previews/Collection/HomeBed084.jpg) | Pear | Pear Tree |  |
-| [Peach](../Previews/Terraces/175.jpg) | Peach | Apple Tree via Apple (variant) | Yes |
-| [Plum](../Previews/Terraces/176.jpg) | Plum | Apple Tree via Apple (variant) | Yes |
-| [Apricot](../Previews/Terraces/177.jpg) | Apricot | Apple Tree via Apple (variant) | Yes |
-| [Nectarine](../Previews/Terraces/178.jpg) | Nectarine | Apple Tree via Apple (variant) | Yes |
-| [Orange](../Previews/Terraces/179.jpg) | Orange | Lemon Tree via Lemon (variant) | Yes |
-| [Mandarin](../Previews/Terraces/180.jpg) | Mandarin | Lemon Tree via Lemon (variant) | Yes |
-| [Lime](../Previews/Terraces/181.jpg) | Lime | Lemon Tree via Lemon (variant) | Yes |
-| [Avocado](../Previews/Terraces/182.jpg) | Avocado | Pear Tree via Pear (variant) | Yes |
-| [Pomegranate](../Previews/Terraces/183.jpg) | Pomegranate | Apple Tree via Apple (variant) | Yes |
-| [Persimmon](../Previews/Terraces/184.jpg) | Persimmon | Apple Tree via Apple (variant) | Yes |
-| [Grapefruit](../Previews/Terraces/185.jpg) | Grapefruit | Lemon Tree via Lemon (variant) | Yes |
-| [Pomelo](../Previews/Terraces/186.jpg) | Pomelo | Lemon Tree via Lemon (variant) | Yes |
-| [Kumquat](../Previews/Terraces/187.jpg) | Kumquat | Lemon Tree via Lemon (variant) | Yes |
-| [Yuzu](../Previews/Terraces/188.jpg) | Yuzu | Lemon Tree via Lemon (variant) | Yes |
-| [Queensland maple](../Previews/Terraces/189.jpg) | Queensland maple | Japanese Maple via Acer (variant) | Yes |
-
-**Still to come**
-
-Giant redwood, Coast redwood, Fig, Mango, Banana, Pawpaw, Dragonfruit, Guava, Lychee, Longan, Jackfruit, Starfruit, Loquat, Mulberry, Tamarillo, Breadfruit, Custard apple, Soft tree fern, Lacy tree fern, Rough tree fern, Silver tree fern, Black tree fern, Golden chicken fern, Alexandra palm, Bangalow palm, Ruffled fan palm, Fishtail palm, Walking palm, Moreton Bay fig, Kapok tree, Queensland kauri, Hoop pine, Black bean tree, Blue quandong, Candlenut, Red lauan.
+| [Peach](../Previews/Arboretum/175.jpg) | Peach | Apple Tree via Apple (variant) |  |
+| [Plum](../Previews/Arboretum/176.jpg) | Plum | Apple Tree via Apple (variant) |  |
+| [Apricot](../Previews/Arboretum/177.jpg) | Apricot | Apple Tree via Apple (variant) |  |
+| [Nectarine](../Previews/Arboretum/178.jpg) | Nectarine | Apple Tree via Apple (variant) |  |
+| [Orange](../Previews/Arboretum/179.jpg) | Orange | Lemon Tree via Lemon (variant) |  |
+| [Mandarin](../Previews/Arboretum/180.jpg) | Mandarin | Lemon Tree via Lemon (variant) |  |
+| [Lime](../Previews/Arboretum/181.jpg) | Lime | Lemon Tree via Lemon (variant) |  |
+| [Avocado](../Previews/Arboretum/182.jpg) | Avocado | Pear Tree via Pear (variant) |  |
+| [Pomegranate](../Previews/Arboretum/183.jpg) | Pomegranate | Apple Tree via Apple (variant) |  |
+| [Persimmon](../Previews/Arboretum/184.jpg) | Persimmon | Apple Tree via Apple (variant) |  |
+| [Grapefruit](../Previews/Arboretum/185.jpg) | Grapefruit | Lemon Tree via Lemon (variant) |  |
+| [Pomelo](../Previews/Arboretum/186.jpg) | Pomelo | Lemon Tree via Lemon (variant) |  |
+| [Kumquat](../Previews/Arboretum/187.jpg) | Kumquat | Lemon Tree via Lemon (variant) |  |
+| [Yuzu](../Previews/Arboretum/188.jpg) | Yuzu | Lemon Tree via Lemon (variant) |  |
+| [Queensland maple](../Previews/Arboretum/189.jpg) | Queensland maple | Japanese Maple via Acer (variant) |  |
+| [Giant redwood](../Previews/Arboretum/240.jpg) | Giant redwood | conifer surfaces | Yes |
+| [Coast redwood](../Previews/Arboretum/241.jpg) | Coast redwood | conifer surfaces | Yes |
+| [Fig](../Previews/Arboretum/243.jpg) | Fig | fig via Lemon | Yes |
+| [Mango](../Previews/Arboretum/261.jpg) | Mango | mango via Olive | Yes |
+| [Banana](../Previews/Arboretum/262.jpg) | Banana | banana surfaces | Yes |
+| [Pawpaw](../Previews/Arboretum/263.jpg) | Pawpaw | papaya surfaces | Yes |
+| [Dragonfruit](../Previews/Arboretum/264.jpg) | Dragonfruit | pitaya surfaces | Yes |
+| [Guava](../Previews/Arboretum/265.jpg) | Guava | guava via Lemon | Yes |
+| [Lychee](../Previews/Arboretum/266.jpg) | Lychee | lychee via Olive | Yes |
+| [Longan](../Previews/Arboretum/267.jpg) | Longan | longan via Magnolia | Yes |
+| [Jackfruit](../Previews/Arboretum/268.jpg) | Jackfruit | jackfruit via Apple | Yes |
+| [Starfruit](../Previews/Arboretum/269.jpg) | Starfruit | starfruit via Pear | Yes |
+| [Loquat](../Previews/Arboretum/270.jpg) | Loquat | loquat via Magnolia | Yes |
+| [Mulberry](../Previews/Arboretum/271.jpg) | Mulberry | mulberry via Apple | Yes |
+| [Tamarillo](../Previews/Arboretum/272.jpg) | Tamarillo | tamarillo via Pear | Yes |
+| [Breadfruit](../Previews/Arboretum/273.jpg) | Breadfruit | breadfruit via Lemon | Yes |
+| [Custard apple](../Previews/Arboretum/274.jpg) | Custard apple | custard via Lemon | Yes |
+| [Soft tree fern](../Previews/Arboretum/281.jpg) | Soft tree fern | fern surfaces | Yes |
+| [Lacy tree fern](../Previews/Arboretum/282.jpg) | Lacy tree fern | fern surfaces | Yes |
+| [Rough tree fern](../Previews/Arboretum/283.jpg) | Rough tree fern | fern surfaces | Yes |
+| [Silver tree fern](../Previews/Arboretum/284.jpg) | Silver tree fern | fern surfaces | Yes |
+| [Black tree fern](../Previews/Arboretum/285.jpg) | Black tree fern | fern surfaces | Yes |
+| [Golden chicken fern](../Previews/Arboretum/286.jpg) | Golden chicken fern | fern surfaces | Yes |
+| [Alexandra palm](../Previews/Arboretum/287.jpg) | Alexandra palm | palm surfaces | Yes |
+| [Bangalow palm](../Previews/Arboretum/288.jpg) | Bangalow palm | palm surfaces | Yes |
+| [Ruffled fan palm](../Previews/Arboretum/289.jpg) | Ruffled fan palm | fan surfaces | Yes |
+| [Fishtail palm](../Previews/Arboretum/290.jpg) | Fishtail palm | fishtail surfaces | Yes |
+| [Walking palm](../Previews/Arboretum/291.jpg) | Walking palm | palm surfaces | Yes |
+| [Moreton Bay fig](../Previews/Arboretum/292.jpg) | Moreton Bay fig | fig via Magnolia | Yes |
+| [Kapok tree](../Previews/Arboretum/293.jpg) | Kapok tree | kapok via Apple | Yes |
+| [Queensland kauri](../Previews/Arboretum/294.jpg) | Queensland kauri | conifer surfaces | Yes |
+| [Hoop pine](../Previews/Arboretum/295.jpg) | Hoop pine | conifer surfaces | Yes |
+| [Black bean tree](../Previews/Arboretum/296.jpg) | Black bean tree | bean via Magnolia | Yes |
+| [Blue quandong](../Previews/Arboretum/297.jpg) | Blue quandong | quandong via Apple | Yes |
+| [Candlenut](../Previews/Arboretum/298.jpg) | Candlenut | candlenut via Pear | Yes |
+| [Red lauan](../Previews/Arboretum/299.jpg) | Red lauan | lauan via Lemon | Yes |
 
 ## Natives
 
-| Journal name | Original name | ProcThreeTree recipe | Added in this pass |
+| Journal name | Original name | Model source | Added in this pass |
 | --- | --- | --- | --- |
 | [Wattle](../Previews/Collection/HomeBed085.jpg) | Wattle | Coastal Wattle |  |
 | [Bottlebrush](../Previews/Collection/HomeBed086.jpg) | Bottlebrush | Crimson Bottlebrush |  |
@@ -201,20 +247,19 @@ Giant redwood, Coast redwood, Fig, Mango, Banana, Pawpaw, Dragonfruit, Guava, Ly
 | [Snow gum](../Previews/Collection/HomeBed092.jpg) | Snow gum | Snow Gum |  |
 | [Correa](../Previews/Collection/HomeBed093.jpg) | Correa | White Correa |  |
 | [Flowering tea-tree](../Previews/Collection/HomeBed094.jpg) | Flowering tea-tree | Mānuka |  |
-| [Waxflower](../Previews/Terraces/190.jpg) | Waxflower | Mānuka via TeaTree (variant) | Yes |
-| [Alpine snow gum](../Previews/Terraces/191.jpg) | Alpine snow gum | Snow Gum via SnowGum (variant) | Yes |
-| [Red flowering gum](../Previews/Terraces/192.jpg) | Red flowering gum | River Red Gum via RiverGum (variant) | Yes |
-| [Waratah](../Previews/Terraces/193.jpg) | Waratah | Hairpin Banksia via Banksia (variant) | Yes |
-| [Pink boronia](../Previews/Terraces/194.jpg) | Pink boronia | White Correa via Correa (variant) | Yes |
-| [Spotted emu bush](../Previews/Terraces/195.jpg) | Spotted emu bush | White Correa via Correa (variant) | Yes |
-
-**Still to come**
-
-Kangaroo paw, Billy buttons, Gymea lily.
+| [Waxflower](../Previews/Arboretum/190.jpg) | Waxflower | Mānuka via TeaTree (variant) |  |
+| [Alpine snow gum](../Previews/Arboretum/191.jpg) | Alpine snow gum | Snow Gum via SnowGum (variant) |  |
+| [Red flowering gum](../Previews/Arboretum/192.jpg) | Red flowering gum | River Red Gum via RiverGum (variant) |  |
+| [Waratah](../Previews/Arboretum/193.jpg) | Waratah | Hairpin Banksia via Banksia (variant) |  |
+| [Pink boronia](../Previews/Arboretum/194.jpg) | Pink boronia | White Correa via Correa (variant) |  |
+| [Spotted emu bush](../Previews/Arboretum/195.jpg) | Spotted emu bush | White Correa via Correa (variant) |  |
+| [Kangaroo paw](../Previews/Arboretum/230.jpg) | Kangaroo paw | paw surfaces | Yes |
+| [Billy buttons](../Previews/Arboretum/231.jpg) | Billy buttons | button surfaces | Yes |
+| [Gymea lily](../Previews/Arboretum/244.jpg) | Gymea lily | spear surfaces | Yes |
 
 ## Produce
 
-| Journal name | Original name | ProcThreeTree recipe | Added in this pass |
+| Journal name | Original name | Model source | Added in this pass |
 | --- | --- | --- | --- |
 | [Garden Pea](../Previews/Collection/HomeBed019.jpg) | Pea | Garden Pea |  |
 | [Garden Strawberry](../Previews/Collection/HomeBed020.jpg) | Strawberry | Garden Strawberry |  |
@@ -233,19 +278,20 @@ Kangaroo paw, Billy buttons, Gymea lily.
 | [Rhubarb](../Previews/Collection/HomeBed102.jpg) | Rhubarb | Rhubarb |  |
 | [Asparagus](../Previews/Collection/HomeBed103.jpg) | Asparagus | Asparagus 'Connover's Colossal' |  |
 | [Leek](../Previews/Collection/HomeBed104.jpg) | Leek | Leek |  |
-| [Chilli](../Previews/Terraces/196.jpg) | Chilli | Bell Pepper via Pepper (variant) | Yes |
-| [Melon](../Previews/Terraces/197.jpg) | Melon | Pumpkin via Pumpkin (variant) | Yes |
-| [Broccoli](../Previews/Terraces/198.jpg) | Broccoli | Globe Artichoke 'Gros Vert de Laon' via Artichoke (variant) | Yes |
-| [Cauliflower](../Previews/Terraces/199.jpg) | Cauliflower | Globe Artichoke 'Gros Vert de Laon' via Artichoke (variant) | Yes |
-| [Garlic](../Previews/Terraces/200.jpg) | Garlic | Leek via Leek (variant) | Yes |
-
-**Still to come**
-
-Brussels sprouts, Hemp, Potato 'Kennebec', Potato 'Red Pontiac', Potato 'Purple Majesty'.
+| [Chilli](../Previews/Arboretum/196.jpg) | Chilli | Bell Pepper via Pepper (variant) |  |
+| [Melon](../Previews/Arboretum/197.jpg) | Melon | Pumpkin via Pumpkin (variant) |  |
+| [Broccoli](../Previews/Arboretum/198.jpg) | Broccoli | Globe Artichoke 'Gros Vert de Laon' via Artichoke (variant) |  |
+| [Cauliflower](../Previews/Arboretum/199.jpg) | Cauliflower | Globe Artichoke 'Gros Vert de Laon' via Artichoke (variant) |  |
+| [Garlic](../Previews/Arboretum/200.jpg) | Garlic | Leek via Leek (variant) |  |
+| [Brussels sprouts](../Previews/Arboretum/245.jpg) | Brussels sprouts | sprouts surfaces | Yes |
+| [Hemp](../Previews/Arboretum/246.jpg) | Hemp | palmate surfaces | Yes |
+| [Potato 'Kennebec'](../Previews/Arboretum/304.jpg) | Potato 'Kennebec' | potato surfaces | Yes |
+| [Potato 'Red Pontiac'](../Previews/Arboretum/305.jpg) | Potato 'Red Pontiac' | potato surfaces | Yes |
+| [Potato 'Purple Majesty'](../Previews/Arboretum/306.jpg) | Potato 'Purple Majesty' | potato surfaces | Yes |
 
 ## Cacti & succulents
 
-| Journal name | Original name | ProcThreeTree recipe | Added in this pass |
+| Journal name | Original name | Model source | Added in this pass |
 | --- | --- | --- | --- |
 | [Aloe Vera](../Previews/Collection/Collection37.jpg) | Aloe vera | Aloe Vera |  |
 | [Golden Barrel Cactus](../Previews/Collection/Collection38.jpg) | Golden barrel cactus | Golden Barrel Cactus |  |
@@ -261,32 +307,36 @@ Brussels sprouts, Hemp, Potato 'Kennebec', Potato 'Red Pontiac', Potato 'Purple 
 | [Organ pipe cactus](../Previews/Collection/HomeBed112.jpg) | Organ pipe cactus | Organ Pipe Cactus |  |
 | [Fishhook barrel cactus](../Previews/Collection/HomeBed113.jpg) | Fishhook barrel cactus | Fishhook Barrel |  |
 | [Panda plant](../Previews/Collection/HomeBed114.jpg) | Panda plant | Panda Plant |  |
-| [Mexican fencepost cactus](../Previews/Terraces/201.jpg) | Mexican fencepost cactus | Organ Pipe Cactus via OrganPipe (variant) | Yes |
-| [Ladyfinger cactus](../Previews/Terraces/202.jpg) | Ladyfinger cactus | Organ Pipe Cactus via OrganPipe (variant) | Yes |
-| [Star cactus](../Previews/Terraces/203.jpg) | Star cactus | Golden Barrel Cactus via BarrelCactus (variant) | Yes |
-| [Lipstick echeveria](../Previews/Terraces/204.jpg) | Lipstick echeveria | Mexican Snowball via SnowballEcheveria (variant) | Yes |
-| [Century plant](../Previews/Terraces/205.jpg) | Century plant | Aloe Vera via Aloe (variant) | Yes |
-| [Window haworthia](../Previews/Terraces/206.jpg) | Window haworthia | Zebra Haworthia via Haworthia (variant) | Yes |
-| [Gollum jade](../Previews/Terraces/207.jpg) | Gollum jade | Jade Plant via Jade (variant) | Yes |
-| [Black rose aeonium](../Previews/Terraces/208.jpg) | Black rose aeonium | Mexican Snowball via SnowballEcheveria (variant) | Yes |
-| [Blue torch cactus](../Previews/Terraces/209.jpg) | Blue torch cactus | Organ Pipe Cactus via OrganPipe (variant) | Yes |
-| [Totem pole cactus](../Previews/Terraces/210.jpg) | Totem pole cactus | Saguaro via Saguaro (variant) | Yes |
-| [Bishop's cap](../Previews/Terraces/211.jpg) | Bishop's cap | Golden Barrel Cactus via BarrelCactus (variant) | Yes |
-| [Pincushion cactus](../Previews/Terraces/212.jpg) | Pincushion cactus | Fishhook Barrel via Fishhook (variant) | Yes |
-| [Rainbow hedgehog cactus](../Previews/Terraces/213.jpg) | Rainbow hedgehog cactus | Fishhook Barrel via Fishhook (variant) | Yes |
-| [Spiral aloe](../Previews/Terraces/214.jpg) | Spiral aloe | Aloe Vera via Aloe (variant) | Yes |
-| [Foxtail agave](../Previews/Terraces/215.jpg) | Foxtail agave | Aloe Vera via Aloe (variant) | Yes |
-| [Bear's paw](../Previews/Terraces/216.jpg) | Bear's paw | Panda Plant via PandaPlant (variant) | Yes |
-| [Paddle plant](../Previews/Terraces/217.jpg) | Paddle plant | Panda Plant via PandaPlant (variant) | Yes |
-| [Split rock](../Previews/Terraces/218.jpg) | Split rock | Living Stones via Lithops (variant) | Yes |
-
-**Still to come**
-
-Holiday cactus, Jelly bean sedum, Fishbone cactus, Rat's tail cactus, Queen of the night, String of pearls, Burro's tail, Tiger jaws.
+| [Mexican fencepost cactus](../Previews/Arboretum/201.jpg) | Mexican fencepost cactus | Organ Pipe Cactus via OrganPipe (variant) |  |
+| [Ladyfinger cactus](../Previews/Arboretum/202.jpg) | Ladyfinger cactus | Organ Pipe Cactus via OrganPipe (variant) |  |
+| [Star cactus](../Previews/Arboretum/203.jpg) | Star cactus | Golden Barrel Cactus via BarrelCactus (variant) |  |
+| [Lipstick echeveria](../Previews/Arboretum/204.jpg) | Lipstick echeveria | Mexican Snowball via SnowballEcheveria (variant) |  |
+| [Century plant](../Previews/Arboretum/205.jpg) | Century plant | Aloe Vera via Aloe (variant) |  |
+| [Window haworthia](../Previews/Arboretum/206.jpg) | Window haworthia | Zebra Haworthia via Haworthia (variant) |  |
+| [Gollum jade](../Previews/Arboretum/207.jpg) | Gollum jade | Jade Plant via Jade (variant) |  |
+| [Black rose aeonium](../Previews/Arboretum/208.jpg) | Black rose aeonium | Mexican Snowball via SnowballEcheveria (variant) |  |
+| [Blue torch cactus](../Previews/Arboretum/209.jpg) | Blue torch cactus | Organ Pipe Cactus via OrganPipe (variant) |  |
+| [Totem pole cactus](../Previews/Arboretum/210.jpg) | Totem pole cactus | Saguaro via Saguaro (variant) |  |
+| [Bishop's cap](../Previews/Arboretum/211.jpg) | Bishop's cap | Golden Barrel Cactus via BarrelCactus (variant) |  |
+| [Pincushion cactus](../Previews/Arboretum/212.jpg) | Pincushion cactus | Fishhook Barrel via Fishhook (variant) |  |
+| [Rainbow hedgehog cactus](../Previews/Arboretum/213.jpg) | Rainbow hedgehog cactus | Fishhook Barrel via Fishhook (variant) |  |
+| [Spiral aloe](../Previews/Arboretum/214.jpg) | Spiral aloe | Aloe Vera via Aloe (variant) |  |
+| [Foxtail agave](../Previews/Arboretum/215.jpg) | Foxtail agave | Aloe Vera via Aloe (variant) |  |
+| [Bear's paw](../Previews/Arboretum/216.jpg) | Bear's paw | Panda Plant via PandaPlant (variant) |  |
+| [Paddle plant](../Previews/Arboretum/217.jpg) | Paddle plant | Panda Plant via PandaPlant (variant) |  |
+| [Split rock](../Previews/Arboretum/218.jpg) | Split rock | Living Stones via Lithops (variant) |  |
+| [Holiday cactus](../Previews/Arboretum/247.jpg) | Holiday cactus | lobed surfaces | Yes |
+| [Jelly bean sedum](../Previews/Arboretum/248.jpg) | Jelly bean sedum | beans surfaces | Yes |
+| [Fishbone cactus](../Previews/Arboretum/275.jpg) | Fishbone cactus | fishbone surfaces | Yes |
+| [Rat's tail cactus](../Previews/Arboretum/276.jpg) | Rat's tail cactus | whip surfaces | Yes |
+| [Queen of the night](../Previews/Arboretum/277.jpg) | Queen of the night | night surfaces | Yes |
+| [String of pearls](../Previews/Arboretum/278.jpg) | String of pearls | pearls surfaces | Yes |
+| [Burro's tail](../Previews/Arboretum/279.jpg) | Burro's tail | tail surfaces | Yes |
+| [Tiger jaws](../Previews/Arboretum/280.jpg) | Tiger jaws | jaws surfaces | Yes |
 
 ## Mushrooms
 
-| Journal name | Original name | ProcThreeTree recipe | Added in this pass |
+| Journal name | Original name | Model source | Added in this pass |
 | --- | --- | --- | --- |
 | [Fly agaric](../Previews/Collection/HomeBed115.jpg) | Fly agaric | Fly Agaric |  |
 | [Porcini](../Previews/Collection/HomeBed116.jpg) | Porcini | Porcini |  |
@@ -298,20 +348,20 @@ Holiday cactus, Jelly bean sedum, Fishbone cactus, Rat's tail cactus, Queen of t
 | [Turkey tail](../Previews/Collection/HomeBed122.jpg) | Turkey tail | Turkey Tail |  |
 | [Common puffball](../Previews/Collection/HomeBed123.jpg) | Common puffball | Common Puffball |  |
 | [Saffron milkcap](../Previews/Collection/HomeBed124.jpg) | Saffron milkcap | Golden Chanterelle |  |
-| [Shiitake](../Previews/Terraces/219.jpg) | Shiitake | Porcini via Porcini (variant) | Yes |
-| [Amethyst deceiver](../Previews/Terraces/220.jpg) | Amethyst deceiver | Shaggy Ink Cap via Inkcap (variant) | Yes |
-| [Scarlet elf cup](../Previews/Terraces/221.jpg) | Scarlet elf cup | Golden Chanterelle via Chanterelle (variant) | Yes |
-| [Shaggy parasol](../Previews/Terraces/222.jpg) | Shaggy parasol | Shaggy Ink Cap via Inkcap (variant) | Yes |
-| [Verdigris agaric](../Previews/Terraces/223.jpg) | Verdigris agaric | Fly Agaric via FlyAgaric (variant) | Yes |
-| [Wood blewit](../Previews/Terraces/224.jpg) | Wood blewit | Porcini via Porcini (variant) | Yes |
-
-**Still to come**
-
-Lion's mane, Collared earthstar, Black trumpet, Golden coral.
+| [Shiitake](../Previews/Arboretum/219.jpg) | Shiitake | Porcini via Porcini (variant) |  |
+| [Amethyst deceiver](../Previews/Arboretum/220.jpg) | Amethyst deceiver | Shaggy Ink Cap via Inkcap (variant) |  |
+| [Scarlet elf cup](../Previews/Arboretum/221.jpg) | Scarlet elf cup | Golden Chanterelle via Chanterelle (variant) |  |
+| [Shaggy parasol](../Previews/Arboretum/222.jpg) | Shaggy parasol | Shaggy Ink Cap via Inkcap (variant) |  |
+| [Verdigris agaric](../Previews/Arboretum/223.jpg) | Verdigris agaric | Fly Agaric via FlyAgaric (variant) |  |
+| [Wood blewit](../Previews/Arboretum/224.jpg) | Wood blewit | Porcini via Porcini (variant) |  |
+| [Lion's mane](../Previews/Arboretum/300.jpg) | Lion's mane | mane surfaces | Yes |
+| [Collared earthstar](../Previews/Arboretum/301.jpg) | Collared earthstar | earthstar surfaces | Yes |
+| [Black trumpet](../Previews/Arboretum/302.jpg) | Black trumpet | trumpet surfaces | Yes |
+| [Golden coral](../Previews/Arboretum/303.jpg) | Golden coral | coral surfaces | Yes |
 
 ## Ferns
 
-| Journal name | Original name | ProcThreeTree recipe | Added in this pass |
+| Journal name | Original name | Model source | Added in this pass |
 | --- | --- | --- | --- |
 | [Japanese Painted Fern](../Previews/Collection/HomeBed003.jpg) | Extra | Japanese Painted Fern |  |
 | [Boston Fern](../Previews/Collection/HomeBed015.jpg) | Extra | Boston Fern |  |

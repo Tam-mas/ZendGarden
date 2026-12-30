@@ -3823,5 +3823,1399 @@
     "seasons": 15,
     "height": 0.15480000615119935,
     "mapping": "ProcThreeTree variant of Porcini"
+  },
+  {
+    "id": "Grove10",
+    "spread_cm": [
+      43,
+      55,
+      55,
+      55
+    ],
+    "godot_id": 10,
+    "godot_name": "Clematis",
+    "days": 10,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 15,
+    "height": 1.357665,
+    "mapping": "climber from curved surfaces"
+  },
+  {
+    "id": "Grove11",
+    "spread_cm": [
+      39,
+      71,
+      71,
+      71
+    ],
+    "godot_id": 11,
+    "godot_name": "Nasturtium",
+    "days": 4,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 3,
+    "height": 0.329573,
+    "mapping": "shield from curved surfaces"
+  },
+  {
+    "id": "Grove12",
+    "spread_cm": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "godot_id": 12,
+    "godot_name": "Creeping thyme",
+    "days": 5,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.155214,
+    "mapping": "carpet from curved surfaces"
+  },
+  {
+    "id": "Grove13",
+    "spread_cm": [
+      13,
+      13,
+      13,
+      13
+    ],
+    "godot_id": 13,
+    "godot_name": "Moss carpet",
+    "days": 6,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.080324,
+    "mapping": "moss from curved surfaces"
+  },
+  {
+    "id": "Grove18",
+    "spread_cm": [
+      23,
+      23,
+      23,
+      23
+    ],
+    "godot_id": 18,
+    "godot_name": "Dichondra",
+    "days": 5,
+    "layer": 0,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.116874,
+    "mapping": "shield from curved surfaces"
+  },
+  {
+    "id": "Grove36",
+    "spread_cm": [
+      19,
+      37,
+      38,
+      38
+    ],
+    "godot_id": 36,
+    "godot_name": "Kangaroo paw",
+    "days": 8,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.931481,
+    "mapping": "paw from curved surfaces"
+  },
+  {
+    "id": "Grove37",
+    "spread_cm": [
+      18,
+      30,
+      30,
+      30
+    ],
+    "godot_id": 37,
+    "godot_name": "Billy buttons",
+    "days": 5,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.658499,
+    "mapping": "button from curved surfaces"
+  },
+  {
+    "id": "Grove60",
+    "spread_cm": [
+      44,
+      64,
+      66,
+      66
+    ],
+    "godot_id": 60,
+    "godot_name": "Common jasmine",
+    "days": 10,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 3,
+    "height": 1.331203,
+    "mapping": "jasmine from curved surfaces"
+  },
+  {
+    "id": "Grove61",
+    "spread_cm": [
+      43,
+      62,
+      62,
+      62
+    ],
+    "godot_id": 61,
+    "godot_name": "Pink jasmine",
+    "days": 10,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 1,
+    "height": 1.150096,
+    "mapping": "jasmine from curved surfaces"
+  },
+  {
+    "id": "Grove62",
+    "spread_cm": [
+      32,
+      54,
+      54,
+      54
+    ],
+    "godot_id": 62,
+    "godot_name": "Winter jasmine",
+    "days": 10,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 9,
+    "height": 0.905034,
+    "mapping": "jasmine from curved surfaces"
+  },
+  {
+    "id": "Grove68",
+    "spread_cm": [
+      23,
+      56,
+      116,
+      116
+    ],
+    "godot_id": 68,
+    "godot_name": "Slender weaver's bamboo",
+    "days": 18,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 3.383356,
+    "mapping": "bamboo from curved surfaces"
+  },
+  {
+    "id": "Grove69",
+    "spread_cm": [
+      22,
+      56,
+      98,
+      98
+    ],
+    "godot_id": 69,
+    "godot_name": "Golden bamboo",
+    "days": 18,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 3.05467,
+    "mapping": "bamboo from curved surfaces"
+  },
+  {
+    "id": "Grove70",
+    "spread_cm": [
+      25,
+      59,
+      125,
+      125
+    ],
+    "godot_id": 70,
+    "godot_name": "Black bamboo",
+    "days": 20,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 3.671252,
+    "mapping": "bamboo from curved surfaces"
+  },
+  {
+    "id": "Grove71",
+    "spread_cm": [
+      21,
+      65,
+      103,
+      103
+    ],
+    "godot_id": 71,
+    "godot_name": "Himalayan blue bamboo",
+    "days": 20,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 2.629976,
+    "mapping": "bamboo from curved surfaces"
+  },
+  {
+    "id": "Grove72",
+    "spread_cm": [
+      16,
+      58,
+      79,
+      79
+    ],
+    "godot_id": 72,
+    "godot_name": "Red bamboo 'Jiuzhaigou'",
+    "days": 18,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 2.378478,
+    "mapping": "bamboo from curved surfaces"
+  },
+  {
+    "id": "Grove78",
+    "spread_cm": [
+      36,
+      105,
+      225,
+      225
+    ],
+    "godot_id": 78,
+    "godot_name": "Giant redwood",
+    "days": 36,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 10.503517,
+    "mapping": "conifer from curved surfaces"
+  },
+  {
+    "id": "Grove79",
+    "spread_cm": [
+      30,
+      119,
+      186,
+      186
+    ],
+    "godot_id": 79,
+    "godot_name": "Coast redwood",
+    "days": 32,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 8.702884,
+    "mapping": "conifer from curved surfaces"
+  },
+  {
+    "id": "Grove80",
+    "spread_cm": [
+      50,
+      60,
+      222,
+      176
+    ],
+    "godot_id": 80,
+    "godot_name": "Giant bamboo",
+    "days": 28,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 6.612265,
+    "mapping": "bamboo from curved surfaces"
+  },
+  {
+    "id": "Grove82",
+    "spread_cm": [
+      17,
+      69,
+      205,
+      194
+    ],
+    "godot_id": 82,
+    "godot_name": "Fig",
+    "days": 24,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 6,
+    "height": 3.948037,
+    "mapping": "fig from Lemon"
+  },
+  {
+    "id": "Grove96",
+    "spread_cm": [
+      17,
+      51,
+      57,
+      57
+    ],
+    "godot_id": 96,
+    "godot_name": "Gymea lily",
+    "days": 20,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 3,
+    "height": 1.333304,
+    "mapping": "spear from curved surfaces"
+  },
+  {
+    "id": "Grove103",
+    "spread_cm": [
+      27,
+      32,
+      32,
+      32
+    ],
+    "godot_id": 103,
+    "godot_name": "Brussels sprouts",
+    "days": 12,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 12,
+    "height": 0.690725,
+    "mapping": "sprouts from curved surfaces"
+  },
+  {
+    "id": "Grove105",
+    "spread_cm": [
+      41,
+      50,
+      50,
+      50
+    ],
+    "godot_id": 105,
+    "godot_name": "Hemp",
+    "days": 12,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 3,
+    "height": 1.333964,
+    "mapping": "palmate from curved surfaces"
+  },
+  {
+    "id": "Grove123",
+    "spread_cm": [
+      22,
+      40,
+      40,
+      40
+    ],
+    "godot_id": 123,
+    "godot_name": "Holiday cactus",
+    "days": 12,
+    "layer": 1,
+    "condition": "shade",
+    "seasons": 13,
+    "height": 0.402677,
+    "mapping": "lobed from curved surfaces"
+  },
+  {
+    "id": "Grove134",
+    "spread_cm": [
+      13,
+      22,
+      22,
+      22
+    ],
+    "godot_id": 134,
+    "godot_name": "Jelly bean sedum",
+    "days": 9,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.230955,
+    "mapping": "beans from curved surfaces"
+  },
+  {
+    "id": "Grove153",
+    "spread_cm": [
+      18,
+      25,
+      25,
+      25
+    ],
+    "godot_id": 153,
+    "godot_name": "Zygopetalum orchid",
+    "days": 14,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.577124,
+    "mapping": "orchid from curved surfaces"
+  },
+  {
+    "id": "Grove154",
+    "spread_cm": [
+      20,
+      26,
+      26,
+      26
+    ],
+    "godot_id": 154,
+    "godot_name": "Spider orchid",
+    "days": 14,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.681465,
+    "mapping": "orchid from curved surfaces"
+  },
+  {
+    "id": "Grove156",
+    "spread_cm": [
+      13,
+      18,
+      18,
+      18
+    ],
+    "godot_id": 156,
+    "godot_name": "Bee orchid",
+    "days": 14,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.378507,
+    "mapping": "orchid from curved surfaces"
+  },
+  {
+    "id": "Grove178",
+    "spread_cm": [
+      19,
+      43,
+      45,
+      45
+    ],
+    "godot_id": 178,
+    "godot_name": "Giant ornamental allium",
+    "days": 11,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 1.161592,
+    "mapping": "allium from curved surfaces"
+  },
+  {
+    "id": "Grove183",
+    "spread_cm": [
+      15,
+      20,
+      20,
+      20
+    ],
+    "godot_id": 183,
+    "godot_name": "Sweet William",
+    "days": 9,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.386152,
+    "mapping": "pink from curved surfaces"
+  },
+  {
+    "id": "Grove184",
+    "spread_cm": [
+      23,
+      30,
+      30,
+      30
+    ],
+    "godot_id": 184,
+    "godot_name": "Stock",
+    "days": 9,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.65022,
+    "mapping": "spire from curved surfaces"
+  },
+  {
+    "id": "Grove185",
+    "spread_cm": [
+      18,
+      23,
+      23,
+      23
+    ],
+    "godot_id": 185,
+    "godot_name": "Love-in-a-mist",
+    "days": 8,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.469914,
+    "mapping": "nigella from curved surfaces"
+  },
+  {
+    "id": "Grove189",
+    "spread_cm": [
+      23,
+      30,
+      30,
+      30
+    ],
+    "godot_id": 189,
+    "godot_name": "Bleeding heart",
+    "days": 11,
+    "layer": 1,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.626167,
+    "mapping": "heart from curved surfaces"
+  },
+  {
+    "id": "Grove191",
+    "spread_cm": [
+      28,
+      43,
+      43,
+      43
+    ],
+    "godot_id": 191,
+    "godot_name": "Astilbe",
+    "days": 11,
+    "layer": 1,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.874024,
+    "mapping": "plume from curved surfaces"
+  },
+  {
+    "id": "Grove193",
+    "spread_cm": [
+      32,
+      46,
+      46,
+      46
+    ],
+    "godot_id": 193,
+    "godot_name": "Tall garden phlox",
+    "days": 12,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.978452,
+    "mapping": "phlox from curved surfaces"
+  },
+  {
+    "id": "Grove197",
+    "spread_cm": [
+      39,
+      78,
+      78,
+      78
+    ],
+    "godot_id": 197,
+    "godot_name": "Lady's mantle",
+    "days": 10,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.406528,
+    "mapping": "mantle from curved surfaces"
+  },
+  {
+    "id": "Grove212",
+    "spread_cm": [
+      41,
+      56,
+      62,
+      62
+    ],
+    "godot_id": 212,
+    "godot_name": "Hardy fuchsia",
+    "days": 17,
+    "layer": 2,
+    "condition": "any",
+    "seasons": 15,
+    "height": 1.142623,
+    "mapping": "fuchsia from curved surfaces"
+  },
+  {
+    "id": "Grove218",
+    "spread_cm": [
+      19,
+      43,
+      190,
+      129
+    ],
+    "godot_id": 218,
+    "godot_name": "Mango",
+    "days": 25,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 4.849315,
+    "mapping": "mango from Olive"
+  },
+  {
+    "id": "Grove219",
+    "spread_cm": [
+      23,
+      77,
+      147,
+      147
+    ],
+    "godot_id": 219,
+    "godot_name": "Banana",
+    "days": 23,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 3.135972,
+    "mapping": "banana from curved surfaces"
+  },
+  {
+    "id": "Grove220",
+    "spread_cm": [
+      12,
+      61,
+      185,
+      169
+    ],
+    "godot_id": 220,
+    "godot_name": "Pawpaw",
+    "days": 23,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 3.879896,
+    "mapping": "papaya from curved surfaces"
+  },
+  {
+    "id": "Grove221",
+    "spread_cm": [
+      18,
+      85,
+      159,
+      159
+    ],
+    "godot_id": 221,
+    "godot_name": "Dragonfruit",
+    "days": 21,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 1.628173,
+    "mapping": "pitaya from curved surfaces"
+  },
+  {
+    "id": "Grove222",
+    "spread_cm": [
+      14,
+      40,
+      120,
+      114
+    ],
+    "godot_id": 222,
+    "godot_name": "Guava",
+    "days": 23,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 3.376809,
+    "mapping": "guava from Lemon"
+  },
+  {
+    "id": "Grove223",
+    "spread_cm": [
+      18,
+      28,
+      125,
+      82
+    ],
+    "godot_id": 223,
+    "godot_name": "Lychee",
+    "days": 24,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 4.394289,
+    "mapping": "lychee from Olive"
+  },
+  {
+    "id": "Grove224",
+    "spread_cm": [
+      19,
+      36,
+      150,
+      107
+    ],
+    "godot_id": 224,
+    "godot_name": "Longan",
+    "days": 25,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 4.523051,
+    "mapping": "longan from Magnolia"
+  },
+  {
+    "id": "Grove225",
+    "spread_cm": [
+      23,
+      55,
+      268,
+      166
+    ],
+    "godot_id": 225,
+    "godot_name": "Jackfruit",
+    "days": 25,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 5.725004,
+    "mapping": "jackfruit from Apple"
+  },
+  {
+    "id": "Grove226",
+    "spread_cm": [
+      15,
+      61,
+      202,
+      184
+    ],
+    "godot_id": 226,
+    "godot_name": "Starfruit",
+    "days": 23,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 3.618645,
+    "mapping": "starfruit from Pear"
+  },
+  {
+    "id": "Grove229",
+    "spread_cm": [
+      16,
+      36,
+      124,
+      109
+    ],
+    "godot_id": 229,
+    "godot_name": "Loquat",
+    "days": 23,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 4.010273,
+    "mapping": "loquat from Magnolia"
+  },
+  {
+    "id": "Grove230",
+    "spread_cm": [
+      15,
+      34,
+      110,
+      101
+    ],
+    "godot_id": 230,
+    "godot_name": "Mulberry",
+    "days": 24,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 3.632117,
+    "mapping": "mulberry from Apple"
+  },
+  {
+    "id": "Grove231",
+    "spread_cm": [
+      11,
+      41,
+      110,
+      110
+    ],
+    "godot_id": 231,
+    "godot_name": "Tamarillo",
+    "days": 21,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 2.757909,
+    "mapping": "tamarillo from Pear"
+  },
+  {
+    "id": "Grove232",
+    "spread_cm": [
+      20,
+      67,
+      257,
+      200
+    ],
+    "godot_id": 232,
+    "godot_name": "Breadfruit",
+    "days": 26,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 4.901954,
+    "mapping": "breadfruit from Lemon"
+  },
+  {
+    "id": "Grove237",
+    "spread_cm": [
+      14,
+      44,
+      126,
+      123
+    ],
+    "godot_id": 237,
+    "godot_name": "Custard apple",
+    "days": 23,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 3.352477,
+    "mapping": "custard from Lemon"
+  },
+  {
+    "id": "Grove246",
+    "spread_cm": [
+      17,
+      39,
+      39,
+      39
+    ],
+    "godot_id": 246,
+    "godot_name": "Fishbone cactus",
+    "days": 14,
+    "layer": 1,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.425106,
+    "mapping": "fishbone from curved surfaces"
+  },
+  {
+    "id": "Grove247",
+    "spread_cm": [
+      34,
+      40,
+      40,
+      40
+    ],
+    "godot_id": 247,
+    "godot_name": "Rat's tail cactus",
+    "days": 14,
+    "layer": 1,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.473699,
+    "mapping": "whip from curved surfaces"
+  },
+  {
+    "id": "Grove248",
+    "spread_cm": [
+      20,
+      83,
+      83,
+      83
+    ],
+    "godot_id": 248,
+    "godot_name": "Queen of the night",
+    "days": 16,
+    "layer": 1,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.847289,
+    "mapping": "night from curved surfaces"
+  },
+  {
+    "id": "Grove253",
+    "spread_cm": [
+      21,
+      21,
+      21,
+      21
+    ],
+    "godot_id": 253,
+    "godot_name": "String of pearls",
+    "days": 13,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.252961,
+    "mapping": "pearls from curved surfaces"
+  },
+  {
+    "id": "Grove254",
+    "spread_cm": [
+      23,
+      28,
+      28,
+      28
+    ],
+    "godot_id": 254,
+    "godot_name": "Burro's tail",
+    "days": 13,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.339722,
+    "mapping": "tail from curved surfaces"
+  },
+  {
+    "id": "Grove257",
+    "spread_cm": [
+      18,
+      18,
+      18,
+      18
+    ],
+    "godot_id": 257,
+    "godot_name": "Tiger jaws",
+    "days": 12,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.191792,
+    "mapping": "jaws from curved surfaces"
+  },
+  {
+    "id": "Grove258",
+    "spread_cm": [
+      18,
+      98,
+      149,
+      149
+    ],
+    "godot_id": 258,
+    "godot_name": "Soft tree fern",
+    "days": 23,
+    "layer": 3,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 2.74472,
+    "mapping": "fern from curved surfaces"
+  },
+  {
+    "id": "Grove259",
+    "spread_cm": [
+      21,
+      104,
+      172,
+      172
+    ],
+    "godot_id": 259,
+    "godot_name": "Lacy tree fern",
+    "days": 24,
+    "layer": 3,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 3.148021,
+    "mapping": "fern from curved surfaces"
+  },
+  {
+    "id": "Grove260",
+    "spread_cm": [
+      24,
+      93,
+      208,
+      208
+    ],
+    "godot_id": 260,
+    "godot_name": "Rough tree fern",
+    "days": 24,
+    "layer": 3,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 3.735916,
+    "mapping": "fern from curved surfaces"
+  },
+  {
+    "id": "Grove261",
+    "spread_cm": [
+      22,
+      88,
+      178,
+      178
+    ],
+    "godot_id": 261,
+    "godot_name": "Silver tree fern",
+    "days": 23,
+    "layer": 3,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 3.312501,
+    "mapping": "fern from curved surfaces"
+  },
+  {
+    "id": "Grove262",
+    "spread_cm": [
+      29,
+      99,
+      248,
+      239
+    ],
+    "godot_id": 262,
+    "godot_name": "Black tree fern",
+    "days": 25,
+    "layer": 3,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 4.501693,
+    "mapping": "fern from curved surfaces"
+  },
+  {
+    "id": "Grove263",
+    "spread_cm": [
+      21,
+      88,
+      88,
+      88
+    ],
+    "godot_id": 263,
+    "godot_name": "Golden chicken fern",
+    "days": 21,
+    "layer": 3,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 1.620505,
+    "mapping": "fern from curved surfaces"
+  },
+  {
+    "id": "Grove264",
+    "spread_cm": [
+      21,
+      47,
+      285,
+      142
+    ],
+    "godot_id": 264,
+    "godot_name": "Alexandra palm",
+    "days": 29,
+    "layer": 3,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 6.954962,
+    "mapping": "palm from curved surfaces"
+  },
+  {
+    "id": "Grove265",
+    "spread_cm": [
+      19,
+      56,
+      265,
+      167
+    ],
+    "godot_id": 265,
+    "godot_name": "Bangalow palm",
+    "days": 27,
+    "layer": 3,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 6.254469,
+    "mapping": "palm from curved surfaces"
+  },
+  {
+    "id": "Grove266",
+    "spread_cm": [
+      14,
+      56,
+      206,
+      168
+    ],
+    "godot_id": 266,
+    "godot_name": "Ruffled fan palm",
+    "days": 22,
+    "layer": 3,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 4.734216,
+    "mapping": "fan from curved surfaces"
+  },
+  {
+    "id": "Grove267",
+    "spread_cm": [
+      16,
+      60,
+      238,
+      181
+    ],
+    "godot_id": 267,
+    "godot_name": "Fishtail palm",
+    "days": 25,
+    "layer": 3,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 5.300694,
+    "mapping": "fishtail from curved surfaces"
+  },
+  {
+    "id": "Grove268",
+    "spread_cm": [
+      54,
+      54,
+      249,
+      149
+    ],
+    "godot_id": 268,
+    "godot_name": "Walking palm",
+    "days": 28,
+    "layer": 3,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 5.908695,
+    "mapping": "palm from curved surfaces"
+  },
+  {
+    "id": "Grove269",
+    "spread_cm": [
+      77,
+      77,
+      339,
+      165
+    ],
+    "godot_id": 269,
+    "godot_name": "Moreton Bay fig",
+    "days": 32,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 7.272045,
+    "mapping": "fig from Magnolia"
+  },
+  {
+    "id": "Grove270",
+    "spread_cm": [
+      83,
+      83,
+      432,
+      179
+    ],
+    "godot_id": 270,
+    "godot_name": "Kapok tree",
+    "days": 37,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 7.870402,
+    "mapping": "kapok from Apple"
+  },
+  {
+    "id": "Grove271",
+    "spread_cm": [
+      29,
+      98,
+      182,
+      182
+    ],
+    "godot_id": 271,
+    "godot_name": "Queensland kauri",
+    "days": 35,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 8.502805,
+    "mapping": "conifer from curved surfaces"
+  },
+  {
+    "id": "Grove272",
+    "spread_cm": [
+      29,
+      161,
+      214,
+      214
+    ],
+    "godot_id": 272,
+    "godot_name": "Hoop pine",
+    "days": 34,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 7.802618,
+    "mapping": "conifer from curved surfaces"
+  },
+  {
+    "id": "Grove274",
+    "spread_cm": [
+      23,
+      37,
+      172,
+      111
+    ],
+    "godot_id": 274,
+    "godot_name": "Black bean tree",
+    "days": 28,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 5.536552,
+    "mapping": "bean from Magnolia"
+  },
+  {
+    "id": "Grove275",
+    "spread_cm": [
+      26,
+      45,
+      271,
+      134
+    ],
+    "godot_id": 275,
+    "godot_name": "Blue quandong",
+    "days": 31,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 6.734083,
+    "mapping": "quandong from Apple"
+  },
+  {
+    "id": "Grove276",
+    "spread_cm": [
+      24,
+      55,
+      306,
+      164
+    ],
+    "godot_id": 276,
+    "godot_name": "Candlenut",
+    "days": 29,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 5.955641,
+    "mapping": "candlenut from Pear"
+  },
+  {
+    "id": "Grove277",
+    "spread_cm": [
+      75,
+      75,
+      356,
+      184
+    ],
+    "godot_id": 277,
+    "godot_name": "Red lauan",
+    "days": 40,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 7.085983,
+    "mapping": "lauan from Lemon"
+  },
+  {
+    "id": "Grove285",
+    "spread_cm": [
+      29,
+      29,
+      29,
+      29
+    ],
+    "godot_id": 285,
+    "godot_name": "Lion's mane",
+    "days": 10,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.241016,
+    "mapping": "mane from curved surfaces"
+  },
+  {
+    "id": "Grove291",
+    "spread_cm": [
+      17,
+      17,
+      17,
+      17
+    ],
+    "godot_id": 291,
+    "godot_name": "Collared earthstar",
+    "days": 10,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.086769,
+    "mapping": "earthstar from curved surfaces"
+  },
+  {
+    "id": "Grove296",
+    "spread_cm": [
+      21,
+      23,
+      23,
+      23
+    ],
+    "godot_id": 296,
+    "godot_name": "Black trumpet",
+    "days": 9,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.172089,
+    "mapping": "trumpet from curved surfaces"
+  },
+  {
+    "id": "Grove297",
+    "spread_cm": [
+      21,
+      26,
+      26,
+      26
+    ],
+    "godot_id": 297,
+    "godot_name": "Golden coral",
+    "days": 10,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.180028,
+    "mapping": "coral from curved surfaces"
+  },
+  {
+    "id": "Grove299",
+    "spread_cm": [
+      19,
+      27,
+      27,
+      27
+    ],
+    "godot_id": 299,
+    "godot_name": "Potato 'Kennebec'",
+    "days": 12,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.53216,
+    "mapping": "potato from curved surfaces"
+  },
+  {
+    "id": "Grove300",
+    "spread_cm": [
+      23,
+      32,
+      32,
+      32
+    ],
+    "godot_id": 300,
+    "godot_name": "Potato 'Red Pontiac'",
+    "days": 13,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.578661,
+    "mapping": "potato from curved surfaces"
+  },
+  {
+    "id": "Grove301",
+    "spread_cm": [
+      20,
+      24,
+      24,
+      24
+    ],
+    "godot_id": 301,
+    "godot_name": "Potato 'Purple Majesty'",
+    "days": 14,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.388129,
+    "mapping": "potato from curved surfaces"
   }
 ]

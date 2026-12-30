@@ -22,7 +22,7 @@ private:
     TSharedPtr<SScrollBox> Cards;
     FString Query,Category=TEXT("All plants");
     int LastPage=-1,VisibleCount=0,Detail=-1,LastDay=-1,LastCoins=-1;
-    uint64 LastFavourites=0,LastUpper=0,LastThird=0,LastFourth=0;
+    uint64 LastFavourites=0,LastUpper=0,LastThird=0,LastFourth=0,LastFifth=0;
     int Style=0,Destination=-1;
     FSlateBrush Panel,Paper;
     bool WasMenu=false;

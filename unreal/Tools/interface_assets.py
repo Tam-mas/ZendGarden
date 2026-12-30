@@ -6,7 +6,7 @@ root=Path(__file__).resolve().parents[1];ui=root.parent/'assets/ui';out=root/'Au
 rows=ast.literal_eval((root.parent/'scripts/catalogue.gd').read_text().split('const ROWS = ',1)[1].split('\nconst ',1)[0].strip())
 profiles=json.loads((root/'Docs/StarterCatalogue.json').read_text());plants=json.loads((root/'Content/Garden/plants.json').read_text())
 plants.extend((r['id'],r['godot_name']) for r in profiles[len(plants):])
-assert len(profiles)==len(plants)==225
+assert len(profiles)==len(plants)==307
 metadata={'textures':[],'plants':[]}
 def export(source,name,crop=False):
  with Image.open(source) as im:
@@ -28,4 +28,4 @@ for i,((key,title),profile) in enumerate(zip(plants,profiles)):
 header='// Generated from the original Godot portraits and catalogue.\n#pragma once\nnamespace Zend {\n'
 for field,cpp in [('category','PlantCategories'),('wildlife','PlantWildlife'),('colour','PlantColours')]:header+='inline constexpr const char* '+cpp+'[]={'+','.join(json.dumps(p[field]) for p in metadata['plants'])+'};\n'
 (root/'Source/ZendGarden/InterfaceCatalogue.h').write_text(header+'}\n')
-print('Prepared',len(metadata['textures']),'original-interface textures and 225 plant portraits.')
+print('Prepared',len(metadata['textures']),'original-interface textures and 307 plant portraits.')

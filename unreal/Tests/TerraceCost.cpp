@@ -29,11 +29,19 @@ int main(){
     };
     auto Lawn=[](auto Lookup){
         int Sum=0;
-        for(int Y=-4400;Y<4400;Y+=40)
+        for(int Y=-6200;Y<6200;Y+=40)
             for(int X=-5200;X<5200;X+=40)Sum+=Lookup(X,Y);
         return Sum;
     };
-    const auto Linear=Measure([&](){return Lawn(Scan);},"Scan 228 beds");
+    const auto Linear=Measure([&](){return Lawn(Scan);},"Scan 310 beds");
+    const auto Wide=Measure([&](){return Lawn([](float X,float Y){
+        for(int I:NearbyBeds(X,Y)){
+            const auto B=Bed(I);
+            if(std::abs(X-B.X)<=B.Width/2&&std::abs(Y-B.Y)<=B.Depth/2)return I;
+        }
+        return -1;
+    });},"Clearance grid");
+    assert(Wide==Linear);
     const auto Grid=Measure([&](){return Lawn(BedIndex);},"Query nearby beds");
     assert(Linear==Grid);
     Garden G;G.New();

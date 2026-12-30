@@ -1,3 +1,13 @@
+### [2026-12-30 19:19] Added
+
+**Tech** — Extend the Unreal garden to 104 × 124 m, migrate version 5 saves to version 6, preserve shoot IDs and add a fifth favourites bank. Use a second mesh at distance for dense rows of curved foliage. Add native migration coverage and plant and mountain camera tests.
+
+**Dev** — Build 246 new stage meshes with removable organs, including fruiting boughs derived from ProcThreeTree. Vary crown depth, arch and fruit length in the earlier terrace collection. Replace the alpine height profile with offset divides, cut slopes, scree, fractured beds and patchy snow.
+
+**Plain** — Find 82 more varieties on Cedar Walk and Palm Walk, each at three ages. Use the seed journal to find all 302 plants from the original game.
+
+**Why** — Make the whole collection easy to compare in one growing garden and give the surrounding mountains a stronger sense of scale.
+
 ### [2026-12-30 18:39] Added
 
 **Tech:** Expand the Unreal starter to 225 varieties and 675 cultivated specimens. Import shoot coordinates into UV1, pack repeatable cuts in instance data, and migrate starter saves from versions 1–4 to version 5. Index bed queries, batch instance uploads and limit fine detail at distance.
