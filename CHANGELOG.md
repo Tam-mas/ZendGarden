@@ -1,3 +1,13 @@
+### [2026-12-30 20:25] Changed
+
+**Tech** — Adapt four USGS 3DEP elevation windows from three tiles to a continuous 360° garden backdrop. Keep the survey downloads optional and ship the generated meshes and textures.
+
+**Dev** — Divide the distant terrain into sixteen sections for view culling. Check the winding, shared edge normals and texture continuity. Add four standing cameras and a 288-frame mountain tour.
+
+**Plain** — Look across the garden to see Yosemite granite, snow on the high peaks and darker woodland below.
+
+**Why** — Give each walk a recognisable skyline and make the mountains feel larger than the trees at their feet.
+
 ### [2026-12-30 19:19] Added
 
 **Tech** — Extend the Unreal garden to 104 × 124 m, migrate version 5 saves to version 6, preserve shoot IDs and add a fifth favourites bank. Use a second mesh at distance for dense rows of curved foliage. Add native migration coverage and plant and mountain camera tests.

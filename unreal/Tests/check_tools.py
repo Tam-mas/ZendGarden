@@ -9,6 +9,21 @@ folder=Path(sys.argv[1])
 log=(folder/'engine.log').read_text()
 check_engine(log)
 assert not re.search('Starter FAIL|Fatal error|Ensure condition failed|Default Material will be used',log)
+if 'Summit tour complete.' in log or 'Summit lookouts complete.' in log:
+    stills='Summit lookouts complete.' in log
+    expected='lookouts complete. 4' if stills else 'tour complete. 292'
+    assert f'Summit {expected} screenshots, 0 failures.' in log
+    for i in range(4):
+        assert read_frame(folder/f'Lookout{i}.png',False)[0]==(1600,900)
+        if stills:continue
+        frames=set()
+        for j in range(72*i,72*(i+1)):
+            size,pixels=read_frame(folder/f'Summit{j:03d}.png',False)
+            assert size==(1600,900)
+            frames.add(sha256(pixels).digest())
+        assert len(frames)>=70
+    print('Four garden views passed.' if stills else 'Four garden views and 288 frames of the mountains passed.')
+    sys.exit()
 if 'Arboretum beds complete.' in log:
     assert 'Arboretum beds complete. 82 screenshots, 0 failures.' in log
     assert log.count('Starter PASS: Young, developing and mature specimens in the right bed')==82

@@ -72,11 +72,46 @@ void AStarterCharacter::TestTick(float Delta) {
                     TestStep,ReviewTimes.Num(),Sum/ReviewTimes.Num(),ReviewTimes[89],ReviewTimes[170]);
             }
         }
-        const bool Fast=(TestPendingShot.Contains(TEXT("/Study"))||TestPendingShot.Contains(TEXT("/Walk"))||TestPendingShot.Contains(TEXT("/Stream"))||TestPendingShot.Contains(TEXT("/Harvest"))||TestPendingShot.Contains(TEXT("/Terrace"))||TestPendingShot.Contains(TEXT("/Branch"))||TestPendingShot.Contains(TEXT("/Gear"))||TestPendingShot.Contains(TEXT("/Snip")))&&TestStep>1;
+        const bool Fast=(TestPendingShot.Contains(TEXT("/Summit"))||TestPendingShot.Contains(TEXT("/Study"))||TestPendingShot.Contains(TEXT("/Walk"))||TestPendingShot.Contains(TEXT("/Stream"))||TestPendingShot.Contains(TEXT("/Harvest"))||TestPendingShot.Contains(TEXT("/Terrace"))||TestPendingShot.Contains(TEXT("/Branch"))||TestPendingShot.Contains(TEXT("/Gear"))||TestPendingShot.Contains(TEXT("/Snip")))&&TestStep>1;
         if(TestTime<(Fast?.035f:TestPendingShot.Contains(TEXT("/Hands"))&&!TestPendingShot.EndsWith(TEXT("Hands000.png"))?.054f:TestPendingShot.Contains(TEXT("/Shop"))?.61f:TestPendingShot.Contains(TEXT("WindFrame"))?.09f:TestPendingShot.Contains(TEXT("WrenFlight"))?.20f:TestPendingShot.Contains(TEXT("HomeBed"))?.36f:TestPendingShot.Contains(TEXT("Sweep"))?.18f:2.f))return;
         if(!TestTicks){FScreenshotRequest::RequestScreenshot(TestPendingShot,true,false);TestTicks=1;return;}
         if(IFileManager::Get().FileSize(*TestPendingShot)>1000){++TestScreens;TestPendingShot.Empty();TestTime=0;return;}
         if(TestTime>15){Check(false,TEXT("Screenshot written"));TestPendingShot.Empty();TestTime=0;}
+        return;
+    }
+    if(FParse::Param(FCommandLine::Get(),TEXT("ZendSummits"))){
+        if(!TestStep){Garden.New();Sync();}
+        const bool Stills=FParse::Param(FCommandLine::Get(),TEXT("ZendLookoutsOnly"));
+        constexpr int Duration=72;
+        struct Outlook { FVector Start; double Yaw,Pitch; };
+        const Outlook Shots[]={
+            {{-850,-1420,1480},20,12}, {{-1350,-800,940},110,11},
+            {{170,-2110,1230},200,10}, {{-350,1970,1450},290,11}
+        };
+        const int Frame=TestStep++;
+        if(Frame==(Stills?4:Duration*int(UE_ARRAY_COUNT(Shots))+4)){
+            Check(TestScreens==Frame,TEXT("All mountain views recorded"));
+            UE_LOG(LogTemp,Display,TEXT("Summit %s complete. %d screenshots, %d failures."),Stills?TEXT("lookouts"):TEXT("tour"),TestScreens,TestFailures);
+            FPlatformMisc::RequestExit(false);
+            return;
+        }
+        const bool Ground=Frame<4;
+        const int I=Ground?Frame:(Frame-4)/Duration;
+        const auto& Shot=Shots[I];
+        const double Phase=Ground?.5:double((Frame-4)%Duration)/(Duration-1);
+        const double T=Phase*Phase*(3.-2.*Phase)-.5;
+        const FRotator Aim(Ground?9.:Shot.Pitch+1.7*T,Shot.Yaw+T*19,0);
+        FVector From=Shot.Start+FRotator(0,Shot.Yaw+90,0).Vector()*(520*T);
+        if(Ground){
+            if(I==0)From=FVector(-2570,-2390,169);
+            if(I==3)From=FVector(-800,-1820,169);
+            From.Z=169;
+        }
+        Quiet=true;Menu=false;
+        Eye->SetFieldOfView(Ground?78:51);
+        const FString Name=Ground?FString::Printf(TEXT("Lookout%d"),I):FString::Printf(TEXT("Summit%03d"),Frame-4);
+        TestShot(*Name,From,From+Aim.Vector()*50000);
+        Eye->SetWorldRotation(Aim);
         return;
     }
     if(FParse::Param(FCommandLine::Get(),TEXT("ZendArboretum"))){ArboretumTour();return;}

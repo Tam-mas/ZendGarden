@@ -1,7 +1,10 @@
 """Shape a forest basin, a broken limestone shoulder and distant alpine peaks.
-Run after highlands.py and ground_layers.py. Uses their ProcThreeTree atlas.
+Run after highlands.py and ground_layers.py with the survey cache directory.
+Uses their ProcThreeTree atlas. See Docs/Summits.md.
 """
+import argparse
 import json
+import summits
 import numpy as np
 from scipy.ndimage import map_coordinates, gaussian_filter
 from PIL import Image
@@ -86,7 +89,7 @@ def crowns():
 
 def ridge(scene,ring,start,width,height):
     # Periodic world-space sampling keeps lighting continuous through north.
-    n,m=[(704,69),(1152,94),(2112,147)][ring]
+    n,m=[(704,69),(1152,94)][ring]
     a,t=np.meshgrid(np.linspace(0,tau,n+1),np.linspace(0,1,m))
     radius=start+width*t+width*.066*np.sin(5*a+ring)+width*.036*np.sin(11*a+2*t)
     x,y=radius*np.sin(a),radius*np.cos(a)
@@ -167,11 +170,8 @@ def ridge(scene,ring,start,width,height):
         ledges=.83+.15*np.tanh(4*np.sin(tau*beds))-.29*cracks
         c*=(1+rock*(ledges-.99))[...,None]
     c*=(occlusion**.61*(.93+.08*folds+.093*stone+.079*detail+.071*spur))[...,None]
-    if ring==2:
-        snow=eased((z-223+14*stone+7*detail+17*spur+1.3*hollow)/35)*eased((up-.59)*3.6)
-        c=c*(1-snow[...,None])+np.array([.92,.946,.98])*snow[...,None]
     # Cylindrical coordinates avoid plan-view projection streaks on cliffs.
-    uv=np.stack([a/tau*[32,54,92][ring],-(z+radius*.43)/37],-1)
+    uv=np.stack([a/tau*[32,54][ring],-(z+radius*.43)/37],-1)
     # Limit the normal only where a neighbouring rock wall folds back
     # against an adjacent face. Keep the rest of the crags angular.
     for step in (0,1):
@@ -189,12 +189,12 @@ def ridge(scene,ring,start,width,height):
     grove=noise(x[j,i],y[j,i],39,10)
     density=np.clip(.68+.41*folds[j,i]+.35*spur[j,i]+.31*stone[j,i]+.31*grove,.015,1)
     density*=treeline[j,i]
-    keep=rand(size=len(j))<density*[.48,.35,.155][ring]
+    keep=rand(size=len(j))<density*[.54,.42][ring]
     for row,col,clump in zip(j[keep],i[keep],grove[keep]):
         h=z[row,col]
         # Birch gathers in low sheltered valleys, conifers dominate windward slopes.
         kind=int(rng.integers(0,3 if h>48 or clump<-.12 else 5))
-        s=rand(.30,.86)*(1+.145*clump)*np.clip(1.06-h/154,.26,1.)
+        s=rand(.19,.54)*(1+.145*clump)*np.clip(1.06-h/154,.26,1.)
         # Interpolate within a real terrain triangle instead of placing rows.
         r,b=rand(0,1,2)
         if r+b>1:r,b=1-r,1-b
@@ -205,9 +205,12 @@ def ridge(scene,ring,start,width,height):
 
 
 if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('cache',help='Folder containing the three survey windows')
+    args=parser.parse_args()
     path=root/'Content/Garden/scenery.json'
     scene=json.loads(path.read_text())
-    scene['instances']=[r for r in scene['instances'] if not r[0].startswith('Slope')]
+    scene['instances']=[r for r in scene['instances'] if not r[0].startswith('Slope') and scene['surfaces'][r[0]]!='Summit' and r[0]!='Valley3']
     # Young mixed woodland covers the transition between the lawn and
     # the first ridge. Low clearings follow the same drainage as the heath.
     forest=np.random.default_rng(4508)
@@ -218,9 +221,10 @@ if __name__=='__main__':
             if group<-.42:continue
             k=forest.integers(0,5)
             scene['instances'].append([f'Slope{k}Plumage',round(x,3),round(y,3),-.45,
-                round(forest.uniform(.34,.84)+.13*group,3),round(-np.degrees(np.arctan2(x,y))+forest.uniform(-17,17),2)])
+                round(forest.uniform(.29,.67)+.085*group,3),round(-np.degrees(np.arctan2(x,y))+forest.uniform(-17,17),2)])
     texture()
     crowns()
-    for i,profile in enumerate(((104,164,32),(204,296,88),(388,570,264))):
+    for i,profile in enumerate(((104,164,19),(204,296,53))):
         ridge(scene,i,*profile)
+    summits.build(scene,args.cache)
     path.write_text(json.dumps(scene,separators=(',',':'))+'\n')

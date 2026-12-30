@@ -2,7 +2,9 @@
 
 A playable starter garden with connected garden walks on 104 × 124 metres, built and tested with Unreal Engine 5.9. Grow two cosmos for Hazel, gather your first basket, then buy a chair and find somewhere peaceful to sit. Movement, planting, watering, harvesting and pruning follow the original Godot game, adapted to Unreal character collision and the new botanical models.
 
-[Explore the final 82 beds and mountain films](Previews/Arboretum/index.html) · [All 302 original catalogue plants](Docs/HomePlants.md) · [Arboretum notes and testing](Docs/Arboretum.md)
+[Compare the new mountain views](Previews/Summits/index.html) · [Watch the four panoramas](Previews/Summits/Summits.mp4) · [Terrain sources and tests](Docs/Summits.md)
+
+[Explore the final 82 beds and earlier mountain films](Previews/Arboretum/index.html) · [All 302 original catalogue plants](Docs/HomePlants.md) · [Arboretum notes and testing](Docs/Arboretum.md)
 
 [Browse the earlier 100 beds](Previews/Terraces/index.html) · [Garden walk](Previews/Terraces/Walk.mp4) · [Bare hands and pruning](Previews/Terraces/Pruning.mp4) · [Willow Water koi](Previews/Terraces/Koi.mp4) · [Planting terraces and hills](Previews/Terraces/Terraces.mp4) · [Field notes](Docs/Terraces.md)
 
@@ -156,9 +158,9 @@ Use `node Authoring/Tools/grow_stages.mjs /path/to/ProcThreeTree --trees-only` t
 The source meshes and photos are included. The launcher imports the workshop after pond water is available. Use these steps only to change the authored designs.
 
 * Run `python3 Authoring/Tools/furniture.py` to rebuild assemblies, the append-only shop entries and their mesh lookup. Dimensions are in metres. Preserve the order in `sizes` when extending a saved catalogue.
-* Run `python3 Authoring/Tools/highlands.py` after the base scenery scripts. This replaces three ridge meshes and populates the slopes with five instanced crown profiles baked from ProcThreeTree stands using NumPy, SciPy and Pillow. Then run `python3 Authoring/Tools/ground_layers.py` to build the lighter tree stands and the near-lawn details. Finish with `python3 Authoring/Tools/alpine.py` for the current cliffs, ridge materials and treeline.
+* Run `python3 Authoring/Tools/highlands.py` after the base scenery scripts. This replaces three ridge meshes and populates the slopes with five instanced crown profiles baked from ProcThreeTree stands using NumPy, SciPy and Pillow. Then run `python3 Authoring/Tools/ground_layers.py` to build the lighter tree stands and the near-lawn details.
 * After regenerating the ProcThreeTree stage meshes and metadata, run `python3 Authoring/Tools/organ_detail.py`, then `python3 Authoring/Tools/botanical_detail.py`, `node Authoring/Tools/crown_variants.mjs /path/to/ProcThreeTree`, `python3 Authoring/Tools/petal_edges.py`, `python3 Authoring/Tools/corollas.py` and `python3 Tools/starter_catalogue.py`. This pass uses NumPy, SciPy and Pillow. It refines the fruit skins and opens up four kinds of flowering shrub. Each processed stage records its detail count and a local camera target in `growth.json`.
-* Finish the landscape with `python3 Authoring/Tools/alpine.py`, `python3 Authoring/Tools/meadow.py` and `python3 Authoring/Tools/cloudbank.py`. See [source dependencies and replay instructions](Docs/Sanctuary.md).
+* Follow the [survey instructions](Docs/Summits.md) for the mountain data. Finish the landscape with `python3 Authoring/Tools/alpine.py Saved/Survey`, `python3 Authoring/Tools/meadow.py` and `python3 Authoring/Tools/cloudbank.py`. See [source dependencies and replay instructions](Docs/Sanctuary.md).
 * Run `python3 Authoring/Tools/shoots.py` after regenerating plants and crowns. Run `python3 Authoring/Tools/hand_tools.py` to rebuild the first-person kit including the gloves and sleeves.
 * Run `./garden.sh tools-test -ZendGardenTour -RenderOffScreen` to capture the 696-frame garden walk in a disposable save.
 * Run `./garden.sh hands-test -RenderOffScreen` for the all-variety cut checks, eight tool slots and six pruning portraits at 24 fps. See [A gardener’s hands](Docs/CloseWork.md).

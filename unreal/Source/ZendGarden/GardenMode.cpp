@@ -473,7 +473,7 @@ void ASeasonPawn::BeginPlay()
         Haze->SetWorldScale3D(FVector(4.8f+I%3));
         Haze->SetFogAlbedo(FLinearColor(.71f,.80f,.87f));
         Haze->SetHeightFogFalloff(3.6f);
-        Haze->SetFogPhaseG(.46f);
+        Haze->SetFogPhaseG(.24f);
         Vapour.Add(Haze);
     }
     Bounce=Part<USkyLightComponent>();
@@ -561,8 +561,8 @@ void ASeasonPawn::Sky()
     }
     if(ValleyCloud)ValleyCloud->SetScalarParameterValue(TEXT("Rain"),P.Rain?1.f:0.f);
     for(auto* Haze:Vapour){
-        Haze->SetHeightFogExtinction(P.Rain?.51f:Late?.38f:.13f);
-        Haze->SetRadialFogExtinction(P.Rain?.14f:.044f);
+        Haze->SetHeightFogExtinction(P.Rain?.51f:Late?.38f:.098f);
+        Haze->SetRadialFogExtinction(P.Rain?.14f:.031f);
     }
     Mist->SetVolumetricFogExtinctionScale(P.Rain?1.1f:Late?1.23f:.74f);
     Sun->SetVolumetricScatteringIntensity(P.Rain?.65f:Late?1.76f:1.16f);
@@ -574,10 +574,10 @@ void ASeasonPawn::Sky()
     Sun->SetLightColor(Late?FLinearColor(1,.62f,.39f):
         P.Rain?FLinearColor(.86f,.94f,1):FLinearColor(1,.901f,.767f));
     Mist->SetStartDistance(P.Rain?320:1190);
-    Mist->SetFogDensity(P.Rain?.044f:Late?.017f:.0145f);
+    Mist->SetFogDensity(P.Rain?.044f:Late?.017f:.0105f);
     Mist->SetFogInscatteringColor(Late?FLinearColor(.31f,.265f,.415f):
         P.Rain?FLinearColor(.57f,.68f,.72f):FLinearColor(.45f,.615f,.76f));
-    Mist->SetDirectionalInscatteringColor(Late?FLinearColor(.63f,.22f,.062f):FLinearColor(.22f,.18f,.123f));
+    Mist->SetDirectionalInscatteringColor(Late?FLinearColor(.63f,.22f,.062f):FLinearColor(.128f,.112f,.092f));
     Bounce->SetIntensity(Late?1.63f:P.Rain?1.58f:1.24f);
     Bounce->RecaptureSky();
     for (auto* Lamp:Lamps) Lamp->SetIntensity(Late ? 800.f : 0.f);
@@ -603,11 +603,16 @@ void ASeasonPawn::Sky()
             if(P.Rain)Tint*=FLinearColor(.64f,.70f,.64f);
             else if(P.Season==3)Tint=FLinearColor(.89f,.88f,.86f);
         }
+        if(Key==TEXT("M_Summit")){
+            M->SetScalarParameterValue(TEXT("Roughness"),.94f);
+            Tint=Late?FLinearColor(.73f,.69f,.77f):FLinearColor(.62f,.695f,.825f);
+            if(P.Rain)Tint*=FLinearColor(.68f,.74f,.82f);
+        }
         if(Key==TEXT("M_Ridge")){
             M->SetScalarParameterValue(TEXT("Roughness"),.91f);
             Tint=Late?FLinearColor(.78f,.74f,.86f):FLinearColor(.57f,.62f,.71f);
         }
-        if(Key==TEXT("M_HillsideLeaf"))Tint=P.Season==2?FLinearColor(1.1f,.91f,.6f):FLinearColor(.74f,.89f,.91f);
+        if(Key==TEXT("M_HillsideLeaf"))Tint=P.Season==2?FLinearColor(1.1f,.91f,.6f):FLinearColor(.46f,.65f,.61f);
         if(Key==TEXT("M_Distant2Leaf")&&P.Season==2)Tint=FLinearColor(1.8f,1.1f,.34f);
         if (Key==TEXT("M_Meadow") || Key==TEXT("M_Turf") || Key==TEXT("M_GrassLeaf"))
         {

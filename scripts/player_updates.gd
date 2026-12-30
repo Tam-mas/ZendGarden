@@ -5,6 +5,7 @@ extends RefCounted
 # Keep technical work in CHANGELOG.md. Never renumber previously shipped entries.
 # Notice 73 was folded into 72 by request; reserve 73 for saved dismissal state.
 const RELEASES=[
+ {"version":94,"date":"30 December 2026","title":"Snow above the treetops","note":"Look up from the Unreal garden to see the sheer walls of Yosemite and snow in the high gullies of the Tetons. Follow the paths around the orchard to see the mountains change shape as you walk."},
  {"version":93,"date":"30 December 2026","title":"Beneath the cliffs","note":"The Unreal garden now has every plant from the original collection. Follow Cedar Walk and Palm Walk to 82 new beds, from tree ferns to tiny trumpet mushrooms. Look for different fruit shapes in the orchard and broken rock ledges above the forest."},
  {"version":92,"date":"30 December 2026","title":"A stroll through the terraces","note":"In the Unreal garden, press V to see your gardener and N to switch between bare hands and gloves. Try 100 new varieties, spot the koi in Willow Water and look for wooded ridges beyond the fence. Press 4 then R and hold Alt to choose where to shorten a branch."},
  {"version":91,"date":"30 December 2026","title":"A gardener’s hands","note":"Watch your gloves close around the pruners and both arms guide the rake. In the Unreal garden, press 4 then R to trim a single frond, bloom or cluster on any of the 125 mature varieties. Z restores your last cut."},

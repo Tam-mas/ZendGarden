@@ -275,7 +275,36 @@ for key,x,y,z,scale,angle in scenery['instances']:
     assert key in surfaces and scale>0 and all(map(math.isfinite,(x,y,z,scale,angle)))
 print('Passed original interface portraits, woody companions and expanded scenery.')
 
-for key in ('Valley0','Valley1','Valley2','Valley3'):
+# Each summit wedge is independently culled. Adjacent edges must share
+# their positions, lighting normals and texture phase even at the wrap.
+summits=[f'Valley{i}' for i in range(3,19)]
+assert {key for key,value in scenery['surfaces'].items() if value=='Summit'}==set(summits)
+for suffix in ('Color','Normal'):
+    header=(art/f'Summit{suffix}.png').read_bytes()[:24]
+    assert struct.unpack_from('>II',header,16)==(2048,1024)
+edges=[]
+for key in summits:
+    assert [r for r in scenery['instances'] if r[0]==key]==[[key,0,0,0,1,0]]
+    raw=zlib.decompress((art/(key+'.zmesh')).read_bytes()[4:])
+    n,count=struct.unpack_from('<II',raw)
+    assert (n,count)==(161*257,160*256*6)
+    v=np.frombuffer(raw,'<f4',n*11,8).reshape(n,11)
+    f=np.frombuffer(raw,'<u4',count,8+44*n).reshape(-1,3)
+    assert np.isfinite(v).all() and np.allclose(np.linalg.norm(v[:,3:6],axis=1),1,atol=.0001)
+    a,b,c=v[f.T,:3]
+    normal=np.cross(b-a,c-a)
+    assert np.all(normal[:,2]>0) and np.all((normal[:,None]*v[f,3:6]).sum(2)>0),key
+    rows=v.reshape(161,257,11)
+    assert np.all(np.diff(np.linalg.norm(rows[:,:,:2],axis=2),axis=0)>0)
+    assert np.all(np.diff(rows[:,:,7],axis=0)<0),key
+    assert np.all(np.diff(rows[:,:,6],axis=1)>0),key
+    edges.append(rows[:,[0,-1],:8].copy())
+for left,right in zip(edges,edges[1:]+edges[:1]):
+    delta=left[:,1]-right[:,0]
+    delta[:,6]-=np.round(delta[:,6])
+    assert np.allclose(delta,0)
+print('Passed sixteen measured mountain sectors, triangle winding and all UV and normal joins.')
+for key in ('Valley0','Valley1','Valley2'):
     raw=zlib.decompress((art/(key+'.zmesh')).read_bytes()[4:]);n,count=struct.unpack_from('<II',raw)
     vertices=list(struct.iter_unpack('<11f',raw[8:8+44*n]));indices=struct.unpack_from('<'+str(count)+'I',raw,8+44*n)
     for i in range(0,count,300):

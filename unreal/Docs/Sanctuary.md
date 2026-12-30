@@ -41,14 +41,14 @@ The first experiment with native volumetric clouds averaged 12.30 ms across the 
 The checked-in sources are ready to import. Follow the [base authoring steps](../README.md#blender-and-procthreetree) in a separate copy for a full rebuild. Use the pinned ProcThreeTree revision from the README, plus NumPy, SciPy and Pillow.
 
 1. Run `corollas.py` after `petal_edges.py`. The corolla marker avoids repeated deformation. Restore the input mesh and its matching growth record together before adjusting a profile.
-2. Run `alpine.py` after `highlands.py` and `ground_layers.py` to reuse the tree atlas. Follow it with `meadow.py` and `cloudbank.py`.
+2. Use the [survey cache](Summits.md) for the current mountains. Run `alpine.py` after `highlands.py` and `ground_layers.py` to reuse the tree atlas. Follow it with `meadow.py` and `cloudbank.py`.
 3. Rebuild the care profiles and run the checks before launching the editor. The launcher serialises asset writes and builds with Linux `flock`. Use different `GARDEN_TEST_PORT` values for simultaneous replays. Keep timing runs isolated.
 
 To reproduce just this pass from the preceding assets, run the following with the new tools in `unreal/`.
 
 ```sh
 python3 Authoring/Tools/corollas.py
-python3 Authoring/Tools/alpine.py
+python3 Authoring/Tools/alpine.py Saved/Survey
 python3 Authoring/Tools/meadow.py
 python3 Authoring/Tools/cloudbank.py
 python3 Tools/starter_catalogue.py

@@ -34,7 +34,7 @@ python3 Tools/arboretum_gallery.py FILM_RUN STARTER_RUN PREVIOUS_SANCTUARY_RUN C
 
 The four silent clips use scripted poses rendered by Unreal at 1600 × 900. Each lasts eight seconds at 24 fps. Twelve portraits use an isolated mature specimen in the same garden for a clear camera path. The two mountain pans show the populated garden. Screenshot writing time is excluded from playback. The bed photos show the actual planted rows. The register links to the corresponding photos.
 
-To regenerate the new plant files, run `python3 Authoring/Tools/arboretum.py` followed by `python3 Tools/starter_catalogue.py`, `python3 Tools/interface_assets.py` and `python3 Tools/home_index.py`. Keep the bed order stable for saved gardens. The mountain generator is `python3 Authoring/Tools/alpine.py`. Run it after `highlands.py` and `ground_layers.py` to reuse the tree stands. Generated Unreal packages are local build products.
+To regenerate the new plant files, run `python3 Authoring/Tools/arboretum.py` followed by `python3 Tools/starter_catalogue.py`, `python3 Tools/interface_assets.py` and `python3 Tools/home_index.py`. Keep the bed order stable for saved gardens. The [current mountain generator](Summits.md) is `python3 Authoring/Tools/alpine.py Saved/Survey`. Run it after `highlands.py` and `ground_layers.py` to reuse the tree stands. Generated Unreal packages are local build products.
 
 ## Verification on 30 December 2026
 
