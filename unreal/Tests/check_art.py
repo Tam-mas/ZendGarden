@@ -88,6 +88,16 @@ for key,material in surfaces.items():
     if sys.byteorder == 'big':
         indices.byteswap()
     assert max(indices) < n, key
+    if key.startswith('CraftWear'):
+        # A weight seam would leave stitching floating off the moving glove.
+        assert material=='Canvas' and count//3<30000
+        weights={}
+        for x,y,z,nx,ny,nz,flex,curl,r,g,b in struct.iter_unpack('<11f',raw[8:8+44*n]):
+            assert .97<nx*nx+ny*ny+nz*nz<1.03
+            assert -1.6<=flex<=1.6 and 0<=curl<=1
+            assert weights.setdefault((x,y,z),(flex,curl))==(flex,curl)
+        if 'Sleeve' in key:assert set(weights.values())=={(0,0)}
+        else:assert max(abs(w[0]) for w in weights.values())>.15 and max(w[1] for w in weights.values())>.8
     tags=root/'Authoring/Shoots'/(key+'.shoot')
     if tags.exists():
         membership=zlib.decompress(tags.read_bytes())
@@ -96,7 +106,7 @@ for key,material in surfaces.items():
         for i in range(0,count,3):
             assert membership[indices[i]]==membership[indices[i+1]]==membership[indices[i+2]],key
     total += count//3
-    if material not in {'Plumage','Pine','Glow','Ripple','Turf','PondWater','Metal','Glass','Silk','AppleSkin','PearSkin','LemonSkin'}:
+    if material not in {'Plumage','Pine','Glow','Ripple','Turf','PondWater','Metal','Glass','Canvas','Silk','AppleSkin','PearSkin','LemonSkin'}:
         for suffix in ['Color','Normal']:
             texture=art/(material+suffix+'.png')
             assert texture.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n',texture
@@ -182,9 +192,9 @@ assert sum('corolla' in stage for p in flower_forms for stage in p['stages'])==6
 shoots=(root/'Source/ZendGarden/Shoots.h').read_text()
 offsets=list(map(int,shoots.split('ShootOffset[]={')[1].split('}')[0].split(',')))
 assert len(offsets)==251 and offsets[0]==0 and offsets[-1]==shoots.count('\n{{')
-assert sum(a<b for a,b in zip(offsets,offsets[1:126]))==45
+assert sum(a<b for a,b in zip(offsets,offsets[1:126]))==125
 for i,(a,b) in enumerate(zip(offsets,offsets[1:])):
-    assert 0<=b-a<=28
+    assert (i>=125 and b==a) or 2<=b-a<=28
     name=growth['plants'][i%125]['id']+('Crown' if i>=125 else '')
     for part in ['Leaf','Stem','Floret','Peel','PeelFar']:
         if name+part not in surfaces:continue

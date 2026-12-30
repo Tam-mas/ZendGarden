@@ -41,10 +41,25 @@ int main() {
         for(int Id:{501,502}){
             Tree.Kind=K;Tree.UID=Id;
             assert(ShootCount(Tree)<=28);
-            assert(ShootCount(Tree)>=0);
-            if(SecondCrown[K])assert(ShootCount(Tree)>1);
+            assert(ShootCount(Tree)>=2);
+            Garden Shape;Shape.New(false);
+            auto& P=Shape.Current.Plants.back();
+            P.UID=Id;P.Kind=K;P.Age=Profiles[K].Days;P.Wild=false;
+            Shape.Current.NextUID=Id+1;
+            const auto Original=Encode(Shape.Current);
+            for(int Index=0;Index<ShootCount(Tree);++Index){
+                assert(Shape.Snip(Id,Index));
+                assert(!Shape.Snip(Id,Index));
+                assert(Shape.Current.Basket[K]==0&&Shape.Ready(Shape.Current.Plants.back()));
+                assert(Decode(Encode(Shape.Current),Reload));
+                assert(Reload.Plants.back().Trim==(1u<<Index));
+                assert(Shape.Undo()&&Encode(Shape.Current)==Original);
+            }
         }
     }
+    Garden WildTrim;WildTrim.New(false);
+    assert(WildTrim.Snip(2,1)&&Decode(Encode(WildTrim.Current),Reload));
+    assert(Reload.Plants[1].Trim==2&&Reload.Plants[1].Cuts==0);
     Garden G;G.New(false);const auto Fresh=Encode(G.Current);State Copy;assert(Decode(Fresh,Copy)&&Encode(Copy)==Fresh);
     assert(G.Current.Coins==80 && G.Current.Plants.size()==3);
     // Same-layer occupancy and cross-layer underplanting, no planting on structures or paths.

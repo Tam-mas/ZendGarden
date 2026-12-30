@@ -44,7 +44,7 @@ inline bool Decode(const std::string& Bytes,State& Dest) {
             ||!Finite(F.Stress)||F.Stress<0||F.Stress>1||!Finite(F.Pruned)||F.Pruned<0||F.Pruned>1||F.Cuts<0||F.Cuts>3
             ||F.LastGather<0||F.LastGather>P.Day||(L&&(F.Container||F.Wild))||(!F.Wild&&F.Cuts>=3))return false;
         if(Version>=4 && (!(S>>F.Trim) || (F.Trim&~ShootMask(F)) ||
-            (F.Trim && (F.Wild||F.Trim==ShootMask(F)))))return false;
+            (F.Trim && F.Trim==ShootMask(F))))return false;
         (L?P.Stored:P.Plants).push_back(F);
     }
     for(int I=0;I<O;++I) {

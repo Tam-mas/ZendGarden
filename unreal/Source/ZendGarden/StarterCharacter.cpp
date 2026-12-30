@@ -216,7 +216,7 @@ float AStarterCharacter::PlantZ(const Plant& P) const {
 void AStarterCharacter::RenderPlants() {
     struct FPlantInstances { TArray<FTransform> Poses; TArray<float> Values; };
     TMap<FString,FPlantInstances> Groups;
-    ShootSlots.Reset();
+    ShootSlots.Reset();PickDirty=true;
     auto* Markers=GetBatch(TEXT("Marker:Cube"),TEXT("Oak"));Markers->ClearInstances();
     for(int I=0;I<int(Garden.Current.Plants.size());++I) {
         const auto& P=Garden.Current.Plants[I];if(P.Wild && P.Cuts>=3)continue;
@@ -296,8 +296,25 @@ void AStarterCharacter::Sync(bool Animate) {
         if(Mounds[I].Num())B->AddInstances(Mounds[I],false,false,false);
     }
     Environment->DressLawn(Garden);
+    SyncFurniture();
+    for(const auto* Key:{TEXT("Wet"),TEXT("Raked:Cube"),TEXT("Grooves:Cube"),TEXT("Earth:Cube")})
+        Batches[Key]->ClearInstances();
+    for(const auto& W:Garden.Current.Wet)Add(TEXT("Wet"),FTransform(FRotator::ZeroRotator,FVector(W.X,W.Y,Garden.Height(W.X,W.Y)+.6),FVector(W.Radius/100.f)));
+    for(const auto& P:Garden.Current.Paths){Cube(TEXT("Raked"),FVector(P.X,P.Y,.35),FVector(P.Width,P.Width,.5),TEXT("Soil"));for(int I=-4;I<=4;++I)Cube(TEXT("Grooves"),FVector(P.X,P.Y+I*P.Width/10,.8),FVector(P.Width,1,.5),TEXT("Soil"));}
+    for(int I=0;I<16;++I){const float H=Garden.Current.Terrain[I];const FVector At(487.5+(I%4)*75,-562.5+(I/4)*75,(H-10)/2);Cube(TEXT("Earth"),At,FVector(74.8,74.8,H+10),TEXT("Soil"));TerrainColliders[I]->SetBoxExtent(FVector(37.5,37.5,(H+10)/2));TerrainColliders[I]->SetWorldLocation(At);}
+    if(Environment)Environment->SetEnvironment(Garden.Current.Day,Garden.Current.Rain,Garden.Current.Dusk,Garden.Current.Cut,GetActorLocation(),Seated);
+}
+// Watering, harvesting and growth do not change the furniture. Preserve
+// registered lights and collision bodies across these frequent actions.
+void AStarterCharacter::SyncFurniture(){
+    const auto& Plot=Garden.Current;
+    if(PropsReady&&MountedTerrain==Plot.Terrain&&PropsAtDusk==Plot.Dusk&&MountedProps==Plot.Props)return;
+    MountedProps=Plot.Props;
+    PropsAtDusk=Plot.Dusk;
+    MountedTerrain=Plot.Terrain;
+    PropsReady=true;
     for(auto* C:PropColliders)C->DestroyComponent();PropColliders.Reset();for(auto* L:PropLights)L->DestroyComponent();PropLights.Reset();
-    for(auto& Pair:Batches)if(Pair.Key.StartsWith(TEXT("Prop:"))||Pair.Key==TEXT("Wet")||Pair.Key==TEXT("Raked:Cube")||Pair.Key==TEXT("Grooves:Cube")||Pair.Key==TEXT("Earth:Cube"))Pair.Value->ClearInstances();
+    for(auto& Pair:Batches)if(Pair.Key.StartsWith(TEXT("Prop:")))Pair.Value->ClearInstances();
     for(const auto& O:Garden.Current.Props) {
         const auto& Spec=Objects[O.Kind];const float Z=Garden.Height(O.X,O.Y);const FTransform Pose(FRotator(0,O.Yaw,0),FVector(O.X,O.Y,Z));
         for(const FString& Part:FurnitureParts(O.Kind))Add(FString(TEXT("Prop:"))+Part,Pose);
@@ -347,11 +364,8 @@ void AStarterCharacter::Sync(bool Animate) {
             }
         }else Solid(FVector(0,0,Spec.Height/2),FVector(Spec.X,Spec.Y,Spec.Height/2));
     }
-    for(const auto& W:Garden.Current.Wet)Add(TEXT("Wet"),FTransform(FRotator::ZeroRotator,FVector(W.X,W.Y,Garden.Height(W.X,W.Y)+.6),FVector(W.Radius/100.f)));
-    for(const auto& P:Garden.Current.Paths){Cube(TEXT("Raked"),FVector(P.X,P.Y,.35),FVector(P.Width,P.Width,.5),TEXT("Soil"));for(int I=-4;I<=4;++I)Cube(TEXT("Grooves"),FVector(P.X,P.Y+I*P.Width/10,.8),FVector(P.Width,1,.5),TEXT("Soil"));}
-    for(int I=0;I<16;++I){const float H=Garden.Current.Terrain[I];const FVector At(487.5+(I%4)*75,-562.5+(I/4)*75,(H-10)/2);Cube(TEXT("Earth"),At,FVector(74.8,74.8,H+10),TEXT("Soil"));TerrainColliders[I]->SetBoxExtent(FVector(37.5,37.5,(H+10)/2));TerrainColliders[I]->SetWorldLocation(At);}
-    if(Environment)Environment->SetEnvironment(Garden.Current.Day,Garden.Current.Rain,Garden.Current.Dusk,Garden.Current.Cut,GetActorLocation(),Seated);
 }
+
 void AStarterCharacter::Tell(const FString& Text) { Message=Text;MessageTime=5; }
 void AStarterCharacter::Cancel() { BuildKind=-1;MovingPlant=MovingProp=0;StoredIndex=-1;Stroke=false;for(auto* Part:Previews)Part->DestroyComponent();Previews.Reset(); }
 void AStarterCharacter::SetTool(int Value) { Cancel();Tool=FMath::Clamp(Value,0,8);Precision=false;Tell(Tool==3?TEXT("Prune area   ·   [ ] width   ·   R individual shoot"):ToolNames[Tool]); }
@@ -384,35 +398,66 @@ FTransform AStarterCharacter::MaturePose(int I) const {
 }
 // The organ layers share one ordering. A hovering cursor only touches
 // the selected instance, leaving the rest of the garden batched.
-void AStarterCharacter::Highlight(int UID,int Shoot) {
+void AStarterCharacter::Highlight(int UID,int Shoot,bool UpdateMask) {
     const int* Slot=ShootSlots.Find(UID);
     if(!Slot)return;
     const int I=Garden.PlantIndex(UID);
     if(I<0)return;
-    for(const auto& Key:FormKeys[PlantForm(Garden.Current.Plants[I])*3+2])
-        Batches[Key]->SetCustomDataValue(*Slot,4,float(Shoot+1),true);
+    const auto& P=Garden.Current.Plants[I];
+    for(const auto& Key:FormKeys[PlantForm(P)*3+2]){
+        auto* B=Batches[Key];
+        if(UpdateMask){
+            B->SetCustomDataValue(*Slot,2,float(P.Trim&16383u),false);
+            B->SetCustomDataValue(*Slot,3,float(P.Trim>>14),false);
+        }
+        B->SetCustomDataValue(*Slot,4,float(Shoot+1),true);
+    }
+}
+
+// Only build world-space segments when someone actually uses fine pruning.
+// RenderPlants invalidates them on growth, a move, a broad cut or an undo.
+// Snipping an individual shoot changes its bit only, never the plant pose.
+void AStarterCharacter::CacheShoots(){
+    PickPlants.Reset();PickStems.Reset();
+    for(int I=0;I<int(Garden.Current.Plants.size());++I){
+        const auto& P=Garden.Current.Plants[I];
+        if(!Garden.CanShape(P)||Growth.Weights(I)[2]<.995f)continue;
+        const FTransform Pose=MaturePose(I);
+        const int First=PickStems.Num();
+        FBox Box(ForceInit);
+        auto Point=[&](const float* V){return Pose.TransformPosition(FVector(V[0],V[1],V[2]));};
+        for(int J=0;J<ShootCount(P);++J){
+            const auto& S=Shoots[ShootOffset[PlantForm(P)]+J];
+            const FVector Root=Point(S.Base),Tip=Point(S.Tip);
+            Box+=Root;Box+=Tip;
+            PickStems.Add(FPickStem{FMath::Lerp(Root,Tip,.18),Tip,
+                FMath::Clamp(FVector::Dist(Root,Tip)*.095,2.4,14.)});
+        }
+        // Largest hit radius is 14 cm plus 1.4 percent of a 570 cm ray.
+        PickPlants.Add(FPickPlant{Box.GetCenter(),Box.GetExtent().Size()+22.,I,First,ShootCount(P)});
+    }
+    PickDirty=false;
 }
 void AStarterCharacter::AimShootAt(FVector From,FVector Ray,double Limit) {
     int UID=0,Choice=-1;
     double Best=1.e9;
     const bool Active=Precision&&Tool==3&&!Menu&&!Quiet&&!Seated&&BuildKind<0;
-    if(Active)for(int I=0;I<int(Garden.Current.Plants.size());++I){
-        const auto& P=Garden.Current.Plants[I];
-        if(P.Wild||!Garden.Ready(P)||!ShootCount(P)||(Layer>=0&&Profiles[P.Kind].Layer!=Layer)
-            ||Growth.Weights(I)[2]<.995f)continue;
-        const FTransform Pose=MaturePose(I);
-        if(FVector::Dist2D(From,Pose.GetLocation())>Limit+Profiles[P.Kind].Height*110)continue;
-        for(int J=0;J<ShootCount(P);++J){
+    if(Active&&PickDirty)CacheShoots();
+    const FVector End=From+Ray*Limit;
+    if(Active)for(const FPickPlant& Group:PickPlants){
+        const double Along=FMath::Clamp(FVector::DotProduct(Group.Centre-From,Ray),0.,Limit);
+        if(FVector::DistSquared(Group.Centre,From+Along*Ray)>Group.Radius*Group.Radius)continue;
+        const auto& P=Garden.Current.Plants[Group.PlantIndex];
+        if(Layer>=0&&Profiles[P.Kind].Layer!=Layer)continue;
+        for(int J=0;J<Group.Count;++J){
             if(P.Trim&(1u<<J))continue;
-            const auto& S=Shoots[ShootOffset[PlantForm(P)]+J];
-            auto Point=[&](const float* V){return Pose.TransformPosition(FVector(V[0],V[1],V[2]));};
-            const FVector Root=Point(S.Base),Tip=Point(S.Tip);
+            const auto& Stem=PickStems[Group.First+J];
             FVector Look,Hit;
-            FMath::SegmentDistToSegmentSafe(From,From+Ray*Limit,FMath::Lerp(Root,Tip,.18),Tip,Look,Hit);
+            FMath::SegmentDistToSegmentSafe(From,End,Stem.Start,Stem.Tip,Look,Hit);
             const double D=FVector::DotProduct(Hit-From,Ray);
             if(D<12||D>Limit)continue;
             const double Gap=FVector::Dist(Look,Hit);
-            const double Radius=FMath::Clamp(FVector::Dist(Root,Tip)*.095,2.4,14.)+D*.014;
+            const double Radius=Stem.Radius+D*.014;
             const double Score=Gap/Radius+D*.001;
             if(Gap<Radius&&Score<Best){UID=P.UID;Choice=J;Best=Score;CutHere=Hit;}
         }
@@ -428,7 +473,7 @@ bool AStarterCharacter::Action(bool First) {
     if(Tool==3&&Precision&&!Seated&&BuildKind<0){
         if(!Reach||!AimUID){Garden.Error="Aim at a mature stem or bough. R for broad pruning.";return false;}
         const bool Cut=Garden.Snip(AimUID,AimShoot);
-        if(Cut){AimUID=0;AimShoot=-1;Reach=false;Tell(TEXT("One shoot trimmed   ·   Z undo   ·   R area"));}
+        if(Cut){Highlight(AimUID,-1,true);AimUID=0;AimShoot=-1;Reach=false;Tell(TEXT("One shoot trimmed   ·   Z undo   ·   R area"));}
         return Cut;
     }
     if(!Reach||Seated){Garden.Error="Walk closer and aim at a planting spot";return false;}
@@ -526,9 +571,10 @@ void AStarterCharacter::ReadInput(float Delta) {
     if(Cooldown>0||Quiet)return;
     const bool Repeat=Tool==1||Tool==2||Tool==4||Tool==7||Tool==8;
     if(!Repeat&&!Tap(EKeys::LeftMouseButton))return;
+    const bool SingleCut=Tool==3&&Precision&&BuildKind<0;
     const bool Did=Action(!Stroke);if(Did){if(Tool==HeldTool){UseTime=1;PourSpot=Target;}
         Stroke=true;
-        if(Tool==3&&Precision){Dirty=true;SaveTimer=.7f;RenderPlants();}
+        if(SingleCut){Dirty=true;SaveTimer=.7f;}
         else Changed(Tool==3||Tool==4);if(Tool==4)Tell(TEXT("Gathered into your basket. Tab opens orders."));}
     else if(!Garden.Error.empty()&&Tap(EKeys::LeftMouseButton))Tell(UTF8_TO_TCHAR(Garden.Error.c_str()));
     Cooldown=Tool==1?.55f/(1+Garden.Current.Upgrades[2]):Tool==4?.12f:.3f;

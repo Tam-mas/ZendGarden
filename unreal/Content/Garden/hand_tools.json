@@ -11,5 +11,8 @@
   "CraftHandHoeMetal": "Metal",
   "CraftHandForkOak": "Oak",
   "CraftHandForkMetal": "Metal",
-  "CraftHandTrugOak": "Oak"
+  "CraftHandTrugOak": "Oak",
+  "CraftWearGripCanvas": "Canvas",
+  "CraftWearShearsCanvas": "Canvas",
+  "CraftWearSleeveCanvas": "Canvas"
 }

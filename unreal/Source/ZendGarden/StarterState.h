@@ -113,7 +113,11 @@ struct Plant { int UID=0,Kind=0,Container=0; float X=0,Y=0,Age=0,Water=0,Stress=
 inline int PlantForm(const Plant& P) { return P.Kind+(SecondCrown[P.Kind]&&P.UID%2==0?PlantCount:0); }
 inline int ShootCount(const Plant& P) { const int I=PlantForm(P);return ShootOffset[I+1]-ShootOffset[I]; }
 inline unsigned ShootMask(const Plant& P) { return (1u<<ShootCount(P))-1; }
-struct Object { int UID=0,Kind=0,Price=0; float X=0,Y=0,Yaw=0; };
+struct Object {
+    int UID=0,Kind=0,Price=0;
+    float X=0,Y=0,Yaw=0;
+    bool operator==(const Object&) const = default;
+};
 struct Patch { float X=0,Y=0,Radius=65; int Until=1; };
 struct Path { float X=0,Y=0,Width=110; };
 struct ObjectSpec { const char* Name; const char* Mesh; int Price; float X,Y,Height; bool Container; };
@@ -284,11 +288,14 @@ struct Garden {
         if(!Any)Error="No mature plants in the gathering square";
         return Any;
     }
+    bool CanShape(const Plant& P) const {
+        return ShootCount(P)>0 && (P.Wild ? P.Cuts<3 : Ready(P));
+    }
     bool Snip(int UID,int Index) {
         const int I=PlantIndex(UID);
         if(I<0)return Fail("Aim at a mature shoot");
         auto& P=Current.Plants[I];
-        if(P.Wild||!Ready(P)||Index<0||Index>=ShootCount(P))return Fail("Choose a mature flowering stem or bough");
+        if(!CanShape(P)||Index<0||Index>=ShootCount(P))return Fail("Choose a mature shoot, leaf or cluster");
         const unsigned Bit=1u<<Index;
         if(P.Trim&Bit)return Fail("This shoot is already cut");
         if((P.Trim|Bit)==ShootMask(P))return Fail("Leave one growing shoot");

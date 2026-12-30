@@ -9,6 +9,22 @@ folder=Path(sys.argv[1])
 log=(folder/'engine.log').read_text()
 check_engine(log)
 assert not re.search('Starter FAIL|Fatal error|Ensure condition failed|Default Material will be used',log)
+if '-ZendCloseWork' in sys.argv:
+    summary=re.search(r'Close work complete. (\d+) checks, 744 screenshots, 0 failures.',log)
+    assert summary and int(summary[1])>=125*4
+    for label,count in [('Catalogue selection',125),('Catalogue snip',125),
+                        ('Do not pick the removed organ',125),('Portrait cut',6),
+                        ('Held the intended tool',8),('Wrist stays in cuff',10)]:
+        assert log.count('Starter PASS: '+label)==count,label
+    for name,number in [('Gear',384),('Snip',360)]:
+        hashes=set()
+        for i in range(number):
+            path=folder/f'{name}{i:03d}.png'
+            assert read_frame(path,verbose=False)[0]==(1600,900)
+            hashes.add(sha256(path.read_bytes()).digest())
+        assert len(hashes)>.9*number,(name,len(hashes))
+    print(f'Close work passed with {summary[1]} checks, 125 species and 744 frames.')
+    sys.exit()
 summary=re.search(r'Hand tools complete. (\d+) checks, 156 screenshots, 0 failures.',log)
 assert summary and int(summary[1])>=25
 for message in ('Aim selects intended stem','Saved crown shape','GPU receives the exact cut mask'):

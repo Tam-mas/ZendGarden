@@ -1,3 +1,13 @@
+### [2026-12-30 17:15] Added
+
+**Tech:** Fit moving gardening gloves and sleeves to every first-person implement. Extend individual pruning to all 125 mature varieties and the wild starter specimens.
+
+**Dev:** Assign connected organs from ProcThreeTree meshes, including six new crown flowers on the barrel cactus. Preserve the earlier shoot order and starter save format. Cache pick segments, reject distant plants before testing stems and update the selected instance directly. Reuse mounted equipment and tune indirect lighting, fog and clouds. Add full-catalogue and 24 fps Unreal replays.
+
+**Plain:** See your gardener’s hands wrap around each tool. Shape ferns, trim the outer leaves of a lettuce or take a single mushroom from a cluster. The golden preview shows what will come away.
+
+**Why:** Make it easier to shape a garden one small cut at a time and see what each tool is doing.
+
 ### [2026-12-30 16:02] Added
 
 **Tech:** Added animated first-person tools, selective pruning on 45 varieties, volumetric clouds, moving ground mist and more detailed plants and woodland in Unreal.

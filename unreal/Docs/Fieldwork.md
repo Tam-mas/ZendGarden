@@ -1,5 +1,7 @@
 # Working in the garden
 
+This page documents the earlier 45-variety trial. See [A gardener’s hands](CloseWork.md) for the current tools, all 125 varieties and the new films.
+
 [Open the interactive gallery](../Previews/Fieldwork/index.html) · [Watch the 10-second Unreal replay](../Previews/Fieldwork/Tools.mp4) · [Read the controls](../README.md)
 
 | Key | Action |

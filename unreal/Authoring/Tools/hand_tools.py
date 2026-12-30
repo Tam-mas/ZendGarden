@@ -52,7 +52,7 @@ finish('Can')
 # polished bevel runs along the inner edge of each forged blade.
 for sign,name in [(-1,'Jaw'),(1,'Blade')]:
     path=np.linspace(0,1,32)
-    bend=.013*sin(path*pi)+.017*path
+    bend=-.009*sin(path*pi)-.014*path
     a=sign*bend
     grip=np.stack([a,-.148*path,.003*sign+path*0],-1)
     tube(metal,grip,.009,steel,20)
@@ -116,4 +116,6 @@ rod(oak,-Z*.072,-Z*.067,.104,.69,36)
 tube(oak,np.stack([.134*cos(a),.171*sin(a),a*0+.027],-1),.006,.9)
 tube(oak,np.stack([.134*cos(a[:121]),a[:121]*0,.02+.165*sin(a[:121])],-1),.008)
 finish('Trug')
+from gauntlets import tailoring
+tools.update(tailoring())
 (root/'Content/Garden/hand_tools.json').write_text(json.dumps(tools,indent=2)+'\n')

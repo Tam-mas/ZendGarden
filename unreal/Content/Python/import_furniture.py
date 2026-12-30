@@ -25,7 +25,43 @@ def finish(name,glass):
             expr.set_editor_property(k,v)
         assert graph.connect_material_property(expr,'',getattr(u.MaterialProperty,'MP_'+prop))
 
-    if glass:
+    if name=='M_Canvas':
+        # The same displacement field drives every leather and stitch vertex.
+        # Both grip compression and fingertip curl are in world centimetres.
+        def input_node(kind,y,**kw):
+            e=graph.create_material_expression(mat,getattr(u,'MaterialExpression'+kind),-1330,y)
+            for k,v in kw.items():e.set_editor_property(k,v)
+            return e
+
+        def shader(prop,channels,code,**sources):
+            e=graph.create_material_expression(mat,u.MaterialExpressionCustom,-440,-500+channels*260)
+            pins=[]
+            for k in sources:
+                pin=u.CustomInput()
+                pin.set_editor_property('input_name',k)
+                pins.append(pin)
+            e.set_editor_property('inputs',pins)
+            e.set_editor_property('code',code)
+            e.set_editor_property('output_type',getattr(u.CustomMaterialOutputType,'CMOT_FLOAT'+str(channels)))
+            for key,src in sources.items():
+                assert graph.connect_material_expressions(src,'',e,key)
+            assert graph.connect_material_property(e,'',getattr(u.MaterialProperty,'MP_'+prop))
+        parameter=lambda k,y:input_node('VectorParameter',y,parameter_name=k,default_value=u.LinearColor(0,0,0,0))
+        shader('WORLD_POSITION_OFFSET',3,'return Flex.rgb*Weight.x+Curl.rgb*Weight.y;',
+               Flex=parameter('Squeeze',400),Curl=parameter('Curl',600),Weight=input_node('TextureCoordinate',800))
+        pos=input_node('VertexInterpolator',-900)
+        assert graph.connect_material_expressions(input_node('PreSkinnedPosition',-1150),'',pos,'')
+        color=input_node('VertexColor',-600)
+        shader('BASE_COLOR',3,"""
+float2 q=float2(P.x+P.z*.41,P.y-P.z*.69);
+float weave=sin(q.x*33.)*sin(q.y*37.);
+float fade=1.-smoothstep(.035,.105,max(fwidth(q.x),fwidth(q.y)));
+float stain=sin(q.x*1.4+sin(q.y*2.1))*cos(q.y*1.8);
+float grain=sin(11.*q.x+2.*cos(q.y*17.))*cos(15.*q.y+sin(q.x*23.));
+return Paint.rgb*(.84+.085*stain+fade*(.115*weave+.095*grain));
+""",P=pos,Paint=color)
+        shader('ROUGHNESS',1,'return .76+.07*sin(P.y*13.4+sin(P.x*15.3));',P=pos)
+    elif glass:
         mat.set_editor_property('blend_mode',u.BlendMode.BLEND_TRANSLUCENT)
         enum = u.TranslucencyLightingMode
         mode = next(k for k in dir(enum) if k.replace('_','').lower()=='tlmsurfaceperpixellighting')
@@ -56,6 +92,7 @@ return .367+.069*weather+.075*grit;
     assert editor.save_loaded_asset(mat,False)
 
 
+finish('M_Canvas',False)
 finish('M_Metal',False)
 finish('M_Glass',True)
 for key,material in catalogue['surfaces'].items():

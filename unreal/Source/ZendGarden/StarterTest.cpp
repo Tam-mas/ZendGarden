@@ -72,12 +72,14 @@ void AStarterCharacter::TestTick(float Delta) {
                     TestStep,ReviewTimes.Num(),Sum/ReviewTimes.Num(),ReviewTimes[89],ReviewTimes[170]);
             }
         }
-        if(TestTime<(TestPendingShot.Contains(TEXT("/Hands"))&&!TestPendingShot.EndsWith(TEXT("Hands000.png"))?.054f:TestPendingShot.Contains(TEXT("/Shop"))?.61f:TestPendingShot.Contains(TEXT("WindFrame"))?.09f:TestPendingShot.Contains(TEXT("WrenFlight"))?.20f:TestPendingShot.Contains(TEXT("HomeBed"))?.36f:TestPendingShot.Contains(TEXT("Sweep"))?.18f:2.f))return;
+        const bool Fast=(TestPendingShot.Contains(TEXT("/Gear"))||TestPendingShot.Contains(TEXT("/Snip")))&&TestStep>1;
+        if(TestTime<(Fast?.035f:TestPendingShot.Contains(TEXT("/Hands"))&&!TestPendingShot.EndsWith(TEXT("Hands000.png"))?.054f:TestPendingShot.Contains(TEXT("/Shop"))?.61f:TestPendingShot.Contains(TEXT("WindFrame"))?.09f:TestPendingShot.Contains(TEXT("WrenFlight"))?.20f:TestPendingShot.Contains(TEXT("HomeBed"))?.36f:TestPendingShot.Contains(TEXT("Sweep"))?.18f:2.f))return;
         if(!TestTicks){FScreenshotRequest::RequestScreenshot(TestPendingShot,true,false);TestTicks=1;return;}
         if(IFileManager::Get().FileSize(*TestPendingShot)>1000){++TestScreens;TestPendingShot.Empty();TestTime=0;return;}
         if(TestTime>15){Check(false,TEXT("Screenshot written"));TestPendingShot.Empty();TestTime=0;}
         return;
     }
+    if(FParse::Param(FCommandLine::Get(),TEXT("ZendCloseWork"))){CloseWork();return;}
     if(FParse::Param(FCommandLine::Get(),TEXT("ZendToolCheck"))){
         // Replay through the normal equipment and cut paths. Capture a fixed
         // timestep so a slow screenshot writer cannot change the open angle.
@@ -117,7 +119,7 @@ void AStarterCharacter::TestTick(float Delta) {
                     Check(Batches[Key]->PerInstanceSMCustomData[4]==float(Branch+1),TEXT("Attached organs share the preview"));
             }
             if(Stage==2){
-                Check(Action()&&P.Trim==Mask,TEXT("Snip bough on a woody specimen"));RenderPlants();
+                Check(Action()&&P.Trim==Mask,TEXT("Snip bough on a woody specimen"));
                 for(const auto& Key:FormKeys[PlantForm(P)*3+2])
                     Check(Batches[Key]->PerInstanceSMCustomData[2]==float(Mask),TEXT("Attached organs share the cut"));
             }
@@ -176,7 +178,7 @@ void AStarterCharacter::TestTick(float Delta) {
                 if(Frame==82||Frame==104){
                     const int Branch=AimShoot;
                     Check(AimUID==144&&Branch==(Frame==82?3:5),TEXT("Aim selects intended stem"));
-                    Check(Action(),TEXT("Remove only the selected shoot"));Changed();
+                    Check(Action(),TEXT("Remove only the selected shoot"));
                     const unsigned Mask=Frame==82?8u:40u;
                     Check(Garden.Current.Plants[0].Trim==Mask&&Garden.Current.Basket[41]==0,
                         TEXT("Cut leaves harvest and neighbours intact"));
@@ -623,6 +625,11 @@ void AStarterCharacter::TestTick(float Delta) {
     case 0:
         if(TestTime<2)return;
         Check(GetController()&&Cast<AStarterHUD>(Cast<APlayerController>(GetController())->GetHUD()),TEXT("Starter character possessed and HUD active"));
+        {
+            const auto Prev=PropColliders;
+            Sync();
+            Check(Prev.Num()>0&&Prev==PropColliders,TEXT("Reused unchanged furniture colliders"));
+        }
         Check(TerrainColliders.Num()==16&&PropColliders.Num()==1,TEXT("Starter terrain and free pot collision built"));
         Check(IConsoleManager::Get().FindConsoleVariable(TEXT("r.AntiAliasingMethod"))->GetInt()==1,TEXT("Foliage and wings use spatial antialiasing"));
         Check(IConsoleManager::Get().FindConsoleVariable(TEXT("r.MotionBlurQuality"))->GetInt()==0,TEXT("Movement blur disabled"));
@@ -876,5 +883,96 @@ void AStarterCharacter::TestTick(float Delta) {
         UE_LOG(LogTemp,Display,TEXT("Starter ready. %d checks, %d failures, %d screenshots."),TestChecks,TestFailures,TestScreens);
         ++TestStep;FPlatformMisc::RequestExit(false);break;
     }
+    }
+}
+
+// Drive the same foreground components as the player. This mode uses a
+// disposable save, deterministic 24 Hz poses and no camera motion blur.
+void AStarterCharacter::CloseWork(){
+    constexpr int Hold=48,Sequence=8*Hold,Duration=60;
+    constexpr int Plants[]={3,35,22,38,115,9};
+    const int Frame=TestStep++;
+    const float T=Frame/24.f;
+    Environment->WindOverride=T*.35f;
+    auto Specimen=[&](int Kind){
+        Garden.New(false);Garden.Current.Plants.clear();
+        Plant P;P.Kind=Kind;P.UID=145;P.Age=Profiles[Kind].Days;P.Y=-1250;
+        Garden.Current.NextUID=146;Garden.Current.Plants.push_back(P);
+        AimUID=0;AimShoot=-1;Reach=false;
+        Sync();
+    };
+    auto Tip=[this](int Index){
+        const auto& P=Garden.Current.Plants[0];
+        const auto& S=Shoots[ShootOffset[PlantForm(P)]+Index];
+        return MaturePose(0).TransformPosition(FVector(S.Tip[0],S.Tip[1],S.Tip[2]));
+    };
+    if(Frame==0){
+        Eye->SetFieldOfView(70);Quiet=false;Menu=false;Layer=-1;
+        SetTool(3);Precision=true;
+        for(int Kind=0;Kind<Zend::PlantCount;++Kind){
+            Specimen(Kind);
+            const auto& P=Garden.Current.Plants.front();
+            const FVector End=Tip(0),From=End+FVector(-73,-16,42);
+            AimShootAt(From,(End-From).GetSafeNormal(),570);
+            const int Branch=AimShoot;
+            const bool Selected=AimUID==P.UID&&Branch>=0;
+            if(!Selected)UE_LOG(LogTemp,Error,TEXT("Missing pick on species %d"),Kind);
+            Check(Selected,TEXT("Catalogue selection"));
+            if(!Selected)continue;
+            Check(Action()&&P.Trim==(1u<<Branch),TEXT("Catalogue snip"));
+            for(const auto& Key:FormKeys[Kind*3+2]){
+                const auto& Data=Batches[Key]->PerInstanceSMCustomData;
+                Check(Data.Num()==PlantData&&Data[2]==float(P.Trim&16383u)&&Data[3]==float(P.Trim>>14)&&Data[4]==0,
+                      TEXT("One-instance update reached every organ"));
+            }
+            AimShootAt(From,(End-From).GetSafeNormal(),570);
+            Check(AimShoot!=Branch,TEXT("Do not pick the removed organ"));
+        }
+        Specimen(41);SetTool(1);
+    }
+    if(Frame<Sequence){
+        const int Slot=Frame/Hold,Local=Frame%Hold;
+        if(!Local)SetTool(Slot+1);
+        const FVector From(-155+29*FMath::Sin(.48f*T),-1250+52*FMath::Cos(.39f*T),129+5*FMath::Cos(T*.62f));
+        const FVector Focus(0,-1250,30+11*FMath::Cos(T*.79f));
+        TestShot(*FString::Printf(TEXT("Gear%03d"),Frame),From,Focus);
+        GetCharacterMovement()->Velocity=FVector(105+33*FMath::Sin(T),0,0);
+        if(Local==17){UseTime=1;PourSpot=FVector(0,-1250,3);}
+        Carry(1.f/24);
+        if(Local==28){
+            Check(HeldTool==Slot+1&&Raise==1,TEXT("Held the intended tool"));
+            Check(Gloves.Num()==(HeldTool>=7?2:1)&&Sleeves.Num()==Gloves.Num(),TEXT("Correct number of working hands"));
+            for(int S=0;S<Gloves.Num();++S){
+                Check(Gloves[S]->IsVisible()&&Gloves[S]->GetStaticMesh()&&Sleeves[S]->IsVisible()&&Sleeves[S]->GetStaticMesh(),TEXT("Loaded glove and forearm"));
+                const FVector Wrist=Gloves[S]->GetRelativeTransform().TransformPosition(FVector(-5.9,3.61,1.96));
+                Check(Wrist.Equals(Sleeves[S]->GetRelativeLocation(),.001),TEXT("Wrist stays in cuff"));
+            }
+        }
+    }else if(Frame<Sequence+Duration*int(UE_ARRAY_COUNT(Plants))){
+        const int Index=(Frame-Sequence)/Duration,Local=(Frame-Sequence)%Duration;
+        const int Kind=Plants[Index];
+        if(!Local){
+            Specimen(Kind);SetTool(3);Precision=true;MessageTime=0;
+            Carry(.2f);Carry(.2f);
+            Eye->SetFieldOfView(68);
+        }
+        const FVector Centre(0,-1250,PlantZ(Garden.Current.Plants[0])+Profiles[Kind].Height*52.);
+        const FVector Subject=Tip(0);
+        const double D=FMath::Clamp(Profiles[Kind].Height*100.,35.,125.);
+        const FVector From=Centre+FVector(-D*1.32,-D*.46,D*.82);
+        const FVector Focus=FMath::Lerp(Centre,Subject,.58);
+        if(Local>=9&&Local<=32){
+            AimShootAt(From,(Subject-From).GetSafeNormal(),570);
+            if(Local==32){
+                Check(AimUID==145&&Action(),TEXT("Portrait cut"));
+                UseTime=1;
+            }
+        }
+        TestShot(*FString::Printf(TEXT("Snip%03d"),Frame-Sequence),From,Focus);
+        Carry(1.f/24);
+    }else{
+        Check(TestScreens==Frame,TEXT("Complete tool and snip sequences"));
+        UE_LOG(LogTemp,Display,TEXT("Close work complete. %d checks, %d screenshots, %d failures."),TestChecks,TestScreens,TestFailures);
+        FPlatformMisc::RequestExit(false);
     }
 }

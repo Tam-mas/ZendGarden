@@ -36,6 +36,10 @@ private:
     Zend::Starter::Garden Garden;
     Zend::GrowthMotion Growth;
     std::vector<int> VisualIDs;
+    std::vector<Zend::Starter::Object> MountedProps;
+    std::array<int,16> MountedTerrain{};
+    bool PropsReady=false,PropsAtDusk=false;
+    void SyncFurniture();
     TArray<float> VisualFit;
     TArray<TArray<FString>> FormKeys;
     void PreparePlants();
@@ -64,7 +68,13 @@ private:
     bool Precision=false;
     int AimUID=0,AimShoot=-1;
     TMap<int,int> ShootSlots;
-    void Highlight(int UID,int Shoot);
+    struct FPickStem { FVector Start,Tip; double Radius; };
+    struct FPickPlant { FVector Centre; double Radius; int PlantIndex,First,Count; };
+    TArray<FPickStem> PickStems;
+    TArray<FPickPlant> PickPlants;
+    bool PickDirty=true;
+    void CacheShoots();
+    void Highlight(int UID,int Shoot,bool UpdateMask=false);
     FVector CutHere=FVector::ZeroVector;
     FTransform MaturePose(int Index) const;
     void AimShootAt(FVector From,FVector Ray,double Limit);
@@ -77,7 +87,11 @@ private:
     int HeldTool=0;
     float Raise=0,Stride=0,Pace=0,UseTime=0;
     TArray<class UStaticMeshComponent*> Implements;
+    // Components are owned by this actor. Reuse the mounted meshes across swaps.
+    TMap<FString,UStaticMeshComponent*> Equipment;
+    TArray<UStaticMeshComponent*> Gloves,Sleeves;
     UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Spray;
+    void PoseArms(const FTransform& Pose,float Use,float Lower,float Sway);
     void Pour(float Strength);
     FVector PourSpot=FVector::ZeroVector;
     void ShowCursor();
@@ -92,6 +106,7 @@ private:
     bool Save();
     bool RestoreBackup();
     void TestTick(float Delta);
+    void CloseWork();
     void Check(bool Condition,const TCHAR* Name);
     void TestShot(const TCHAR* Name,FVector At,FVector Subject);
 };

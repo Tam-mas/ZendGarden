@@ -118,6 +118,14 @@ ASeasonPawn::Batch* ASeasonPawn::MakeBatch(const FString& Key)
     }
     B->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     B->SetCanEverAffectNavigation(false);
+    // Thin landscape cards already have screen-space lighting. Keep
+    // thousands of them out of Lumen's off-screen scene representation.
+    if(Key.StartsWith(TEXT("Slope"))||Key.StartsWith(TEXT("Sward"))||
+       Key.StartsWith(TEXT("Understory"))||Key.StartsWith(TEXT("Thicket"))){
+        B->SetAffectDistanceFieldLighting(false);
+        B->SetAffectDynamicIndirectLighting(false);
+        B->SetVisibleInRayTracing(false);
+    }
     B->SetStaticMesh(Mesh);
     UMaterialInterface* Origin=Mesh->GetMaterial(0);
     auto& Mat=Surfaces.FindOrAdd(Origin->GetName());
@@ -429,15 +437,16 @@ void ASeasonPawn::BeginPlay()
         Deck->SetLayerHeight(.84f);
         Deck->SetTracingStartMaxDistance(32.f);
         Deck->SetTracingMaxDistance(18.f);
-        Deck->SetViewSampleCountScale(.63f);
-        Deck->SetShadowViewSampleCountScale(.35f);
-        Deck->SetReflectionViewSampleCountScale(.24f);
+        // The filtered lower deck has no features finer than a ray step.
+        Deck->SetViewSampleCountScale(.44f);
+        Deck->SetShadowViewSampleCountScale(.24f);
+        Deck->SetReflectionViewSampleCountScale(.16f);
         Deck->SetStopTracingTransmittanceThreshold(.036f);
         Sun->bCastCloudShadows=true;
         Sun->CloudShadowExtent=4.f;
         Sun->CloudShadowStrength=.49f;
         Sun->CloudShadowMapResolutionScale=.50f;
-        Sun->CloudShadowRaySampleCountScale=.5f;
+        Sun->CloudShadowRaySampleCountScale=.375f;
         Sun->MarkRenderStateDirty();
     }else UE_LOG(LogTemp,Error,TEXT("Missing valley cloud volume"));
     Sun->SetAtmosphereSunLight(true);

@@ -47,8 +47,8 @@ case "$mode" in
     fi
     echo "Desktop run: $report"
     exit "$result" ;;
-  build|import|play|editor|smoke|capture|motion|tools-test|botany-test|petal-test|sanctuary-test|detail-test|furniture-test|grove-test|journal-test|starter-test) ;;
-  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|tools-test|botany-test|petal-test|sanctuary-test|detail-test|furniture-test|grove-test|journal-test|starter-test]' >&2; exit 2 ;;
+  build|import|play|editor|smoke|capture|motion|hands-test|tools-test|botany-test|petal-test|sanctuary-test|detail-test|furniture-test|grove-test|journal-test|starter-test) ;;
+  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|hands-test|tools-test|botany-test|petal-test|sanctuary-test|detail-test|furniture-test|grove-test|journal-test|starter-test]' >&2; exit 2 ;;
 esac
 
 UE_ROOT=$(python3 Tools/engine.py)
@@ -72,7 +72,7 @@ for audio in ../assets/audio/{day,night,rain,bath_birds}.wav; do
 done
 key=$(find Authoring/SourceArt Authoring/Shoots Authoring/Interface Content/Interface Content/Garden Content/Python/import_garden.py Source/ZendGarden/ZendAssets.cpp \
   "$editor" ../assets/audio/{day,night,rain,bath_birds}.wav \
-  -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+  -type f ! -name 'Craft*.zmesh' ! -name 'hand_tools.json' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
 if [[ $mode == import || ! -f $marker || ! -f Saved/import.sha256 || $(cat Saved/import.sha256) != "$key" ]] ||
    ! python3 Tests/check_art.py --imported; then
   python3 Tests/check_art.py
@@ -136,12 +136,14 @@ case "$mode" in
   import) exit 0 ;;
   editor) exec "$editor" "$project" "$@" ;;
   play) exec "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 "$@" ;;
-  tools-test)
+  tools-test|hands-test)
+    extra=()
+    if [[ "$mode" == hands-test ]]; then extra=(-ZendCloseWork); fi
     report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
     echo "Tool replay $report"
     timeout 8m "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 -vulkan -unattended -nosplash \
-      -ZendStarterTest -ZendToolCheck "-ModelContextProtocolPort=${GARDEN_TEST_PORT:-8012}" "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
-    python3 Tests/check_tools.py "$report" ;;
+      -ZendStarterTest -ZendToolCheck "${extra[@]}" "-ModelContextProtocolPort=${GARDEN_TEST_PORT:-8012}" "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
+    python3 Tests/check_tools.py "$report" "${extra[@]}" ;;
   botany-test|petal-test|sanctuary-test)
     options=()
     validation=()

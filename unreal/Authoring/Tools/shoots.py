@@ -5,6 +5,8 @@ import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
+from nursery_cuts import nursery, barrel_flowers
+barrel_flowers()
 from botanical_detail import read, root, art
 
 dest = root/'Authoring/Shoots'
@@ -29,7 +31,7 @@ def store(key,labels):
     (dest/(key+'.shoot')).write_bytes(zlib.compress(labels.astype('u1').tobytes()))
 
 
-def index(key):
+def established(key):
     wood=(art/(key+'Stem.zmesh')).exists()
     flower=key in ('Dahlia','Peony','Rose','Tulip','Cosmos','Bluebell','Crocus',
                    'Zinnia','Daisy','Coneflower','BlackEyedSusan','Snowdrop')
@@ -85,6 +87,14 @@ def index(key):
 
 def vec(v):
     return '{'+','.join('%.3ff'%(x*100) for x in v[[1,0,2]])+'}'
+
+
+def index(key):
+    result=established(key)
+    if result:return result
+    ids,points=nursery(key,components(key+'Leaf'))
+    store(key+'Leaf',ids)
+    return points
 
 
 for variant in ('','Crown'):

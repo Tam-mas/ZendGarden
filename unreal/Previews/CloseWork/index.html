@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A gardener’s hands · Zend Garden</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:clamp(16px,3.6vw,44px);max-width:1136px;background:#101b18;color:#ede9db;font:16px/1.6 system-ui,sans-serif}
+small{letter-spacing:.15em;text-transform:uppercase;color:#c8b897}
+h1,h2{font:normal clamp(2rem,4vw,3.5rem)/1.1 Georgia,serif;margin:.4em 0}
+h2{font-size:1.8rem}
+header,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+a{color:#e8cfa1}
+p{max-width:70ch;color:#c8d3c7}
+video{display:block;width:100%;aspect-ratio:16/9;background:#0a110f}
+nav{display:flex;gap:.45rem;flex-wrap:wrap;margin:1rem 0}
+button{font:inherit;font-size:.93rem;color:inherit;color-scheme:dark;background:#1b322b;border:1px solid #486756;border-radius:.36rem;padding:.45em .8em;cursor:pointer}
+button[aria-current=true]{background:#e1c799;color:#15241e;border-color:#e1c799}
+button:hover,button:focus-visible{outline:2px solid #c6bd9c}
+section,footer{margin-top:2.6rem;border-top:1px solid #31483f;padding-top:1.6rem}
+</style>
+<header><small>Zend Garden &nbsp; / &nbsp; In Season</small><a href="#trim">Jump to pruning ↓</a></header>
+<h1>A gardener’s hands</h1>
+<p>Select a tool to see the grip in motion. The numbers match the keys in the garden.</p>
+<article>
+<video controls playsinline muted preload="metadata" poster="Pour.jpg" src="Gear.mp4" aria-label="Walking with all eight tools"></video>
+<nav aria-label="Choose a tool" data-duration="2">
+<button>2 · Plant</button><button>3 · Water</button><button>4 · Prune</button><button>5 · Gather</button>
+<button>6 · Move</button><button>7 · Pack</button><button>8 · Rake</button><button>9 · Hoe</button>
+</nav>
+<a href="Gear.mp4">Open the tool film · 16 seconds</a>
+</article>
+<section id="trim">
+<small>Individual cuts &nbsp; / &nbsp; 125 varieties</small>
+<h2>One small cut</h2>
+<p>Equip the secateurs with <b>4</b> and press <b>R</b>. The gold preview includes everything your next click will remove. Undo with <b>Z</b>.</p>
+<video controls playsinline muted preload="metadata" src="Snip.mp4" aria-label="Six close-ups of individual cuts in Unreal"></video>
+<nav aria-label="Choose a plant" data-duration="2.5">
+<button>Fern</button><button>Lettuce</button><button>Pepper</button><button>Barrel cactus</button><button>Fly agaric</button><button>Lupine</button>
+</nav>
+<a href="Snip.mp4">Open the pruning film · 15 seconds</a>
+</section>
+<footer><small>Unreal 5.9 &nbsp; / &nbsp; 1600 × 900 &nbsp; / &nbsp; 24 fps</small><a href="../Fieldwork/index.html">Earlier fieldwork studies ↗</a></footer>
+<script>
+const films=document.querySelectorAll('video')
+for(const nav of document.querySelectorAll('nav')){
+  const film=nav.previousElementSibling
+  const seconds=Number(nav.dataset.duration)
+  const buttons=nav.querySelectorAll('button')
+  const mark=()=>buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===Math.min(buttons.length-1,Math.floor(film.currentTime/seconds)))))
+  buttons.forEach((b,i)=>b.onclick=()=>{
+    film.currentTime=i*seconds
+    mark()
+    film.play().catch(()=>{})
+  })
+  film.ontimeupdate=mark
+  film.onplay=()=>films.forEach(other=>{if(other!==film)other.pause()})
+  mark()
+}
+</script>
+</html>
