@@ -133,7 +133,8 @@ def surface(key):
     if key=='Ground':
         gravel=imported(art/'GravelColor.png')
         gt=node('TextureSample',-1300,1400,texture=gravel,sampler_type=u.MaterialSamplerType.SAMPLERTYPE_COLOR);connect(uv,gt,'UVs')
-        mask=custom('float2 p=World.xy; float trail=abs(p.y-(127+92*sin(p.x*.0043+.64))); float ring=min(max(abs(abs(p.x)-1200),abs(p.y)-1040),max(abs(abs(p.y)-1000),abs(p.x)-1240)); float2 q=abs(p); float lanes=min(min(abs(q.y-1800),abs(q.y-2540)),min(abs(q.y-3240),abs(q.y-3940))); float across=min(abs(q.x-2120),abs(q.x-4550)); float side=max(min(abs(q.x-2950),abs(q.x-3750)),q.y-1800); float d=min(min(trail,ring),min(side,min(max(lanes,q.x-4550),max(across,q.y-3940)))); d=min(d,min(max(abs(q.y-5245),q.x-5000),max(abs(q.x-2115),abs(q.y-4592)-653))); float edge=4*sin(p.x*.21)*sin(p.y*.17); return 1-smoothstep(39,58,d+edge);',['World']);connect(world,mask,'World')
+        home=node('ScalarParameter',-1980,1120,parameter_name='HomeGarden',default_value=0.)
+        mask=custom('float2 p=World.xy; float trail=abs(p.y-(127+92*sin(p.x*.0043+.64))); float ring=min(max(abs(abs(p.x)-1200),abs(p.y)-1040),max(abs(abs(p.y)-1000),abs(p.x)-1240)); float2 q=abs(p); float lanes=min(min(abs(q.y-1800),abs(q.y-2540)),min(abs(q.y-3240),abs(q.y-3940))); float across=min(abs(q.x-2120),abs(q.x-4550)); float side=max(min(abs(q.x-2950),abs(q.x-3750)),q.y-1800); float d=min(min(trail,ring),min(side,min(max(lanes,q.x-4550),max(across,q.y-3940)))); d=min(d,min(max(abs(q.y-5245),q.x-5000),max(abs(q.x-2115),abs(q.y-4592)-653))); if(Home>.5) d=min(trail,ring); float edge=4*sin(p.x*.21)*sin(p.y*.17); return 1-smoothstep(39,58,d+edge);',['World','Home']);connect(world,mask,'World');connect(home,mask,'Home')
         blend=node('LinearInterpolate',-700,1400);connect(tex,blend,'A');connect(gt,blend,'B');connect(mask,blend,'Alpha');tex=blend
     if key in ('Slate','Cedar'):
         variation=node('LinearInterpolate',-720,1750)
@@ -197,7 +198,7 @@ return Strength*float3(bend,side*bend,-.18*bend*lean);
     if not editor.save_loaded_asset(m,False):raise RuntimeError(dst)
     return m
 
-materials={key:surface(key) for key in sorted(set(layout['surfaces'].values()))}
+materials={key:surface(key) for key in sorted(set(layout['surfaces'].values())|{'Gravel'})}
 for key,material in layout['surfaces'].items():
     if cached('SM_'+key,fingerprint([art/(key+'.zmesh'),root/'Authoring/Shoots'/(key+'.shoot'),root/'Source/ZendGarden/ZendAssets.cpp']+([root/'Source/ZendGarden/Shoots.h'] if (root/'Authoring/Shoots'/(key+'.shoot')).exists() else []),material)):continue
     stats['meshes']+=1

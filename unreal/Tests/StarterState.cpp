@@ -9,7 +9,67 @@ void Mature(Garden& G,int UID) {
     }
     assert(G.Ready(G.Current.Plants[G.PlantIndex(UID)]));
 }
+void TestHome() {
+    Garden G;G.StartHome();
+    State Saved;
+    assert(G.Current.Home&&!G.Current.ExhibitionInstalled&&G.History.empty());
+    assert(G.Current.Plants.size()>16&&G.Current.Plants.size()<50);
+    assert(Decode(Encode(G.Current),Saved)&&Encode(Saved)==Encode(G.Current));
+    for(const auto& P:G.Current.Plants)assert(G.ClearSite(P.X,P.Y)&&!G.FixedPath(P.X,P.Y));
+    for(const auto& O:G.Current.Props)assert(G.CanObject(O.Kind,O.X,O.Y,O.Yaw,O.UID));
+    assert(!G.OnPath(2120,470)&&G.Paintable(2120,470,GroundPlan::Soil));
+    assert(G.ClearSite(-510,675)&&!StaticClear(-510,675));
+    G.InstallExhibition();assert(!G.Current.Arboretum);
+    assert(G.Site(1430,370)==3);
+    assert(G.Cultivated(-380,-192)&&G.CanPlant(1,-380,-192));
+    // No locks. Plant a crop before choosing a flower. Replacing the
+    // suggested flower and taking a break must both leave Jun reachable.
+    assert(G.PlantAt(20,625,-700)&&!G.Current.Walk.Flower);
+    const int Crop=G.Current.Plants.back().UID;
+    assert(G.PlantAt(1,-380,-192)&&G.Lift(G.Current.Walk.Flower));
+    assert(!G.Current.Walk.Flower&&G.PlantAt(5,-380,-192));
+    const int Bloom=G.Current.Walk.Flower;
+    assert(Bloom&&G.Current.Walk.Kind==5);
+    G.Morning();assert(!G.Ready(G.Current.Plants.back()));
+    assert(G.Water(-380,-192)&&Decode(Encode(G.Current),Saved));
+    G.Current=Saved;G.Morning();
+    assert(G.Ready(G.Current.Plants.back())&&!G.Ready(G.Current.Plants[G.PlantIndex(Crop)]));
+    assert(!G.ShareBloom()&&G.Gather(-380,-192)&&G.WelcomeOrder());
+    assert(G.Lift(Bloom)&&G.WelcomeOrder()&&!G.Sell(5));
+    assert(G.ShareBloom()&&G.Current.Coins==92&&!G.ShareBloom()&&G.Current.Orders==0);
+    G.Current.Walk.Hints=false;
+    assert(G.Undo()&&!G.Current.Walk.Hints&&G.WelcomeOrder()&&G.ShareBloom());
+    assert(Decode(Encode(G.Current),Saved)&&Saved.Walk.Shared&&!Saved.Walk.Hints);
+    const auto Original=G.Current.Ground;
+    assert(!G.Paint(NAN,2,3,4,70,GroundPlan::Soil));
+    assert(!G.Paint(-95,-83,-95,-83,25,GroundPlan::Soil));
+    assert(G.Paint(590,-480,725,-480,60,GroundPlan::Soil));
+    assert(G.Paint(725,-480,890,-365,60,GroundPlan::Soil,false));
+    assert(G.Cultivated(801,-415)&&G.Cultivated(600,-480)&&G.Current.Walk.MadeBed);
+    assert(G.Undo()&&G.Current.Ground==Original&&!G.Current.Walk.MadeBed);
+    assert(G.Paint(620,-480,930,-480,75,GroundPlan::Soil));
+    assert(G.PlantAt(1,800,-480)&&G.Current.Walk.Filled);
+    const int Root=G.Current.Plants.back().UID;
+    for(int I=0;I<3;++I)assert(G.Prune(800,-480,40));
+    assert(G.PlantIndex(Root)>=0);
+    assert(G.Paint(620,-480,930,-480,50,GroundPlan::Gravel));
+    assert(G.OnPath(670,-480)&&!G.CanPlant(1,670,-480)&&G.Cultivated(800,-480));
+    assert(Decode(Encode(G.Current),Saved)&&Saved.Ground==G.Current.Ground);
+    assert(G.Paint(620,-480,930,-480,100,GroundPlan::Meadow));
+    assert(G.PlantIndex(Root)>=0&&G.Current.Ground==Original);
+    auto Damaged=Encode(G.Current);Damaged[Damaged.size()-2]='8';
+    assert(!Decode(Damaged,Saved)&&Saved.Walk.Shared);
+    Garden Choice;Choice.StartHome();
+    assert(Choice.PlantAt(1,-380,-192)&&Choice.Water(-380,-192));
+    Choice.Morning();
+    assert(Choice.Gather(-380,-192)&&Choice.WelcomeOrder());
+    Choice.Current.Basket[1]=2;
+    assert(Choice.Deliver()&&!Choice.WelcomeOrder()&&!Choice.ShareBloom());
+    assert(Choice.Undo()&&Choice.ShareBloom()&&Choice.Current.Basket[1]==1);
+    G.Current.Walk.Flower=98765;assert(!Decode(Encode(G.Current),Saved));
+}
 int main() {
+    TestHome();
     assert(Profiles[0].GodotID==2 && Profiles[0].Days==3 && Profiles[1].Days==4 && Profiles[21].Days==9);
     Garden Trim;Trim.New(false);
     assert(Trim.PlantAt(1,-500,-400));

@@ -9,6 +9,18 @@ folder=Path(sys.argv[1])
 log=(folder/'engine.log').read_text()
 check_engine(log)
 assert not re.search('Starter FAIL|Fatal error|Ensure condition failed|Default Material will be used',log)
+if 'Home walk complete.' in log:
+    count=int(re.search(r'Home walk complete\. (\d+) checks, 11 screenshots, 0 failures\.',log)[1])
+    assert count>=26 and "Starter PASS: Travel home keeps both saves" in log
+    assert "Starter PASS: 4 equips single branch mode" in log
+    seen=set()
+    for name in ('Arrival','Water','FirstFlower','ForJun','Freeform','HomeOverview','LilyPond','BranchTips','SingleCut','AfterCut','Shorten'):
+        size,pixels=read_frame(folder/(name+'.png'),False)
+        assert size==(1600,900)
+        seen.add(sha256(pixels).digest())
+    assert len(seen)==11
+    print(f"Home walk passed with {log.count('Starter PASS:')} checks and eleven distinct views.")
+    sys.exit()
 if 'Trunk studies complete.' in log:
     count=int(re.search(r'Trunk studies complete\. (\d+) screenshots, 0 failures\.',log)[1])
     assert count in (9,225)

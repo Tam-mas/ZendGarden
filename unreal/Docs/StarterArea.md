@@ -1,6 +1,28 @@
-# Playable starter garden
+# Home garden
 
-`./garden.sh play` now opens the bounded Unreal starter area. It uses the existing ProcThreeTree garden, with three clear labelled beds, a potting bench, a free planting pot, three wild gathering plants, a ramp and steps, and a small earth practice patch. Curved grass fans follow shallow lawn relief. Paths and placed objects clear nearby grass patches. The five earlier visual studies remain available through `-ZendLegacy` and the capture commands.
+`./garden.sh play` starts at the birdbath. Try a flower in the opening between the poppies and daisies. The apple tree near the potting bench is mature enough to prune. Follow the path past the pergola to a pond with a movable bench. Walk beyond the plantings to find open ground. The player can use the whole 104 × 124 m garden from day one.
+
+## Optional first flower
+
+The starting gifts and mixed growth stages follow Godot’s `garden.gd`. The first flower follows `garden_tutorial.gd`. Plant any flower, water it, advance a morning with G, gather with 5 and share it with Jun under Tab → Orders. Only the first flower gets the early bloom. You can move it, lift it and choose another, turn off the notes with J or ignore the invitation. Jun pays 12 petals once. Hazel’s orders remain available independently.
+
+After the first gift the notes suggest shaping a bed, adding plants, pruning and choosing furniture. Earlier work counts. Tab → Guide keeps the controls handy. Every tool and seed is available immediately.
+
+## Drawing a bed
+
+Press 9 and drag. R cycles soil, gravel and grass. The bracket keys change brush size. Drag along an existing edge to widen or narrow a border. One Z undoes the whole drag. The brush clips at permanent paths, structures and the perimeter. It can draw around a plant without lifting it. Use 6 to move plants and objects. Soil protects cultivated plants from repeated broad cuts. Grass accepts new plants and gravel keeps the walking surface clear.
+
+Ground is stored only where painted, in 4 m tiles with 12.5 cm cells. Neighboring tiles share edge positions. The walking surface stays level. The collection retains its terrain practice patch.
+
+## Saves and verification
+
+Home writes `Saved/SaveGames/Home.plot` in format 7. Tab → Settings saves the current garden before travelling to the other one. Player positions, baskets, purchases and progress are separate. The collection retains `Starter.plot` in format 6 and reads previous versions. Both keep a previous-file backup. Godot saves are untouched.
+
+Run `./garden.sh check` for the state and catalogue checks. Run `./garden.sh tools-test -ZendHomeTest -RenderOffScreen` for the disposable home replay. It exercises opening aim, Jun’s gift, a curved stroke and undo, planting in a new bed, single and partial cuts, saving and a return visit via the collection.
+
+## Collection garden
+
+`./garden.sh play -ZendCollection` opens the labelled beds, potting bench, free pot, wild gathering patch, ramp, steps and earth practice patch. The current collection has 307 labelled beds. The original layout below describes the first 125. See [terraces](Terraces.md) and the [arboretum](Arboretum.md) for later additions.
 
 The four home plots from Godot have been adapted as connected walks around the existing garden. This is an open playtest layout covering 104 × 88 metres. Each of the 125 labelled collection beds starts with three living specimens at 40%, 72% and 100% growth. Three free practice beds and the original wild patch remain in the centre. See the [register of all 125 varieties](HomePlants.md) for coverage and substitutions.
 

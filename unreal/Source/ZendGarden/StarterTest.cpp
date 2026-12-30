@@ -41,9 +41,12 @@ void AStarterCharacter::TestTick(float Delta) {
     if(Growth.Advance(Delta))RenderPlants();
     auto Next=[&](){++TestStep;TestTime=0;};
     auto Place=[&](FVector At){GetCharacterMovement()->StopMovementImmediately();SetActorLocation(At);GetCharacterMovement()->SetMovementMode(MOVE_Walking);};
-    auto Do=[&](int T,float X,float Y){SetTool(T);Target=FVector(X,Y,Garden.Height(X,Y));Reach=true;const bool Did=Action();if(Did)Changed();return Did;};
+    auto Do=[&](int T,float X,float Y){SetTool(T);if(T==3)Precision=false;Target=FVector(X,Y,Garden.Height(X,Y));Reach=true;const bool Did=Action();if(Did)Changed();return Did;};
     if(Elapsed>600){Check(false,TEXT("Runtime timeout"));FPlatformMisc::RequestExit(false);return;}
     if(!TestPendingShot.IsEmpty()) {
+        if(Garden.Current.Home&&!Menu&&!Quiet){
+            Aim();ShowCursor();
+        }
 #if WITH_EDITOR
         if(GShaderCompilingManager && GShaderCompilingManager->IsCompiling()){
             // The three-second camera warm-up runs again after shader work.
@@ -72,12 +75,163 @@ void AStarterCharacter::TestTick(float Delta) {
                     TestStep,ReviewTimes.Num(),Sum/ReviewTimes.Num(),ReviewTimes[89],ReviewTimes[170]);
             }
         }
-        const bool Fast=(TestPendingShot.Contains(TEXT("/BarkFilm"))||TestPendingShot.Contains(TEXT("/Summit"))||TestPendingShot.Contains(TEXT("/Study"))||TestPendingShot.Contains(TEXT("/Walk"))||TestPendingShot.Contains(TEXT("/Stream"))||TestPendingShot.Contains(TEXT("/Harvest"))||TestPendingShot.Contains(TEXT("/Terrace"))||TestPendingShot.Contains(TEXT("/Branch"))||TestPendingShot.Contains(TEXT("/Gear"))||TestPendingShot.Contains(TEXT("/Snip")))&&TestStep>1;
+        const bool Fast=!Garden.Current.Home&&(TestPendingShot.Contains(TEXT("/BarkFilm"))||TestPendingShot.Contains(TEXT("/Summit"))||TestPendingShot.Contains(TEXT("/Study"))||TestPendingShot.Contains(TEXT("/Walk"))||TestPendingShot.Contains(TEXT("/Stream"))||TestPendingShot.Contains(TEXT("/Harvest"))||TestPendingShot.Contains(TEXT("/Terrace"))||TestPendingShot.Contains(TEXT("/Branch"))||TestPendingShot.Contains(TEXT("/Gear"))||TestPendingShot.Contains(TEXT("/Snip")))&&TestStep>1;
         if(TestTime<(Fast?.035f:TestPendingShot.Contains(TEXT("/Hands"))&&!TestPendingShot.EndsWith(TEXT("Hands000.png"))?.054f:TestPendingShot.Contains(TEXT("/Shop"))?.61f:TestPendingShot.Contains(TEXT("WindFrame"))?.09f:TestPendingShot.Contains(TEXT("WrenFlight"))?.20f:TestPendingShot.Contains(TEXT("HomeBed"))?.36f:TestPendingShot.Contains(TEXT("Sweep"))?.18f:2.f))return;
         if(!TestTicks){FScreenshotRequest::RequestScreenshot(TestPendingShot,true,false);TestTicks=1;return;}
         if(IFileManager::Get().FileSize(*TestPendingShot)>1000){++TestScreens;TestPendingShot.Empty();TestTime=0;return;}
         if(TestTime>15){Check(false,TEXT("Screenshot written"));TestPendingShot.Empty();TestTime=0;}
         return;
+    }
+    if(FParse::Param(FCommandLine::Get(),TEXT("ZendHomeTest"))){
+        if(GetWorld()->URL.HasOption(TEXT("Home"))&&TestStep>0){Aim();ReadInput(Delta);}
+        if(TestTime<.16f)return;
+        auto& S=Garden.Current;
+        if(Travelling){
+            if(TestTime>30){Check(false,TEXT("Travel timeout"));FPlatformMisc::RequestExit(false);}
+            return;
+        }
+        if(GetWorld()->URL.HasOption(TEXT("Collection"))){
+            Check(!S.Home&&S.Arboretum&&TerrainColliders.Num()==16,TEXT("Visit labelled collection"));
+            MenuAction(TEXT("garden"));return;
+        }
+        if(GetWorld()->URL.HasOption(TEXT("Home"))){
+            auto* PC=Cast<APlayerController>(GetController());
+            auto Press=[&](FKey K,bool Down){
+                PC->InputKey(FInputKeyEventArgs::CreateSimulated(K,Down?IE_Pressed:IE_Released,Down?1.f:0.f));
+            };
+            switch(TestStep){
+            case 0:
+                Check(S.Home&&S.Walk.Shared&&S.Walk.Shaped&&!S.Walk.Hints&&Garden.OnPath(550,-365)&&
+                    IFileManager::Get().FileExists(*(TestFolder/TEXT("Starter.plot"))),TEXT("Travel home keeps both saves"));
+                Place({2260,470,92});PC->SetControlRotation(FRotator(-38,0,0));
+                Press(EKeys::Nine,true);break;
+            case 1:
+                Check(Tool==8&&Finish==GroundPlan::Soil,TEXT("9 selects soil at home"));
+                Press(EKeys::Nine,false);Press(EKeys::R,true);Press(EKeys::RightBracket,true);break;
+            case 2:
+                Check(Finish==GroundPlan::Gravel&&BrushRadius==75,TEXT("Switch surface and widen brush"));
+                Press(EKeys::R,false);Press(EKeys::RightBracket,false);Press(EKeys::LeftMouseButton,true);break;
+            case 3:
+                UE_LOG(LogTemp,Display,TEXT("Brush at %s, reach %d, held %d, stroke %d, history %d"),*Target.ToString(),int(Reach),int(PC->IsInputKeyDown(EKeys::LeftMouseButton)),int(Stroke),int(Garden.History.size()));
+                Check(Reach&&Garden.OnPath(Target.X,Target.Y),TEXT("Hold mouse to draw gravel on open lawn"));
+                PC->SetControlRotation(FRotator(-38,26,0));break;
+            case 4:
+                Check(Reach&&Garden.OnPath(Target.X,Target.Y)&&Garden.History.size()==1,TEXT("Continuous drag keeps one history entry"));
+                Press(EKeys::LeftMouseButton,false);Press(EKeys::Z,true);break;
+            case 5:
+                Check(Garden.History.empty()&&!Garden.OnPath(Target.X,Target.Y),TEXT("Z clears entire brush stroke"));
+                Press(EKeys::Z,false);Press(EKeys::Four,true);break;
+            default:
+                Check(Tool==3&&Precision,TEXT("4 equips single branch mode"));
+                FPlatformMisc::RequestExit(false);return;
+            }
+            Next();return;
+        }
+        const FVector Entry(-765,-192,164),Spot(-380,-192,1.6);
+        auto View=[&](const TCHAR* Name,FVector At,FVector Subject){
+            TestShot(Name,At,Subject);Eye->SetWorldRotation((Subject-At).Rotation());
+            Carry(.24f);Carry(.24f);Next();
+        };
+        if(!TestStep){
+            Check(S.Home&&TerrainColliders.IsEmpty()&&BedTiles.Num()>0,TEXT("Home replaces practice plots with painted soil"));
+            View(TEXT("Arrival"),Entry,Spot);
+            return;
+        }
+        MessageTime=0;
+        if(TestStep==1){
+            Aim();
+            Check(Reach&&FVector::Dist2D(Target,Spot)<12&&Action(),TEXT("Plant from the opening view"));
+            Changed();SetTool(2);MessageTime=0;
+            View(TEXT("Water"),Entry,Spot);return;
+        }
+        if(TestStep==2){
+            Check(Do(2,Spot.X,Spot.Y),TEXT("Water the marked plant"));
+            Garden.Morning();Changed();SetTool(4);MessageTime=0;
+            Check(Garden.Ready(S.Plants.back()),TEXT("Watered flower blooms next morning"));
+            View(TEXT("FirstFlower"),Entry,Spot);return;
+        }
+        if(TestStep==3){
+            Check(Do(4,Spot.X,Spot.Y)&&Garden.WelcomeOrder(),TEXT("Gather for Jun"));
+            OpenMenu(2);View(TEXT("ForJun"),Entry,Spot);return;
+        }
+        if(TestStep==4){
+            MenuAction(TEXT("share"));OpenMenu();
+            Check(S.Walk.Shared&&S.Coins==92,TEXT("Share one bloom in Orders"));
+            SetTool(8);
+            auto PaintCurve=[&](){
+                bool First=true;
+                for(FVector D:{FVector(590,-480,0),FVector(715,-470,0),FVector(807,-411,0),FVector(850,-300,0)}){
+                    Target=D;Reach=true;Check(Action(First),TEXT("Brush follows a curved drag"));First=false;
+                }
+                Changed();
+            };
+            const auto Old=S.Ground;
+            PaintCurve();
+            Check(Garden.Undo()&&Old==S.Ground,TEXT("One undo restores all tiles of a stroke"));
+            Changed();PaintCurve();
+            Finish=GroundPlan::Gravel;Target=FVector(550,-365,0);Reach=true;
+            Check(Action(),TEXT("Gravel dab"));Target=FVector(673,-304,0);
+            Check(Action(false),TEXT("Gravel stroke"));Changed();
+            View(TEXT("Freeform"),FVector(421,-214,337),FVector(674,-326,0));return;
+        }
+        if(TestStep==5){
+            Seed=306;
+            Check(Do(1,715,-470)&&S.Walk.Filled&&!FormKeys[Looks[306].Parent*3].IsEmpty(),TEXT("Plant new variety in curved bed"));
+            Seed=1;
+            SetTool(0);Quiet=true;View(TEXT("HomeOverview"),FVector(-1540,-695,1040),FVector(-125,0,0));return;
+        }
+        if(TestStep==6){
+            View(TEXT("LilyPond"),FVector(1257,142,265),FVector(1560,600,36));return;
+        }
+        const int I=Garden.Nearest(-202,-700,3);
+        if(I<0){Check(false,TEXT("Apple tree present"));FPlatformMisc::RequestExit(false);return;}
+        const auto& Tree=S.Plants[I];
+        const auto& Line=BranchLine(Tree,0);
+        const FVector Tip=ShootPoint(I,Line.Tip,MaturePose(I));
+        const FVector Base=ShootPoint(I,Line.Base,MaturePose(I));
+        const FVector From=Tip+FVector(-290,-84,-28);
+        if(TestStep==7){
+            Quiet=false;SetTool(3);MessageTime=0;
+            // Aim just above the branch to see which tips are available.
+            for(int Height=32;Height<=96;Height+=8){
+                const FVector Look=Tip+FVector(0,0,Height);
+                AimShootAt(From,(Look-From).GetSafeNormal(),1000);
+                if(!NearbyTips.IsEmpty()){
+                    View(TEXT("BranchTips"),From,Look);return;
+                }
+            }
+            Check(false,TEXT("Unselected tips are visible"));
+            View(TEXT("BranchTips"),From,Tip);return;
+        }
+        if(TestStep==8){
+            Check(!NearbyTips.IsEmpty()&&!AimUID,TEXT("Nearby branch hints appear before selection"));
+            AimShootAt(From,(Tip-From).GetSafeNormal(),1000);
+            Check(Precision&&AimUID==Tree.UID&&AimShoot>=0,TEXT("Pruners default to one apple branch"));
+            View(TEXT("SingleCut"),From,Tip);return;
+        }
+        if(TestStep==9){
+            Aim();
+            const int Picked=AimShoot;
+            Check(Picked>=0&&Action()&&Tree.Trim==(1u<<Picked)&&!Tree.Cuts,TEXT("Only marked branch removed"));
+            View(TEXT("AfterCut"),From,Tip);return;
+        }
+        if(TestStep==10){
+            Check(Garden.Undo(),TEXT("Reverse single cut"));Sync();AlongBranch=true;
+            const FVector At=(Tip+Base)*.5;
+            AimShootAt(From,(At-From).GetSafeNormal(),1000);
+            Check(AimUID&&AimKeep>0&&AimKeep<255,TEXT("Alt previews a partial branch"));
+            View(TEXT("Shorten"),From,At);return;
+        }
+        Reach=AimUID!=0;
+        Check(Action(),TEXT("Partial cut applied"));
+        MenuAction(TEXT("hints"));
+        FString Bytes;State Loaded;
+        Check(Save()&&FFileHelper::LoadFileToString(Bytes,*SaveFile)&&Decode(TCHAR_TO_UTF8(*Bytes),Loaded)&&
+            Loaded.Home&&Loaded.Walk.Shared&&Loaded.Walk.Shaped&&!Loaded.Walk.Hints&&Encode(Loaded)==Encode(S),
+            TEXT("Home keeps the walk, partial cut and painted tiles"));
+        Check(TestScreens==11,TEXT("Complete home walk"));
+        UE_LOG(LogTemp,Display,TEXT("Home walk complete. %d checks, %d screenshots, %d failures."),TestChecks,TestScreens,TestFailures);
+        TestTime=0;MenuAction(TEXT("garden"));return;
     }
     if(FParse::Param(FCommandLine::Get(),TEXT("ZendTrunks"))){
         // Offset from the mature specimen in each planted bed, in centimetres.
@@ -219,7 +373,7 @@ void AStarterCharacter::TestTick(float Delta) {
             Check(TestScreens==Frames,TEXT("All handheld animation frames captured"));
             Check(Garden.Undo()&&Garden.Current.Plants[0].Trim!=0,TEXT("Undo one of two cuts"));Sync();
             Check(Garden.Undo()&&Garden.Current.Plants[0].Trim==0,TEXT("Undo remaining fine cut"));Sync();
-            SetTool(3);Target={0,-1250,4};Reach=true;
+            SetTool(3);Precision=false;Target={0,-1250,4};Reach=true;
             Check(Action()&&Garden.Current.Plants[0].Pruned==1,TEXT("Area cut unaffected"));
             Garden.Current.ReducedMotion=true;
             for(int K=1;K<=8;++K){

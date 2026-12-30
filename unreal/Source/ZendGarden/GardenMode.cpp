@@ -130,6 +130,7 @@ ASeasonPawn::Batch* ASeasonPawn::MakeBatch(const FString& Key)
     UMaterialInterface* Origin=Mesh->GetMaterial(0);
     auto& Mat=Surfaces.FindOrAdd(Origin->GetName());
     if (!Mat) Mat=UMaterialInstanceDynamic::Create(Origin,this);
+    if(PersonalGarden&&Key==TEXT("Earth"))Mat->SetScalarParameterValue(TEXT("HomeGarden"),1.f);
     B->SetMaterial(0,Mat);
     if (Key==TEXT("Drop") || Key==TEXT("Ripple")) B->SetCastShadow(false);
     B->InstancingRandomSeed=156;
@@ -248,7 +249,7 @@ bool ASeasonPawn::Build()
         // Low companion drifts soften the outer rows. These follow the same
         // placement masks as the lawn and never become extra harvest targets.
         FRandomStream Border(1682);
-        for(int I=Zend::Starter::InnerCount;I<Zend::Starter::ExhibitCount;++I){
+        for(int I=Zend::Starter::InnerCount;!PersonalGarden&&I<Zend::Starter::ExhibitCount;++I){
             const auto Bed=Zend::Starter::Exhibit(I);
             const float Side=Border.FRand()>.5?1:-1;
             const float X=Bed.X+Side*(Bed.Width*.5f+72);
@@ -269,8 +270,8 @@ bool ASeasonPawn::Build()
             const float X=I*40+R.FRandRange(3,37),Y=J*40+R.FRandRange(3,37);
             const float Lush=.5f+.23f*FMath::Sin(.015f*X+.01f*Y)+.16f*FMath::Cos(.027f*Y)+R.FRandRange(-.16f,.16f);
             const float Size=R.FRandRange(.72f,1.08f),Yaw=R.FRandRange(0,360);
-            if(Lush<.13f||Zend::Starter::BedIndex(X,Y)>=0||Zend::Starter::BedGap(X,Y).Rail<41||
-               Zend::Starter::Inside(X,Y,409,791,-641,-259)||!Zend::Starter::StaticClear(X,Y,32))continue;
+            if(Lush<.13f||(!PersonalGarden&&(Zend::Starter::BedIndex(X,Y)>=0||Zend::Starter::BedGap(X,Y).Rail<41||
+               Zend::Starter::Inside(X,Y,409,791,-641,-259)))||!Zend::Starter::StaticClear(X,Y,32,PersonalGarden))continue;
             const float Z=-1.f+.5f*FMath::Sin(.03f*Y+.01f*X)*FMath::Cos(.02f*X)+.4f*FMath::Sin(.05f*X-.02f*Y);
             const int Index=FMath::Clamp(int(Lush*5),0,4);
             GroundCover.FindOrAdd(FString::Printf(TEXT("Sward%d"),Index)).Emplace(FRotator(0,Yaw,0),FVector(X,Y,Z),FVector(Size,Size,Size*(.65f+.53f*Lush)));
@@ -343,7 +344,7 @@ void ASeasonPawn::DressLawn(const Zend::Starter::Garden& Plot)
     using namespace Zend::Starter;
     // A tuft never reaches into a bed. Only free plantings can clear it.
     TArray<const Plant*> Outside;
-    for(const auto& P:Plot.Current.Plants)if(BedIndex(P.X,P.Y)<0||SolidCrop(P.Kind))Outside.Add(&P);
+    for(const auto& P:Plot.Current.Plants)if(Plot.FixedBed(P.X,P.Y)<0||SolidCrop(P.Kind))Outside.Add(&P);
     // Watering, growing and opening the shop leave the ground unchanged.
     // Cache the exact exclusions (including user paths) rather than hashing the save.
     TArray<FVector4> Mask;
@@ -351,7 +352,8 @@ void ASeasonPawn::DressLawn(const Zend::Starter::Garden& Plot)
     for(const auto& Path:Plot.Current.Paths)Mask.Emplace(Path.X,Path.Y,Path.Width,0);
     for(const auto& O:Plot.Current.Props)Mask.Emplace(O.X,O.Y,ExtentX(O),ExtentY(O));
     for(const auto* P:Outside)Mask.Emplace(P->X,P->Y,P->Kind,P->Wild&&P->Cuts>=3?1:0);
-    if(LawnMask==Mask)return;
+    if(LawnMask==Mask&&LastGround==Plot.Current.Ground.Tiles)return;
+    LastGround=Plot.Current.Ground.Tiles;
     LawnMask=MoveTemp(Mask);
     for(const auto& Group:GroundCover){
         TArray<FTransform> Shown;
@@ -360,6 +362,13 @@ void ASeasonPawn::DressLawn(const Zend::Starter::Garden& Plot)
             const auto At=Pose.GetLocation();
             const float Radius=Lawn?40.f:55.f*Pose.GetScale3D().X;
             if(Plot.OnPath(At.X,At.Y,Lawn?26:6))continue;
+            if(!LastGround.empty()){
+                const float Pad=Lawn?25:15;
+                bool Worked=false;
+                for(float A:{-Pad,0.f,Pad})for(float B:{-Pad,0.f,Pad})
+                    if(Plot.Current.Ground.At(At.X+A,At.Y+B))Worked=true;
+                if(Worked)continue;
+            }
             bool Clear=true;
             for(const auto& O:Plot.Current.Props)if(Covers(O,At.X,At.Y,Radius)){Clear=false;break;}
             if(Clear)for(const auto* Item:Outside){const auto& P=*Item;

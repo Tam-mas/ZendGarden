@@ -5,6 +5,8 @@ extends RefCounted
 # Keep technical work in CHANGELOG.md. Never renumber previously shipped entries.
 # Notice 73 was folded into 72 by request; reserve 73 for saved dismissal state.
 const RELEASES=[
+ {"version":97,"date":"30 December 2026","title":"See the cut before you snip","note":"Press 4 in Unreal and look along a mature branch. A gold cross shows where you’ll cut. Click to remove that branch or hold Alt to shorten it. R switches to area pruning and Z brings the last cut back."},
+ {"version":96,"date":"30 December 2026","title":"A garden of your own","note":"Start by the birdbath in Unreal. Grow a flower for Jun or take a stroll to the pond. J hides the suggestions. Press 9 and drag to curve a bed around a tree. R switches between soil, gravel and grass. Visit your old collection through Settings whenever you like."},
  {"version":95,"date":"30 December 2026","title":"At the roots","note":"Look closely at the trees along Cedar Walk and Palm Walk in Unreal. Follow the grain of the bark into a fork, see the kapok’s broad roots spread into the soil and peek between the arching roots of a walking palm."},
  {"version":94,"date":"30 December 2026","title":"Snow above the treetops","note":"Look up from the Unreal garden to see the sheer walls of Yosemite and snow in the high gullies of the Tetons. Follow the paths around the orchard to see the mountains change shape as you walk."},
  {"version":93,"date":"30 December 2026","title":"Beneath the cliffs","note":"The Unreal garden now has every plant from the original collection. Follow Cedar Walk and Palm Walk to 82 new beds, from tree ferns to tiny trumpet mushrooms. Look for different fruit shapes in the orchard and broken rock ledges above the forest."},

@@ -1,3 +1,23 @@
+### [2026-12-30 22:10] Changed
+
+**Tech** — Equip the Unreal pruners in single-branch mode. Project the actual saved cut interval onto the view, brighten the selected tissue and extend the picking ray to ten metres. Include the landmark maple’s four boughs.
+
+**Dev** — Exercise a whole cut, undo and a partial cut on a mature apple tree. Select broad mode explicitly in the area pruning tests.
+
+**Plain** — Press 4 and aim along a branch. A gold cross marks the cut. Hold Alt to shorten it, R for an area cut or Z to undo.
+
+**Why** — Make it clear which part will disappear before the gardener clicks.
+
+### [2026-12-30 22:09] Added
+
+**Tech** — Start Unreal in an independently saved home garden. Track the first flower by plant ID, remember optional suggestions and store painted 4 m tiles in version 7. Preserve the collection’s existing save and previous versions.
+
+**Dev** — Cover the welcome gift, early exploration, undo, protected roots, invalid data and round trips in native tests. Add a disposable home replay with camera captures and travel between saves.
+
+**Plain** — Plant in the opening beside the birdbath, visit the orchard or wander down to the pond. Grow any flower for Jun. Drag the bed tool to shape soil and gravel or return an area to grass.
+
+**Why** — Give the player a living place to start, room to make it their own and a way to learn at their own pace.
+
 ### [2026-12-30 21:05] Changed
 
 **Tech** — Rebuild the trunks on 35 Unreal varieties at three ages. Wrap five existing bark colour and normal map pairs around a continuous surface. Keep the original shoot axes and save IDs, then recalculate planting clearances.

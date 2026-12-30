@@ -4,6 +4,7 @@
 #include "GameFramework/HUD.h"
 #include "GameFramework/Pawn.h"
 #include "GardenState.h"
+#include "GardenGround.h"
 #include "GardenMode.generated.h"
 
 class UInstancedStaticMeshComponent;
@@ -46,7 +47,8 @@ public:
     friend class AStarterCharacter;
     UMaterialInterface* StarterMaterial(UMaterialInterface* Original) const;
     int StarterBranch(FVector From,FVector Direction) const;
-    bool EnvironmentOnly=false,WindEnabled=true;
+    std::map<int,Zend::Starter::GroundPlan::Tile> LastGround;
+    bool EnvironmentOnly=false,WindEnabled=true,PersonalGarden=false;
     float WindOverride=-1;
     bool StillSky=false;
     UPROPERTY() TObjectPtr<class UMaterialParameterCollection> WindCollection;

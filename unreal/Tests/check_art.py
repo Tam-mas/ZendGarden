@@ -31,7 +31,7 @@ if '--pond-imported' in sys.argv:
 sounds = ['day','night','rain','bath_birds']
 if '--imported' in sys.argv:
     directory = root/'Content/InSeason'
-    keys = ['SM_'+k for k in surfaces]+['M_'+m for m in set(surfaces.values())]+sounds+interface['textures']+['GardenWind']
+    keys = ['SM_'+k for k in surfaces]+['M_'+m for m in set(surfaces.values())]+sounds+interface['textures']+['GardenWind','M_Gravel']
     missing = [k for k in keys if not (directory/(k+'.uasset')).is_file()]
     if missing:
         sys.exit('Missing imported assets including '+', '.join(missing[:4]))

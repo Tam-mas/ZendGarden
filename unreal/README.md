@@ -1,6 +1,10 @@
 # Zend Garden · In Season
 
-A playable starter garden with connected garden walks on 104 × 124 metres, built and tested with Unreal Engine 5.9. Grow two cosmos for Hazel, gather your first basket, then buy a chair and find somewhere peaceful to sit. Movement, planting, watering, harvesting and pruning follow the original Godot game, adapted to Unreal character collision and the new botanical models.
+The Unreal garden opens beside a partly planted flower bed. Leave a flower for Jun, follow the path to the pond or make a border of your own. All 307 varieties are available from the first morning. [First visit and controls](#a-first-visit) · [Home and collection saves](Docs/StarterArea.md)
+
+[See the first morning, bed brush and branch previews](Previews/Home/README.md)
+
+![The home garden by the birdbath](Previews/Home/Arrival.jpg)
 
 [Compare nine trunk close-ups](Previews/Trunks/index.html) · [Watch the roots at ground level](Previews/Trunks/Roots.mp4) · [Tree construction](Docs/Arboretum.md#at-the-roots)
 
@@ -24,7 +28,7 @@ Open **Tab → Shop** for the original 41 designs plus the cedar chair. The firs
 
 [Compare the old and new pond and orchard](Previews/Grove/index.html) · [Plant register and original catalogue coverage](Docs/HomePlants.md) · [Walks, save migration and HUD controls](Docs/StarterArea.md)
 
-Choose **Tab → Seeds → Details → Guide me to this bed** for directions to any of the 307 varieties. **Tab → Settings → HUD** cycles three layouts. The original centre connects to The Beginning, Willow Water, Fern Hollow and Sunrise Terrace. Cedar Walk and Palm Walk extend beyond the old end fences. Each variety has three living specimens on a new save.
+In the collection garden, choose **Tab → Seeds → Details → Guide me to this bed** for directions to any of the 307 varieties. **Tab → Settings → HUD** cycles three layouts. The original centre connects to The Beginning, Willow Water, Fern Hollow and Sunrise Terrace. Cedar Walk and Palm Walk extend beyond the old end fences. Each variety has three living specimens on a new save.
 
 ![Willow Water in the playable garden](Previews/Grove/WillowWater.jpg)
 
@@ -93,24 +97,28 @@ After a successful twenty-view run, build the labelled JPEG sheets and local int
 
 ## A first visit
 
-`./garden.sh play` starts the new starter area. Begin with two cosmos in the sunny bed, water them, advance mornings with **G**, then gather with **5** and deliver through **Tab → Orders**. The game waits for your next morning; it does not grow while closed.
+Run `./garden.sh play` to go home. Click to plant the cosmos already in hand or choose any flower in **Tab → Seeds**. Water with **3**. Press **G** when you’re ready for morning, gather with **5** and choose **Tab → Orders** to share a bloom with Jun for 12 petals. The first watered flower blooms in one morning. The garden waits between visits. **J** hides or restores the suggestions.
+
+Use **9** to drag soil around a tree, extend the starter beds or make a clearing. **R** cycles soil, gravel and grass. **[ ]** adjust the brush diameter from 0.5 to 3 metres. **Z** reverses a whole stroke. Painting grass keeps your plants. Gravel avoids their roots. Plant directly on grass if you prefer.
+
+**Tab → Settings → Save and visit the collection** opens your original labelled garden. Use **Save and go home** to return. You can also launch directly into the collection with `./garden.sh play -ZendCollection`.
 
 | Control | Action |
 | --- | --- |
 | WASD / arrows, mouse | Walk and look. Shift sprints; Space jumps twice. |
 | Hold left Ctrl | Kneel and move slowly for close inspection. |
-| 1–9 | Walk, plant, water, prune, gather, move, remove/pack, rake, hoe. |
+| 1–9 | Walk, plant, water, prune, gather, move, remove/pack, rake, beds (hoe in the collection). |
 | Left mouse | Use the selected tool. Hold to plant, water, gather, rake or hoe. |
 | Tab / Escape | Garden book: seeds, shop, basket, guide, settings and stored plants. Escape cancels a placement first. |
 | [ / ] | Choose among 307 seeds or adjust pruning width. |
-| 4 then R | Toggle between broad pruning and a single highlighted shoot. Click to cut. Z undoes one action. |
+| 4 | Aim along a mature branch. Click to cut the gold section at the cross. Hold Alt to shorten. R switches to area pruning. |
 | V / N | Change camera view / toggle bare hands. Both choices are also in Settings. |
 | L | Target all layers/objects, groundcover, flowers or shrubs. |
 | 6, click twice | Select a plant or object and choose its new position. A moved pot keeps its living plant. |
 | Q / E | Rotate an object preview. E also opens the shop beside the potting bench. |
 | Right mouse | Cancel a purchase, transplant or move without spending or changing it. |
 | 7, click | Lift a plant or pack an object for its full purchase price; contained plants go into storage. |
-| R | Switch the hoe between raising and lowering the marked earth patch. |
+| R | Change surface with the bed brush, switch pruning mode or reverse the collection hoe. |
 | G / Z | Next morning / undo the last action or held stroke, up to 32 actions. |
 | B / F | Sit beside a bench or chair / shape an aimed maple bough. |
 | T / H | Toggle the torch / hide tools and HUD. |
@@ -119,7 +127,7 @@ Water reserves, stress, site and season determine maturity using the Godot care 
 
 Individual cuts work on all 307 mature varieties, including wild specimens. They shape the plant without harvesting it. Hold **Alt** in single-shoot mode to slide the cut along the selected axis. The gold section is removed. A second cut can shorten the remainder. Keep at least one shoot. Cuts persist on the mature form across saves and subsequent harvests.
 
-The starter writes `Saved/SaveGames/Starter.plot` and its `.bak` backup. It stores growth, care, inventory, furniture, terrain, upgrades, settings and player position. Invalid existing files are protected from overwrite; Settings can restore the previous valid save while retaining the replaced file. Godot saves are never opened. The earlier `InSeason.plot` remains available with `./garden.sh play -ZendLegacy`; its visual-study controls and accelerated growth are separate from the starter.
+Home uses `Saved/SaveGames/Home.plot`. The collection uses `Saved/SaveGames/Starter.plot`. Each file has its own `.bak` backup. Each stores growth, care, inventory, furniture, terrain, upgrades, settings and player position. Invalid existing files are protected from overwrite; Settings can restore the previous valid save while retaining the replaced file. Godot saves are never opened. The earlier `InSeason.plot` remains available with `./garden.sh play -ZendLegacy`; its visual-study controls and accelerated growth are separate from the starter.
 
 Run the full starter test with the explicit engine/GPU configuration:
 
@@ -174,10 +182,10 @@ The source meshes and photos are included. The launcher imports the workshop aft
 
 ## First desktop playtest
 
-1. Walk, sprint, double jump, kneel and use the ramp and steps. Check the bath and purchased furniture block movement.
+1. Plant at the opening, turn the hints off and on, water, advance a morning and share a flower with Jun.
 2. Grow two cosmos, prune and gather them, deliver Hazel's request, then undo and repeat. Try a different habitat and season.
 3. Buy, rotate and move a chair. Cancel a preview, pack it for a refund, and check the basket and petals.
 4. Plant a strawberry in the free pot. Move the pot, pack it and replant the stored plant. Check its care and growth survived.
-5. Rake a path, shape the earth patch and undo. Quit, reopen and verify your position and garden.
+5. Paint a winding path and a bed, undo, change gardens and return. Quit, reopen and verify your position and garden.
 6. Sit near the bath, shape a maple bough and watch the bird. Check rain, dusk, torch, audio and reduced motion.
 7. Run `./garden.sh play -ResX=2560 -ResY=1440 -ExecCmds="stat unit,stat gpu"` after shaders settle. Assess moving-camera growth blends and record frame times. The 60 FPS goal is not yet met garden-wide.

@@ -117,7 +117,7 @@ return float3(keep,glow,0.);
          Low=data(2),High=data(3),Aim=data(4),**packed))
     flag=node('VertexInterpolator',-140,2140)
     assert graph.connect_material_expressions(shoot,'',flag,'')
-    output(code(2340,'return step(0.,Mark.y)*float3(.26,.122,.018);',dict(Mark=flag)),'EMISSIVE_COLOR')
+    output(code(2340,'return step(0.,Mark.y)*float3(1.24,.38,.018);',dict(Mark=flag)),'EMISSIVE_COLOR')
     if not default:
         output(code(2480,'return step(0.,Mark.x);',dict(Mark=flag),True),'OPACITY_MASK')
 

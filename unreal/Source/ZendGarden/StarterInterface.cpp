@@ -80,6 +80,13 @@ void SStarterInterface::Construct(const FArguments& Args){
     Place->AddSlot().AutoHeight()[SNew(STextBlock).Font(Font(11)).ColorAndOpacity(Gold).Text(FText::FromString(TEXT("Z E N D   G A R D E N     /     I N   S E A S O N")))];
     Place->AddSlot().AutoHeight()[SNew(STextBlock).Font(Font(19)).ColorAndOpacity(Cream).Text_Lambda([this](){
         const auto At=P->GetActorLocation();
+        if(P->Garden.Current.Home){
+            for(const auto& O:P->Garden.Current.Props)if(O.Kind==15&&FVector::Dist2D(At,FVector(O.X,O.Y,0))<530)
+                return FText::FromString(TEXT("The lily pond"));
+            const int Tree=P->Garden.Nearest(At.X,At.Y,3,420);
+            if(Tree>=0&&P->Garden.Current.Plants[Tree].Kind==82)return FText::FromString(TEXT("Apple orchard"));
+            return FText::FromString(TEXT("Home garden"));
+        }
         return FText::FromString(UTF8_TO_TCHAR(District(At.X,At.Y)));
     })];
     Header->AddSlot().AutoWidth().VAlign(VAlign_Center)[Place];
@@ -103,10 +110,48 @@ void SStarterInterface::Construct(const FArguments& Args){
     Sidebar->AddSlot().AutoHeight().Padding(0,10)[Tabs];
     Sidebar->AddSlot().FillHeight(1)[SAssignNew(Page,SBox)];
     auto Notes=SNew(SVerticalBox);
-    Notes->AddSlot().AutoHeight()[SNew(STextBlock).Font(Font(11)).ColorAndOpacity(Gold).Text(FText::FromString(TEXT("H A Z E L ' S    B A S K E T")))];
+    Notes->AddSlot().AutoHeight()[SNew(STextBlock).Font(Font(11)).ColorAndOpacity(Gold).Text_Lambda([this](){
+        return FText::FromString(!P->Menu&&P->Precision?TEXT("S I N G L E    C U T"):
+            P->Garden.Current.Home?TEXT("G A R D E N    N O T E S"):TEXT("H A Z E L ' S    B A S K E T"));
+    })];
     Notes->AddSlot().AutoHeight().Padding(0,4,0,0)[SNew(STextBlock).Font(Font(14)).ColorAndOpacity(Cream).AutoWrapText(true).Text_Lambda([this](){
         auto& G=P->Garden;
         FString S=FString::Printf(TEXT("%d / %d   %s"),G.Current.Basket[G.OrderKind()],G.OrderCount(),*Title(G.OrderKind()));
+        const auto& W=G.Current.Walk;
+        if(G.Current.Home){
+            S.Empty();
+            const int Flower=G.PlantIndex(W.Flower);
+            if(W.Hints&&(!P->Precision||P->Menu)){
+                if(!W.Picked&&Flower<0)S=TEXT("A flower for Jun\n\nPress 2 and click the soil by the birdbath. Any flower will do. Tab opens the seed book.");
+                else if(!W.Picked){
+                    const auto& F=G.Current.Plants[Flower];
+                    const FVector D=FVector(F.X,F.Y,0)-P->GetActorLocation();
+                    const float Turn=FRotator::NormalizeAxis(D.Rotation().Yaw-P->GetControlRotation().Yaw);
+                    S=Title(F.Kind)+TEXT("\n");
+                    S+=G.Ready(F)?TEXT("Your first bloom is ready. Press 5 and click to gather it."):
+                       F.Water>0?TEXT("Your flower has a good drink. Press G for morning when you’re ready."):
+                       TEXT("Press 3 and water the marked flower with a click.");
+                    if(D.Size2D()>110)S+=FString::Printf(TEXT("\n\n%s   ·   %.1f m"),FMath::Abs(Turn)<16?TEXT("Ahead"):
+                        FMath::Abs(Turn)>155?TEXT("Behind you"):Turn>0?TEXT("To your right"):TEXT("To your left"),D.Size2D()/100.);
+                }else if(!W.Shared)S=TEXT("Jun would love a bloom.\nOpen Tab and choose Orders whenever you like.");
+                else if(!W.MadeBed)S=TEXT("Make a bed of your own.\nPress 9 and drag on the grass. Try curving around a tree.");
+                else if(!W.Filled)S=TEXT("What would grow beside it?\nChoose a seed in Tab and plant it in your new soil.");
+                else if(!W.Shaped)S=TEXT("Try the apple tree near the potting bench. Press 4 and aim along a branch to see the cut. Z brings it back.");
+                else if(!W.Decorated)S=TEXT("Find a place to rest. Tab opens the shop. Try a seat by the pond, or move the old bench with 6.");
+                else if(G.Current.Day>=3&&!G.Current.Upgrades[0])S=TEXT("Water a wider border in one pour. Find tool upgrades in the shop.");
+                else if(G.Current.Day%3==0)S=TEXT("Try the shade under the old trees for ferns, or plant irises beside the lily pond.");
+                else if(G.Current.Day%3==1)S=TEXT("B lets you sit near a bench. Try a quiet evening with dusk on in Settings.");
+                else S=TEXT("Take your time. Hazel has more requests under Orders.");
+                if(!P->Menu)S+=TEXT("\n\nJ   Hide hints");
+            }
+            if(P->Menu)S+=FString::Printf(TEXT("\n\n%d plants   ·   %d petals"),int(G.Current.Plants.size()),G.Current.Coins);
+        }
+        if(P->Precision&&!P->Menu){
+            if(P->MapleFork>=0)S=FString::Printf(TEXT("Maple bough %d\nClick to remove this bough."),P->MapleFork+1);
+            else if(!P->AimUID)S=P->NearbyTips.Num()?TEXT("The small rings mark tips. Aim at one to preview your cut."):
+                TEXT("Aim at a mature branch. Look for a gold mark before clicking.");
+            else S=P->AlongBranch?TEXT("Cut from the cross to the tip."):TEXT("Only the gold branch will go.");
+        }
         if(Destination>=0){
             const auto B=Exhibit(Destination);const FVector At=P->GetActorLocation();
             const FVector Offset(B.X-At.X,B.Y-At.Y,0);
@@ -114,21 +159,21 @@ void SStarterInterface::Construct(const FArguments& Args){
             const TCHAR* Turn=FMath::Abs(Angle)<12?TEXT("Ahead"):FMath::Abs(Angle)>150?TEXT("Turn around"):Angle>0?TEXT("Bear right"):TEXT("Bear left");
             S+=FString::Printf(TEXT("\n\n%03d    %s\n%s    /    %.1f m"),Destination+1,*Title(ExhibitKind(Destination)),Offset.Size2D()<340?TEXT("At the bed"):Turn,Offset.Size2D()/100.);
         }
-        if(P->Menu)S+=FString::Printf(TEXT("\n\n%d / %d planted\n%d labelled beds"),int(G.Current.Plants.size()),Garden::Capacity,ExhibitCount);
+        if(P->Menu&&!G.Current.Home)S+=FString::Printf(TEXT("\n\n%d / %d planted\n%d labelled beds"),int(G.Current.Plants.size()),Garden::Capacity,ExhibitCount);
         const int I=P->Reach&&!P->Menu?(P->AimUID?G.PlantIndex(P->AimUID):G.Nearest(P->Target.X,P->Target.Y,P->Layer)):-1;
-        if(I>=0){
+        if(I>=0&&P->MapleFork<0){
             const auto& F=G.Current.Plants[I];
             if(P->Tool==3&&P->Precision&&ShootCount(F))
-                S+=FString::Printf(TEXT("\n\nShoot %d of %d    ·    Keep %d%%"),P->AimShoot+1,ShootCount(F),P->AimKeep*100/255);
+                S+=FString::Printf(TEXT("\n\nBranch %d of %d    ·    Keep %d%%"),P->AimShoot+1,ShootCount(F),P->AimKeep*100/255);
             S+=FString::Printf(TEXT("\n\n%s\n%.0f%% grown   ·   %s\nWater %.1f   ·   Stress %.0f%%"),*Title(F.Kind),Fraction(F)*100,G.Ready(F)?TEXT("Ready"):TEXT("Growing"),F.Water,F.Stress*100);
         }
         return FText::FromString(S);
     })];
     Root->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,82,20,0)[SNew(SBox).WidthOverride(260)
-        .Visibility_Lambda([this](){return Style==2&&!P->Menu&&Destination<0&&!P->AimUID&&(!P->Reach||P->Garden.Nearest(P->Target.X,P->Target.Y,P->Layer)<0)?EVisibility::Collapsed:EVisibility::Visible;})[
+        .Visibility_Lambda([this](){return (Style==2||(P->Garden.Current.Home&&!P->Garden.Current.Walk.Hints))&&!P->Menu&&Destination<0&&!P->Precision&&(!P->Reach||P->Garden.Nearest(P->Target.X,P->Target.Y,P->Layer)<0)?EVisibility::Collapsed:EVisibility::Visible;})[
         SNew(SBorder).BorderImage(&Panel).Padding(FMargin(16,13))[Notes]]];
     auto Tray=SNew(SHorizontalBox);
-    const TCHAR* Tools[]={TEXT("Walk"),TEXT("Plant"),TEXT("Water"),TEXT("Prune"),TEXT("Gather"),TEXT("Move"),TEXT("Pack"),TEXT("Rake"),TEXT("Hoe")};
+    const TCHAR* Tools[]={TEXT("Walk"),TEXT("Plant"),TEXT("Water"),TEXT("Prune"),TEXT("Gather"),TEXT("Move"),TEXT("Pack"),TEXT("Rake"),P->Garden.Current.Home?TEXT("Beds"):TEXT("Hoe")};
     for(int I=0;I<9;++I){
         auto Cell=SNew(SVerticalBox);
         Cell->AddSlot().AutoHeight().HAlign(HAlign_Center)[SNew(STextBlock).Font(Font(11)).ColorAndOpacity(Gold).Text(FText::AsNumber(I+1))];
@@ -144,13 +189,18 @@ void SStarterInterface::Construct(const FArguments& Args){
         .Visibility_Lambda([this](){return P->Menu?EVisibility::Collapsed:EVisibility::Visible;})[
         SNew(SBorder).BorderImage(&Panel).Padding(5)[Tray]]];
     Root->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0,0,0,94)[SNew(SBox).MaxDesiredWidth(610)
-        .Visibility_Lambda([this](){return P->Menu||(Style!=0&&P->MessageTime<=0&&P->Tool!=3)?EVisibility::Collapsed:EVisibility::Visible;})[
+        .Visibility_Lambda([this](){return P->Menu||(Style!=0&&P->MessageTime<=0&&P->Tool!=3&&P->Tool!=8)?EVisibility::Collapsed:EVisibility::Visible;})[
         SNew(SBorder).BorderImage(&Panel).Padding(FMargin(16,8))[
         SNew(STextBlock).Font(Font(13)).ColorAndOpacity(Cream).WrapTextAt(570).Justification(ETextJustify::Center).Text_Lambda([this](){
-            return FText::FromString(P->MessageTime>0?P->Message:P->Tool==3?(P->Precision?
+            if(P->MapleFork>=0)return FText::FromString(TEXT("Click to trim the marked maple bough    ·    Z undo"));
+            if(P->Tool==8&&P->Garden.Current.Home&&P->MessageTime<=0){
+                const TCHAR* Surface=P->Finish==GroundPlan::Soil?TEXT("Soil"):P->Finish==GroundPlan::Gravel?TEXT("Gravel"):TEXT("Restore grass");
+                return FText::FromString(FString::Printf(TEXT("%s   ·   %.2f m    /    Drag    ·    R surface    ·    [ ] size    ·    Z undo"),Surface,P->BrushRadius*.02));
+            }
+            return FText::FromString(P->MessageTime>0&&!P->AimUID?P->Message:P->Tool==3?(P->Precision?
                 (P->AimUID?(P->AlongBranch?
                     FString::Printf(TEXT("Keep %d%%   ·   Click to cut gold   ·   Z undo"),P->AimKeep*100/255):
-                    FString::Printf(TEXT("Snip %d   ·   Alt to shorten   ·   R area"),P->AimShoot+1)):FString(TEXT("Aim at a mature shoot   ·   R area"))):
+                    FString::Printf(TEXT("Click to cut branch %d   ·   Alt to shorten   ·   R area"),P->AimShoot+1)):FString(TEXT("Aim at a mature shoot   ·   R area"))):
                 FString::Printf(TEXT("Pruning area  %.0f cm   ·   [ ] width   ·   R single shoot"),P->PruneWidth)):P->Tool==1?FString::Printf(TEXT("Plant    /    %s      [  ]   change seed"),*Title(P->Seed)):TEXT("Tab   Garden journal     ·     H   Hide interface"));
         })]]];
     ChildSlot[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)[SNew(SBox)
@@ -194,7 +244,7 @@ void SStarterInterface::Rebuild(){
     }
     auto Scroll=SNew(SScrollBox);Body->AddSlot().FillHeight(1)[Scroll];auto Add=[&](TSharedRef<SWidget> W){Scroll->AddSlot().Padding(2,6)[W];};auto& G=P->Garden;auto& S=G.Current;
     if(P->MenuPage==0){const int K=Detail;const auto& R=Profiles[K];Add(Button(TEXT("‹ All seeds"),TEXT("back")));Add(Photo(FString::Printf(TEXT("UI_Plant%d"),K),300,220));Add(Text(Title(K),22));
-        for(int I=0;I<ExhibitCount;++I)if(ExhibitKind(I)==K){const auto B=Exhibit(I);
+        for(int I=0;!S.Home&&I<ExhibitCount;++I)if(ExhibitKind(I)==K){const auto B=Exhibit(I);
             Add(Text(FString::Printf(TEXT("Bed %03d    /    %s"),I+1,UTF8_TO_TCHAR(District(B.X,B.Y))),15));
             Add(Button(Destination==I?TEXT("Stop directions"):TEXT("Guide me to this bed"),FString::Printf(TEXT("route%d"),I)));}
         Add(Text(FString::Printf(TEXT("%s\n%s · %d growing mornings\nMature height %.0f cm · %d bed spaces\n\nWater before each morning for faster growth. Pruning relieves stress; gathering lets plants regrow.\n\nWildlife: %s"),UTF8_TO_TCHAR(Zend::PlantCategories[K]),Sites[R.Condition],R.Days,R.Height*100,1<<R.Layer,UTF8_TO_TCHAR(Zend::PlantWildlife[K]))));Add(Button(TEXT("Plant this seed"),FString::Printf(TEXT("seed%d"),K)));return;}
@@ -219,9 +269,42 @@ void SStarterInterface::Rebuild(){
                 45+45*S.Upgrades[I]),FString::Printf(TEXT("upgrade%d"),I)));
         Add(Text(TEXT("First upgrade: day 3. Second: day 18.\nObjects cost petals when placed. Packing refunds their price.")));
     }
-    else if(P->MenuPage==2){Add(Text(TEXT("Hazel's request"),20));Add(Photo(FString::Printf(TEXT("UI_Plant%d"),G.OrderKind()),300,120));Add(Text(FString::Printf(TEXT("%d %s · %d petals reward"),G.OrderCount(),*Title(G.OrderKind()),G.OrderReward())));Add(Button(TEXT("Deliver basket"),TEXT("deliver")));Add(Text(TEXT("Your basket"),20));bool Any=false;for(int K=0;K<VarietyCount;++K)if(S.Basket[K]){Any=true;Add(Button(FString::Printf(TEXT("%s × %d\nSell spare +%d"),*Title(K),S.Basket[K],G.SaleValue(K)),FString::Printf(TEXT("sell%d"),K)));}if(!Any)Add(Text(TEXT("Gather mature plants with 5. Items for the current request are reserved when selling spares.")));}
-    else if(P->MenuPage==3){Add(Text(TEXT("A first visit"),22));Add(Text(TEXT("Plant two cosmos in the sunny bed. Water, advance mornings, gather and deliver to Hazel.\n\nFollow the gravel walks to all 307 beds. Cedar Walk and Palm Walk hold beds 226–307. Sunrise Terrace has flowers, grasses and cacti. The Beginning has shrubs, orchard trees and natives. Find fungi and ferns in Fern Hollow, and vegetables beside the pond in Willow Water. Seed details give each bed number.\n\nWASD / arrows: move\nMouse: look · Shift: sprint\nSpace: jump, then double jump\nCtrl: kneel · B: sit near a seat\n\n1–9 selects a tool. Click or hold to use it.\n[ / ] chooses seeds or pruning width. L changes target layer.\n4 equips pruners. R switches between an area cut and one highlighted shoot on a mature plant. Z undoes the last cut.\n\n6 moves a plant or object. Q / E rotates an object. Right mouse cancels.\n7 removes plants or packs objects. Stored potted plants remain alive.\n8 rakes paths. 9 shapes the earth practice patch; R lowers or raises.\nZ undoes your last action.\n\nG: next morning · T: torch\nF: prune an aimed maple bough\nH: hide interface · Tab: close menu\n\nThree cuts clear plants outside beds. Bed plants remain and recover. Wild plants can be gathered once per day.")));}
+    else if(P->MenuPage==2){
+        if(G.WelcomeOrder()){
+            Add(Text(TEXT("A flower for Jun"),22));
+            Add(Text(FString::Printf(TEXT("One %s for the kitchen table. There’s no hurry."),*Title(S.Walk.Kind))));
+            Add(Button(TEXT("Share a bloom    +12 petals"),TEXT("share")));
+        }
+        const int K=G.OrderKind(),Need=G.OrderCount();
+        Add(Text(TEXT("Hazel's request"),20));
+        Add(Photo(FString::Printf(TEXT("UI_Plant%d"),K),300,120));
+        Add(Text(FString::Printf(TEXT("%d / %d   %s   ·   %d petals"),S.Basket[K],Need,*Title(K),G.OrderReward())));
+        if(S.Basket[K]>=Need)Add(Button(TEXT("Deliver basket"),TEXT("deliver")));
+        else Add(Text(TEXT("Gather the remaining plants with 5 when they’re ready."),13));
+        Add(Text(TEXT("Your basket"),20));
+        bool Any=false;
+        for(int J=0;J<VarietyCount;++J)if(S.Basket[J]){
+            Any=true;
+            const auto Name=FString::Printf(TEXT("%s × %d"),*Title(J),S.Basket[J]);
+            if(S.Basket[J]<=G.Reserved(J))Add(Text(Name+TEXT("    ·    For a neighbour"),14));
+            else Add(Button(Name+FString::Printf(TEXT("\nSell spare +%d"),G.SaleValue(J)),FString::Printf(TEXT("sell%d"),J)));
+        }
+        if(!Any)Add(Text(TEXT("Your harvest will appear here.")));
+    }
+    else if(P->MenuPage==3){
+        Add(Text(TEXT("A first visit"),22));
+        if(S.Home){
+            Add(Text(TEXT("The garden is yours. Follow Jun’s notes or wander at your own pace. All seeds and tools are available from your first morning.")));
+            Add(Button(S.Walk.Hints?TEXT("J    /    Hide garden hints"):TEXT("J    /    Show garden hints"),TEXT("hints")));
+            Add(Text(TEXT("A flower for Jun"),19));
+            Add(Text(TEXT("Choose a flower under Seeds. Click to plant, then water with 3. Your first watered flower blooms the next morning (G). Gather it with 5 and share it under Orders. Nothing expires.")));
+            Add(Text(TEXT("Shape the garden"),19));
+            Add(Text(TEXT("9    Drag to make a bed or extend one. R cycles soil, gravel and grass. Use [ ] for a narrower or wider brush. Z undoes a whole stroke. Grass keeps existing plants alive.\n\nYou can plant straight into grass. Soil protects the roots from repeated area cuts. Leave gravel clear for walking. Try waterside plants near the pond and shade plants under the old trees.")));
+        }else Add(Text(TEXT("Plant two cosmos in the sunny bed. Water, advance mornings, gather and deliver to Hazel.\n\nFollow the gravel walks to all 307 beds. Cedar Walk and Palm Walk hold beds 226–307. Sunrise Terrace has flowers, grasses and cacti. The Beginning has shrubs, orchard trees and natives. Find fungi and ferns in Fern Hollow, and vegetables beside the pond in Willow Water. Seed details give each bed number.")));
+        Add(Text(TEXT("WASD / arrows: move\nMouse: look · Shift: sprint\nSpace: jump, then double jump\nCtrl: kneel · B: sit near a seat\n\n1–9 selects a tool. Click or hold to use it.\n[ / ] chooses seeds or pruning width. L changes target layer.\n4 selects one branch on a mature plant. Click to trim gold, or hold Alt to shorten at the cross. R switches to area pruning. Z undoes a cut.\n\n6 moves a plant or object. Q / E rotates an object. Right mouse cancels.\n7 removes plants or packs objects. Stored potted plants remain alive.\n8 rakes paths. In the collection garden, 9 shapes the practice patch and R changes direction.\nZ undoes your last action.\n\nG: next morning · T: torch\nF: prune an aimed maple bough\nH: hide interface · Tab: close menu\n\nThree cuts clear plants outside beds. Bed plants remain and recover. Wild plants can be gathered once per day.")));}
     else if(P->MenuPage==4){Add(Text(TEXT("Garden settings"),22));
+        Add(Button(S.Home?TEXT("Save and visit the collection"):TEXT("Save and go home"),TEXT("garden")));
+        Add(Text(TEXT("Home and the labelled collection keep separate saves."),12));
         Add(Button(S.ThirdPerson?TEXT("V    /    Third person"):TEXT("V    /    First person"),TEXT("view")));
         Add(Button(S.Bare?TEXT("N    /    Bare hands"):TEXT("N    /    Gardening gloves"),TEXT("hands")));
         Add(Button(Style==0?TEXT("HUD    /    Field journal"):Style==1?TEXT("HUD    /    Compact"):TEXT("HUD    /    Focus"),TEXT("layout")));
