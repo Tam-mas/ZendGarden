@@ -1,5 +1,6 @@
 #include "StarterCharacter.h"
 #include "Furniture.h"
+#include "Botany.h"
 #include "StarterFile.h"
 #include "GardenMode.h"
 #include "Camera/CameraComponent.h"
@@ -53,7 +54,10 @@ AStarterCharacter::Batch* AStarterCharacter::GetBatch(const FString& Key,const F
     auto* Mesh=LoadObject<UStaticMesh>(nullptr,*Path);
     if(!Mesh){UE_LOG(LogTemp,Error,TEXT("Starter missing %s"),*Path);return nullptr;}
     auto* B=NewObject<Batch>(WorldActor);WorldActor->AddInstanceComponent(B);B->SetupAttachment(WorldActor->GetRootComponent());B->SetMobility(EComponentMobility::Movable);
-    if(Key.StartsWith(TEXT("Plant:"))){B->SetWorldPositionOffsetDisableDistance(2600);B->SetCullDistances(0,16000);}
+    if(Key.StartsWith(TEXT("Plant:"))){
+        B->SetNumCustomDataFloats(2);
+        B->SetWorldPositionOffsetDisableDistance(1700);
+    }
     B->SetStaticMesh(Mesh);B->SetCollisionEnabled(ECollisionEnabled::NoCollision);B->SetCanEverAffectNavigation(false);B->InstancingRandomSeed=81;B->RegisterComponent();
     if(!Material.IsEmpty()) {
         auto* M=LoadObject<UMaterialInterface>(nullptr,*(TEXT("/Game/InSeason/M_")+Material+TEXT(".M_")+Material));
@@ -141,8 +145,38 @@ void AStarterCharacter::BuildWorld() {
     for(int I=0;I<3;++I){Cube(TEXT("WalkStep"),FVector(-410+I*85,650,5+I*5),FVector(85,150,10+I*10),TEXT("Slate"));Box(FVector(-410+I*85,650,5+I*5),FVector(42.5,75,5+I*5));}
     Label(TEXT("WALK / SPRINT / DOUBLE JUMP"),FVector(-790,650,70),16);
     for(int I=0;I<16;++I)TerrainColliders.Add(Box(FVector(487.5+(I%4)*75,-562.5+(I/4)*75,-5),FVector(37.5,37.5,5)));
-    for(int K=0;K<Zend::PlantCount;++K)for(const TCHAR* Stage:{TEXT("Young"),TEXT("Developing"),TEXT("")}){const FString Base=TEXT("Plant:")+FString(UTF8_TO_TCHAR(Zend::PlantKeys[K]))+Stage;GetBatch(Base+TEXT("Leaf"));if(Zend::PlantHasStem[K])GetBatch(Base+TEXT("Stem"));}
+    PreparePlants();
     GetBatch(TEXT("Wet"));GetBatch(TEXT("Marker:Cube"),TEXT("Oak"));GetBatch(TEXT("Raked:Cube"),TEXT("Soil"));GetBatch(TEXT("Grooves:Cube"),TEXT("Soil"));GetBatch(TEXT("Earth:Cube"),TEXT("Soil"));
+}
+void AStarterCharacter::PreparePlants() {
+    Zend::Botany::FSurfaces Plants;
+    FormKeys.SetNum(Zend::PlantCount*3);
+    for(int K=0;K<Zend::PlantCount;++K){
+        const float H=Profiles[K].Height;
+        const int Range=H<.5f?2600:H<1.5f?4200:15000;
+        for(int S=0;S<3;++S){
+            const FString Form=Zend::Botany::Form(K,S);
+            for(const FString& Organ:Zend::Botany::Parts(K)){
+                const FString Key=TEXT("Plant:")+Form+Organ;
+                auto* B=GetBatch(Key);
+                if(!B)continue;
+                FormKeys[K*3+S].Add(Key);
+                const bool Bark=Organ==TEXT("Stem");
+                if(Organ==TEXT("Floret")){
+                    B->SetCastShadow(false); // The light flower cores retain the shadow.
+                    B->SetCullDistances(0,900);
+                }else if(Organ.StartsWith(TEXT("Peel"))){
+                    const bool Far=Organ==TEXT("PeelFar");
+                    B->InstanceMinDrawDistance=Far?1100:0;
+                    B->SetCullDistances(0,Far?4800:1100);
+                    B->SetCastShadow(!Far);
+                }else{
+                    B->SetCullDistances(0,Range);
+                    if(auto* Surface=Plants.Create(this,K,S,Bark))B->SetMaterial(0,Surface);
+                }
+            }
+        }
+    }
 }
 void AStarterCharacter::FilterSpeckles(bool Enabled) {
     auto& Passes=Eye->PostProcessSettings.WeightedBlendables.Array;
@@ -170,31 +204,61 @@ float AStarterCharacter::PlantZ(const Plant& P) const {
     const int O=Garden.ObjectIndex(P.Container);return O>=0?Objects[Garden.Current.Props[O].Kind].Height-6:Garden.Height(P.X,P.Y)+.5f;
 }
 void AStarterCharacter::RenderPlants() {
-    TMap<FString,TArray<FTransform>> Poses;
+    struct FPlantInstances { TArray<FTransform> Poses; TArray<float> Values; };
+    TMap<FString,FPlantInstances> Groups;
     auto* Markers=GetBatch(TEXT("Marker:Cube"),TEXT("Oak"));Markers->ClearInstances();
     for(int I=0;I<int(Garden.Current.Plants.size());++I) {
         const auto& P=Garden.Current.Plants[I];if(P.Wild && P.Cuts>=3)continue;
         const float F=I<int(Growth.Shown.size())?Growth.Shown[I]:Fraction(P),Scale=(.12f+.88f*F)*(1-std::min(2,P.Cuts)*.2f);
-        const float Fit=Garden.Fit(P.Kind,P.X,P.Y,P.Container,P.UID);
+        const float Fit=VisualFit[I];
         const float Width=Fit*(1-P.Pruned*(Profiles[P.Kind].Layer>=2?.20f:.07f)),Height=(SolidCrop(P.Kind)?Fit:1.f)*(1-P.Pruned*.30f);
         const auto W=Growth.Weights(I);
-        const FString Base=UTF8_TO_TCHAR(Zend::PlantKeys[P.Kind]);
-        for(int S=0;S<3;++S)if(W[S]>.00001f)for(int Part=0;Part<(Zend::PlantHasStem[P.Kind]?2:1);++Part){const FString Key=TEXT("Plant:")+Base+(S==0?TEXT("Young"):S==1?TEXT("Developing"):TEXT(""))+(Part?TEXT("Stem"):TEXT("Leaf"));Poses.FindOrAdd(Key).Emplace(FRotator(0,P.UID*137.5f,0),FVector(P.X,P.Y,PlantZ(P)),FVector(Scale*Width,Scale*Width,Scale*Height)*Zend::GrowthMotion::FormScale(W[S]));}
+        const float HabitSeed=FMath::Frac(P.UID*.61803398875);
+        for(int S=0;S<3;++S)if(W[S]>.00001f){
+            const float Size=Scale*Zend::GrowthMotion::FormScale(W[S]);
+            const FTransform Pose(FRotator(0,P.UID*137.5f,0),FVector(P.X,P.Y,PlantZ(P)),FVector(Width,Width,Height)*Size);
+            for(const FString& Key:FormKeys[P.Kind*3+S]){
+                auto& Group=Groups.FindOrAdd(Key);
+                Group.Poses.Add(Pose);
+                Group.Values.Add(HabitSeed);
+                Group.Values.Add(Size);
+            }
+        }
         if(F<.52f && !P.Wild)Markers->AddInstance(FTransform(FRotator(0,0,-8),FVector(P.X-10,P.Y,PlantZ(P)+6),FVector(.02,.035,.12)));
     }
     for(auto& Pair:Batches)if(Pair.Key.StartsWith(TEXT("Plant:"))){
         auto* B=Pair.Value;
-        auto& V=Poses.FindOrAdd(Pair.Key);
-        if(B->GetInstanceCount()!=V.Num()){
+        auto* Group=Groups.Find(Pair.Key);
+        if(!Group){if(B->GetInstanceCount())B->ClearInstances();continue;}
+        auto& V=Group->Poses;
+        bool Changed=B->GetInstanceCount()!=V.Num();
+        if(Changed){
             B->ClearInstances();
-            if(V.Num())B->AddInstances(V,false,false,false);
-        }else if(V.Num())B->BatchUpdateInstancesTransforms(0,V,false,true,false);
+            B->AddInstances(V,false,false,false);
+        }else{
+            for(int I=0;I<V.Num();++I){
+                FTransform Old;
+                B->GetInstanceTransform(I,Old);
+                if(!V[I].Equals(Old,.00001)){
+                    B->BatchUpdateInstancesTransforms(0,V,false,true,false);
+                    break;
+                }
+            }
+        }
+        if(Changed||B->PerInstanceSMCustomData!=Group->Values){
+            for(int J=0;J<Group->Values.Num();++J)
+                B->SetCustomDataValue(J/2,J%2,Group->Values[J],J+1==Group->Values.Num());
+        }
     }
 }
 void AStarterCharacter::Sync(bool Animate) {
     std::vector<Zend::Flower> Display;std::vector<int> IDs;
     for(const auto& P:Garden.Current.Plants){Display.push_back({P.X,P.Y,P.Kind,Fraction(P),P.Water>0});IDs.push_back(P.UID);}
     if(!Animate||IDs!=VisualIDs||Garden.Current.ReducedMotion)Growth.Snap(Display);else Growth.Begin(Display);
+    // Clearance uses the mature crown, independent of the interpolated growth stage.
+    VisualFit.Reset();
+    for(const auto& P:Garden.Current.Plants)
+        VisualFit.Add(Garden.Fit(P.Kind,P.X,P.Y,P.Container,P.UID));
     VisualIDs=IDs;RenderPlants();
     Environment->DressLawn(Garden);
     for(auto* C:PropColliders)C->DestroyComponent();PropColliders.Reset();for(auto* L:PropLights)L->DestroyComponent();PropLights.Reset();

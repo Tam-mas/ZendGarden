@@ -47,8 +47,8 @@ case "$mode" in
     fi
     echo "Desktop run: $report"
     exit "$result" ;;
-  build|import|play|editor|smoke|capture|motion|detail-test|furniture-test|grove-test|journal-test|starter-test) ;;
-  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|detail-test|furniture-test|grove-test|journal-test|starter-test]' >&2; exit 2 ;;
+  build|import|play|editor|smoke|capture|motion|botany-test|detail-test|furniture-test|grove-test|journal-test|starter-test) ;;
+  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|botany-test|detail-test|furniture-test|grove-test|journal-test|starter-test]' >&2; exit 2 ;;
 esac
 
 UE_ROOT=$(python3 Tools/engine.py)
@@ -106,10 +106,25 @@ if [[ $mode == import || ! -s Saved/workshop.sha256 || $(cat Saved/workshop.sha2
   python3 Tests/check_art.py --workshop-imported
   echo "$workshop_key" > Saved/workshop.sha256
 fi
+botany=Content/Python/import_botany.py
+botany_key=$(sha256sum "$botany" Content/Garden/botany.json Authoring/SourceArt/*Floret.zmesh Authoring/SourceArt/*Peel*.zmesh Source/ZendGarden/ZendAssets.cpp)
+if [[ $mode == import || ! -s Saved/botany.sha256 || $(cat Saved/botany.sha256) != "$botany_key" ]] ||
+   ! python3 Tests/check_art.py --botany-imported; then
+  "$editor" "$project" -run=pythonscript "-script=$here/$botany" \
+    -unattended -nop4 -nosplash -AllowCommandletRendering -vulkan -stdout -FullStdOutLogOutput
+  python3 Tests/check_art.py --botany-imported
+  echo "$botany_key" > Saved/botany.sha256
+fi
 case "$mode" in
   import) exit 0 ;;
   editor) exec "$editor" "$project" "$@" ;;
   play) exec "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 "$@" ;;
+  botany-test)
+    report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
+    echo "Botany review $report"
+    timeout 6m "$editor" "$project" -game -windowed -ResX=1920 -ResY=1080 -vulkan -unattended -nosplash \
+      -ZendStarterTest -ZendBotanyCheck "-ModelContextProtocolPort=${GARDEN_TEST_PORT:-8012}" '-ExecCmds=r.ScreenPercentage 100,r.VSync 0,t.MaxFPS 0' "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
+    python3 Tests/check_botany.py "$report" ;;
   detail-test)
     report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
     echo "Detail review $report"

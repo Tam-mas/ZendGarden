@@ -83,9 +83,12 @@ private:
 
     Zend::Garden Garden;
     TMap<FString,Batch*> Beds;
-    TMap<FString,UMaterialInstanceDynamic*> Surfaces;
+    // Study objects can be destroyed while later sky changes still visit their materials.
+    UPROPERTY(Transient)
+    TMap<FString,TObjectPtr<UMaterialInstanceDynamic>> Surfaces;
     TArray<Batch*> Plantings;
     TMap<FString,TArray<FTransform>> GroundCover;
+    TArray<FVector4> LawnMask;
     TArray<FVector> Perches;
     TArray<FString> Forks;
     TArray<UPointLightComponent*> Lamps;

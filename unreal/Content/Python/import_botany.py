@@ -1,0 +1,204 @@
+"""Shared two-sided leaf, petal, stem and species-specific peel materials."""
+import hashlib
+import json
+from pathlib import Path
+import unreal as u
+
+root = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))
+target = '/Game/InSeason'
+art = root/'Authoring/SourceArt'
+editor = u.EditorAssetLibrary
+graph = u.MaterialEditingLibrary
+wind = editor.load_asset(target+'/GardenWind')
+catalogue = json.loads((root/'Content/Garden/botany.json').read_text())
+cache = root/'Saved/botany-cache.json'
+last = json.loads(cache.read_text()) if cache.exists() else {}
+built = {}
+
+
+def surface(key,default=None):
+    name = 'M_'+key
+    path = target+'/'+name
+    if editor.does_asset_exist(path):
+        mat = editor.load_asset(path)
+        graph.delete_all_material_expressions(mat)
+    else:
+        mat = u.AssetToolsHelpers.get_asset_tools().create_asset(name,target,u.Material,u.MaterialFactoryNew())
+    graph.set_base_material_usage(mat,u.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES,True)
+    leaf = key=='LivingLeaf'
+    flower = key=='Silk'
+    fruit = key.endswith('Skin')
+    mat.set_editor_property('two_sided',leaf or flower)
+    mat.set_editor_property('blend_mode',u.BlendMode.BLEND_MASKED if default else u.BlendMode.BLEND_OPAQUE)
+    if leaf or flower:
+        mat.set_editor_property('shading_model',u.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+
+    def node(kind,x,y,**options):
+        expr = graph.create_material_expression(mat,getattr(u,'MaterialExpression'+kind),x,y)
+        for k,v in options.items():
+            expr.set_editor_property(k,v)
+        return expr
+
+    def output(expr,prop,channel=''):
+        assert graph.connect_material_property(expr,channel,getattr(u.MaterialProperty,'MP_'+prop)),prop
+
+    def code(y,text,values,scalar=False):
+        inputs = []
+        for k in values:
+            pin = u.CustomInput()
+            pin.set_editor_property('input_name',k)
+            inputs.append(pin)
+        kind = u.CustomMaterialOutputType
+        expr = node('Custom',-460,y,code=text,inputs=inputs,output_type=kind.CMOT_FLOAT1 if scalar else kind.CMOT_FLOAT3)
+        for k,v in values.items():
+            source,pin = v if isinstance(v,tuple) else (v,'')
+            assert graph.connect_material_expressions(source,pin,expr,k),k
+        return expr
+
+    vc = node('VertexColor',-1700,-400)
+    uv = node('TextureCoordinate',-1600,-730)
+    local = node('PreSkinnedPosition',-1190,910)
+    pos = node('WorldPosition',-1200,620)
+    clock = node('CollectionParameter',-1200,1220,collection=wind,parameter_name='Clock')
+    enabled = node('CollectionParameter',-1200,1370,collection=wind,parameter_name='Enabled')
+    seed = node('PerInstanceCustomData',-1200,1530,data_index=0)
+    size = node('PerInstanceCustomData',-1200,1620,data_index=1)
+    strength = node('ScalarParameter',-1250,1680,parameter_name='Motion',default_value=12.)
+    flutter = node('ScalarParameter',-1250,1800,parameter_name='Flutter',default_value=.23 if leaf else 0.)
+    # A stable habit per plant, shared by the wood, foliage, blossom and peel.
+    # The broad displacement is smooth across a branch junction. Leaves have
+    # a second short-period vibration which tapers out at the stem end.
+    output(code(880,"""
+float h = max(0,L.z);
+float r = length(L.xy);
+float angle = Id*6.283185;
+float2 dir = float2(cos(angle),sin(angle));
+float envelope = saturate(h*.047)*saturate(r*.048);
+float arc = dot(dir,L.xy)*.029 + h*.023 + angle;
+float2 habit = dir*(sin(arc)*.035*h+.051*r*cos(arc*.69));
+float3 offset = float3(habit,.075*r*sin(arc+1.04))*envelope;
+offset *= min(1.,5.5/max(.001,length(offset)))*step(.00001,Id)*saturate(Strength);
+float t = fmod(max(0,Clock-dot(P.xy,float2(.0014,.0006))),29);
+float gust = smoothstep(7,8.65,t)*(1-smoothstep(11.1,14.4,t));
+float surge = .62+.32*cos((t-9)*3.06)+.06*sin(t*8+dot(P.xy,float2(.02,-.01)));
+float lean = (gust*surge-.19*smoothstep(12,13,t)*(1-smoothstep(13,15,t)))*Enabled*Pin;
+float ripple = Flutter*Enabled*Pin*(.27+gust)*sin(Clock*8.4+L.y*.12+angle+L.z*.08)*saturate(UV.y*2.);
+return (Id>0?saturate(Size):1.)*(offset + float3(.3*ripple,ripple,.82*ripple) + Strength*float3(lean,(.35+.16*sin(t*2+P.x*.003))*lean,-.18*lean*lean));
+""",dict(L=local,P=pos,Clock=clock,Enabled=enabled,Id=seed,Size=size,Pin=(vc,'A'),Strength=strength,Flutter=flutter,UV=uv)),'WORLD_POSITION_OFFSET')
+
+    if default:
+        def texture(suffix,sampler,y):
+            return node('TextureSampleParameter2D',-1610,y,parameter_name=suffix,
+                        texture=editor.load_asset(target+'/'+default+suffix),sampler_type=sampler)
+        albedo = texture('Color',u.MaterialSamplerType.SAMPLERTYPE_COLOR,-130)
+        bump = texture('Normal',u.MaterialSamplerType.SAMPLERTYPE_NORMAL,230)
+        if leaf:
+            broad = node('ScalarParameter',-1150,-1410,parameter_name='Broad',default_value=0.)
+            tomato = node('ScalarParameter',-1150,-1860,parameter_name='Tomato',default_value=0.)
+            heads = node('ScalarParameter',-1150,-1540,parameter_name='Heads',default_value=0.)
+            # Atlas quadrants contain a single broad blade only on woody species.
+            # Preserve narrow grasses, fruit, flower sprites and fern silhouettes.
+            anatomy = code(-1030,"""
+float2 q = frac(UV*2.);
+float x = abs(q.x-.5);
+float y = q.y+.027*sin(6.283*q.y);
+float rib = exp(-x*149.);
+float s = (y-1.11*x+.48*x*x)*9.;
+float side = exp(-abs(frac(s)-.5)*22.)*saturate(1.2-x*2.4);
+float minor = exp(-abs(frac(s*3.+.24*x)-.5)*16.)*.29;
+float mask = Broad*(1-step(.5,UV.y))*saturate(3.-length(fwidth(UV))*142.);
+return float3(mask*(rib+.69*side+minor),mask*(q.x-.5),mask);
+""",dict(UV=uv,Broad=broad))
+            output(code(-740,"""
+
+float factor = Heads*(1-step(.5,UV.x))*step(.5,UV.y);
+return Cut*(1.-factor*(1.-smoothstep(620.,845.,Range)));
+""",dict(Cut=(albedo,'A'),UV=uv,Heads=heads,Range=node('PixelDepth',-1150,-1700)),True),'OPACITY_MASK')
+            out = code(-390,"""
+float3 c = max(.0001,Paint*LeafMap);
+float green = saturate(8.*(c.g-max(c.r,c.b)*.86));
+float3 blade = pow(c,1.24)*float3(.62,.74,.54);
+blade *= .92+.16*Noise;
+blade += Vein.r*float3(.041,.054,.009);
+float3 petal = pow(c,1.29)*float3(.76,.698,.782);
+float skin = Tomato*step(.75,UV.x)*step(.75,UV.y)*saturate(10.*(Paint.r-Paint.g));
+float3 fruit = pow(max(Paint,.001),1.41)*float3(.357,.211,.124);
+fruit *= .84+.16*sin(UV.y*19.+2.)+.023*cos(UV.x*297.);
+float3 colour = lerp(petal,blade,green);
+return lerp(colour*lerp(.56,1.,Broad),fruit,skin);
+""",dict(Paint=vc,LeafMap=albedo,Vein=anatomy,UV=uv,Tomato=tomato,Broad=broad,Noise=node('PerInstanceRandom',-1140,-835)))
+            output(out,'BASE_COLOR')
+            output(code(38,"""
+float3 n = float3(Bump.xy*.74,1.);
+n.x += Vein.g*.29+sign(Vein.g)*Vein.r*.104;
+n.y += Vein.r*.101;
+return normalize(n);
+""",dict(Bump=bump,Vein=anatomy)),'NORMAL')
+            output(code(252,"return BaseRGB*float3(.42,.61,.33)*(1.-.49*saturate(Vein.r))*(1.-.98*Tomato*step(.75,UV.x)*step(.75,UV.y));",
+                        dict(BaseRGB=out,Vein=anatomy,Tomato=tomato,UV=uv)),'SUBSURFACE_COLOR')
+            output(code(437,"return .573+.21*Vein.r+.13*(1.-Vein.b)-.356*Tomato*step(.75,UV.x)*step(.75,UV.y);",dict(Vein=anatomy,Tomato=tomato,UV=uv),True),'ROUGHNESS')
+        else:
+            output(code(-90,"return Paint*Bark;",dict(Paint=vc,Bark=albedo)),'BASE_COLOR')
+            output(albedo,'OPACITY_MASK','A')
+            output(bump,'NORMAL')
+            output(node('Constant',-350,225,r=.78),'ROUGHNESS')
+    elif flower:
+        out = code(-140,"""
+float vein = abs(sin((UV.x-.5)*21.+1.3*sin(UV.y*3.14)));
+float blue = saturate((Petal.b-Petal.r)*4.);
+float3 pigment = lerp(Petal,Petal*float3(.51,.72,1.22),blue);
+return pigment*(.29+.16*UV.y+.046*vein);
+""",dict(Petal=vc,UV=uv))
+        output(out,'BASE_COLOR')
+        output(code(120,"return Petal*.34;",dict(Petal=out)),'SUBSURFACE_COLOR')
+        output(node('Constant',-380,310,r=.47),'ROUGHNESS')
+    elif fruit:
+        # UV wraps exactly once. Periodic peel noise has no meridian seam.
+        skin = {'Apple':(.295,.19,(.72,.19,.138)),'Lemon':(.492,.55,(.96,.76,.156)),
+                'Pear':(.601,.285,(.59,.66,.225))}[key[:-4]]
+        rough,pits,rgb = skin
+        texture_data = code(-580,"""
+float2 p=(UV-.764)/.222;
+float a=6.2831853*p.x;
+float2 g=float2(p.x*117.,p.y*63.);
+float2 cell=floor(g);
+cell.x=fmod(cell.x+117.,117.);
+float n=frac(sin(dot(cell,float2(42.13,17.72)))*5364.);
+float2 f=frac(g)-.5;
+float pore=exp(-dot(f,f)*19.)*n;
+float spot=smoothstep(.941,.988,n)*(1.-smoothstep(.01,.76,length(f)));
+float blush=.5+.26*sin(a*3.+p.y*3.)+.11*sin(a*11.+p.y*5.)+.064*sin(a*35.);
+return float3(blush,pore,spot);
+""",dict(UV=uv))
+        pigment = node('Constant3Vector',-1150,-285,constant=u.LinearColor(*rgb,1))
+        weight = node('Constant',-1205,440,r=pits)
+        base = """float3 c = pow(max(.0001,Paint),1.18)*Tone*(.94+.23*N.x-.15*N.y);
+"""
+        if key=='AppleSkin':
+            base += 'return lerp(c,float3(.66,.35,.077),.103*N.z+.126*smoothstep(.761,.935,N.x));'
+        elif key=='PearSkin':
+            base += 'return lerp(c,float3(.16,.06,.009),.69*N.z+.31*smoothstep(.78,.995,N.x));'
+        else:
+            base += 'return c*(1.-.23*N.y)+.032*N.z;'
+        output(code(-196,base,dict(Paint=vc,Tone=pigment,N=texture_data)),'BASE_COLOR')
+        output(code(55,'return normalize(float3((frac((UV-.764)/.222*float2(117,63))-.5)*N.y*Depth*2.,1.));',
+                    dict(UV=uv,N=texture_data,Depth=weight)),'NORMAL')
+        output(code(347,'return R+.109*N.y+.13*N.z;',dict(R=node('Constant',-1145,250,r=rough),N=texture_data),True),'ROUGHNESS')
+    graph.recompile_material(mat)
+    assert editor.save_loaded_asset(mat,False)
+    return mat
+
+
+materials = {k:surface(k) for k in ['Silk','LemonSkin','AppleSkin','PearSkin']}
+surface('LivingLeaf','HydrangeaLeaf')
+surface('LivingWood','AppleStem')
+builder = (root/'Source/ZendGarden/ZendAssets.cpp').read_bytes()
+for key,material in catalogue.items():
+    digest = hashlib.sha256((art/(key+'.zmesh')).read_bytes()+material.encode()+builder).hexdigest()
+    built[key] = digest
+    if last.get(key)==digest and editor.does_asset_exist(target+'/SM_'+key):
+        continue
+    mesh = u.ZendAssets.import_garden_mesh(key,materials[material])
+    assert mesh and editor.save_loaded_asset(mesh,False),key
+cache.write_text(json.dumps(built))
+u.log('Living botany imported')

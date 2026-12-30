@@ -21,7 +21,10 @@ def spread(forms):
     radii=np.zeros(4)
     tree=forms['stages'][2]['recipe']['species'] in tree_species
     for form,scale in zip(forms['stages'],(.56,.868,1.)):
-        for key in ([form['key'],form['stem_key']] if tree else [form['key']]):
+        groups=[form['key']]
+        if tree:groups.append(form['stem_key'])
+        if 'organDetail' in form:groups.append(form['organDetail']['layer'])
+        for key in groups:
             raw=zlib.decompress((root/'Authoring/SourceArt'/(key+'.zmesh')).read_bytes()[4:])
             n=struct.unpack_from('<I',raw)[0]
             xyz=np.frombuffer(raw,dtype='<f4',count=n*11,offset=8).reshape(n,11)[:,:3].astype(float)

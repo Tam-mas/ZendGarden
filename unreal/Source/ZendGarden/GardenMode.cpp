@@ -1,5 +1,6 @@
 #include "GardenMode.h"
 #include "Furniture.h"
+#include "Botany.h"
 #include "StarterCharacter.h"
 #include "PlotFile.h"
 #include "Camera/CameraComponent.h"
@@ -90,7 +91,17 @@ ASeasonPawn::Batch* ASeasonPawn::MakeBatch(const FString& Key)
         B->SetCastShadow(false);
         B->SetCullDistances(0,1800);
     }
+    if(Key.StartsWith(TEXT("Understory"))){
+        B->SetCastShadow(false);
+        B->SetCullDistances(0,680);
+    }
+    if(Key.StartsWith(TEXT("Thicket"))){
+        B->InstanceMinDrawDistance=2600;
+        B->SetCastShadow(false);
+        B->SetWorldPositionOffsetDisableDistance(2500);
+    }
     if(Key.StartsWith(TEXT("Distant"))){
+        B->SetCullDistances(0,2600);
         // These fixed background stands need no per-frame shadow rebuild for canopy flutter.
         // Keep nearby plant shadows fully animated; stop distant canopy WPO beyond 25 metres.
         B->ShadowCacheInvalidationBehavior=EShadowCacheInvalidationBehavior::Rigid;
@@ -138,6 +149,8 @@ bool ASeasonPawn::Build()
             if(Key.StartsWith(TEXT("Slate")) && (FMath::Abs(At.X)>980||FMath::Abs(At.Y)>980) && Row[4]->AsNumber()>.8)continue;
             const bool GroundPlant=Key==TEXT("Needle") || Key==TEXT("GrassLeaf") || Key==TEXT("FernLeaf") || Key==TEXT("DaisyLeaf") || Key==TEXT("CosmosLeaf") || Key==TEXT("LavenderLeaf");
             if(GroundPlant){
+                Beds[Key]->SetCullDistances(0,Key==TEXT("GrassLeaf")?1750:2450);
+                Beds[Key]->SetWorldPositionOffsetDisableDistance(1400);
                 if(!Zend::Starter::WorkArea(At.X,At.Y)&&Zend::Starter::StaticClear(At.X,At.Y,22))
                     GroundCover.FindOrAdd(Key).Emplace(FRotator(0,-Row[5]->AsNumber(),0),At,FVector(Row[4]->AsNumber()));
                 continue;
@@ -229,6 +242,12 @@ bool ASeasonPawn::Build()
             GroundCover.FindOrAdd(FString::Printf(TEXT("Sward%d"),Index)).Emplace(FRotator(0,Yaw,0),FVector(X,Y,Z),FVector(Size,Size,Size*(.65f+.53f*Lush)));
         }
     }
+    // Swap the full tessellation for a decimated stand on the same roots.
+    for(int K=0;K<3;++K)for(const TCHAR* PartName:{TEXT("Bark"),TEXT("Leaf")}){
+        const FString Suffix=FString::FromInt(K)+PartName;
+        auto Trees=Groups.FindRef(TEXT("Distant")+Suffix);
+        Groups.Add(TEXT("Thicket")+Suffix,MoveTemp(Trees));
+    }
     for (auto& G:Groups) Beds[G.Key]->AddInstances(G.Value,false,true,false);
     if (!Groups.Contains(TEXT("MapleBark"))) return false;
     for (const auto& Value:Layout->GetArrayField(TEXT("forks")))
@@ -240,14 +259,27 @@ bool ASeasonPawn::Build()
         Forks.Add(ID);
         Perches.Add(Groups[TEXT("MapleBark")][0].TransformPosition(Position(Row))+FVector(0,0,3));
     }
-    if(!EnvironmentOnly)for (const char* Key:Zend::PlantKeys)
-    {
-        for (const TCHAR* Stage:{TEXT("Young"),TEXT("Developing"),TEXT("")})
-        {
-            const FString MeshKey=FString(UTF8_TO_TCHAR(Key))+Stage+TEXT("Leaf");
-            Batch* Plants=MakeBatch(MeshKey);
-            if (!Plants) return false;
+    if(!EnvironmentOnly){
+        Zend::Botany::FSurfaces Materials;
+        for(int K=0;K<Zend::PlantCount;++K)for(int Stage=0;Stage<3;++Stage){
+            const FString Form=Zend::Botany::Form(K,Stage);
+            auto* Plants=MakeBatch(Form+TEXT("Leaf"));
+            auto* Surface=Materials.Create(this,K,Stage,false);
+            if(!Plants||!Surface)return false;
+            Plants->SetMaterial(0,Surface);
             Plantings.Add(Plants);
+            if(auto* Trunk=Beds.FindRef(Form+TEXT("Stem"))){
+                auto* Bark=Materials.Create(this,K,Stage,true);
+                if(!Bark)return false;
+                Trunk->SetMaterial(0,Bark);
+            }
+            const FString Species=UTF8_TO_TCHAR(Zend::PlantKeys[K]);
+            if(Zend::Botany::Fruit(Species)||Zend::Botany::Flowers(Species)){
+                const FString Extra=Form+(Zend::Botany::Fruit(Species)?TEXT("Peel"):TEXT("Floret"));
+                auto* Layer=MakeBatch(Extra);
+                if(!Layer)return false;
+                Beds.Add(Extra,Layer);
+            }
         }
     }
     return Forks.Num()==4 && Beds.Contains(TEXT("Wet")) && Beds.Contains(TEXT("Drop"))
@@ -261,6 +293,15 @@ void ASeasonPawn::DressLawn(const Zend::Starter::Garden& Plot)
     // A tuft never reaches into a bed. Only free plantings can clear it.
     TArray<const Plant*> Outside;
     for(const auto& P:Plot.Current.Plants)if(BedIndex(P.X,P.Y)<0||SolidCrop(P.Kind))Outside.Add(&P);
+    // Watering, growing and opening the shop leave the ground unchanged.
+    // Cache the exact exclusions (including user paths) rather than hashing the save.
+    TArray<FVector4> Mask;
+    Mask.Emplace(Plot.Current.Paths.size(),Plot.Current.Props.size(),Outside.Num(),0);
+    for(const auto& Path:Plot.Current.Paths)Mask.Emplace(Path.X,Path.Y,Path.Width,0);
+    for(const auto& O:Plot.Current.Props)Mask.Emplace(O.X,O.Y,ExtentX(O),ExtentY(O));
+    for(const auto* P:Outside)Mask.Emplace(P->X,P->Y,P->Kind,P->Wild&&P->Cuts>=3?1:0);
+    if(LawnMask==Mask)return;
+    LawnMask=MoveTemp(Mask);
     for(const auto& Group:GroundCover){
         TArray<FTransform> Shown;
         const bool Lawn=Group.Key.StartsWith(TEXT("Sward"));
@@ -275,6 +316,16 @@ void ASeasonPawn::DressLawn(const Zend::Starter::Garden& Plot)
                 if(FMath::Square(Radius+(SolidCrop(P.Kind)?Crown(P.Kind):10.f))>Zend::Distance2(At.X,At.Y,P.X,P.Y)){Clear=false;break;}
             }
             if(Clear)Shown.Add(Pose);
+        }
+        if(Lawn){
+            auto* Herbs=Beds[TEXT("Understory")+Group.Key.Right(1)];
+            TArray<FTransform> Rosettes;
+            for(const auto& Pose:Shown){
+                const FVector At=Pose.GetLocation();
+                if((FMath::RoundToInt(At.X)+FMath::RoundToInt(At.Y))%3==0)Rosettes.Add(Pose);
+            }
+            Herbs->ClearInstances();
+            if(Rosettes.Num())Herbs->AddInstances(Rosettes,false,false,false);
         }
         auto* BatchMesh=Beds[Group.Key];
         BatchMesh->ClearInstances();
@@ -403,7 +454,7 @@ void ASeasonPawn::Sky()
     for (auto* Lamp:Lamps) Lamp->SetIntensity(Late ? 800.f : 0.f);
     for (auto& Pair:Surfaces)
     {
-        auto* M=Pair.Value;
+        auto* M=Pair.Value.Get();
         const FString& Key=Pair.Key;
         FLinearColor Tint=FLinearColor::White;
         if(Key.EndsWith(TEXT("Leaf")) || Key==TEXT("M_Turf")){
@@ -459,11 +510,13 @@ void ASeasonPawn::RenderPlants()
     }
     for (int32 I=0;I<Plantings.Num();++I)
     {
-        const FString StemKey=FString(UTF8_TO_TCHAR(Zend::PlantKeys[I/3]))+(I%3==0?TEXT("Young"):I%3==1?TEXT("Developing"):TEXT(""))+TEXT("Stem");
-        for(auto* B:{Plantings[I],Beds.FindRef(StemKey)}){if(!B)continue;
-        if (B->GetInstanceCount()!=Transforms[I].Num())
-        { B->ClearInstances(); if (!Transforms[I].IsEmpty()) B->AddInstances(Transforms[I],false,false,false); }
-        else if (!Transforms[I].IsEmpty()) B->BatchUpdateInstancesTransforms(0,Transforms[I],false,true,false);
+        const FString Form=Zend::Botany::Form(I/3,I%3);
+        for(auto* B:{Plantings[I],Beds.FindRef(Form+TEXT("Stem")),Beds.FindRef(Form+TEXT("Peel")),Beds.FindRef(Form+TEXT("Floret"))}){
+            if(!B)continue;
+            if (B->GetInstanceCount()!=Transforms[I].Num()){
+                B->ClearInstances();
+                if (!Transforms[I].IsEmpty()) B->AddInstances(Transforms[I],false,false,false);
+            }else if (!Transforms[I].IsEmpty()) B->BatchUpdateInstancesTransforms(0,Transforms[I],false,true,false);
         }
     }
 }
@@ -480,7 +533,7 @@ void ASeasonPawn::Refresh(bool KeepGrowth)
     // Established flowering borders rest in winter; player plants remain visible and editable.
     for (const TCHAR* Key:{TEXT("DaisyLeaf"),TEXT("CosmosLeaf"),TEXT("LavenderLeaf")})
         Beds[Key]->SetVisibility(Leaves);
-    for (const TCHAR* Key:{TEXT("CherryLeaf"),TEXT("WillowLeaf"),TEXT("MapleLeaf"),TEXT("Distant2Leaf")})
+    for (const TCHAR* Key:{TEXT("CherryLeaf"),TEXT("WillowLeaf"),TEXT("MapleLeaf"),TEXT("Distant2Leaf"),TEXT("Thicket2Leaf")})
         Beds[Key]->SetVisibility(Leaves);
     for (int32 I=0; I<Forks.Num(); ++I)
     {
@@ -710,7 +763,9 @@ void ASeasonPawn::MovePreview()
             const auto& Other=Garden.Current.Flowers[I];
             if (Other.Kind==F.Kind && GrowthMotion.Weights(I)[Stage]>.00001f) ++Instance;
         }
-        Plantings[F.Kind*3+Stage]->UpdateInstanceTransform(Instance,FTransform(Twist,At,FVector(F.Growth*Zend::GrowthMotion::FormScale(Blend[Stage]))),false,true,true);
+        const FString Form=Zend::Botany::Form(F.Kind,Stage);
+        for(auto* B:{Plantings[F.Kind*3+Stage],Beds.FindRef(Form+TEXT("Stem")),Beds.FindRef(Form+TEXT("Peel")),Beds.FindRef(Form+TEXT("Floret"))})
+            if(B)B->UpdateInstanceTransform(Instance,FTransform(Twist,At,FVector(F.Growth*Zend::GrowthMotion::FormScale(Blend[Stage]))),false,true,true);
     }
     if (F.Watered)
     {
@@ -920,6 +975,8 @@ void ASeasonPawn::CaptureStudy()
             StudyObjects.Reset();
             for (auto* L:StudyLights) L->DestroyComponent();
             StudyLights.Reset();
+            // Request collection at the safe end-of-frame point between object views.
+            if(FParse::Param(FCommandLine::Get(),TEXT("ZendCheckMaterialGC")))GEngine->ForceGarbageCollection(true);
             Garden=Zend::Garden{}; Seated=false;
             Garden.Current.Dusk=Labels[StudyIndex]==TEXT("LanternDetail");
             FString Data; TArray<TSharedPtr<FJsonValue>> Objects;
@@ -1143,6 +1200,6 @@ int ASeasonPawn::StarterBranch(FVector From,FVector Direction) const {
 }
 
 UMaterialInterface* ASeasonPawn::StarterMaterial(UMaterialInterface* Original) const {
-    if(Original){if(auto* Found=Surfaces.Find(Original->GetName()))return *Found;}
+    if(Original){if(auto* Found=Surfaces.Find(Original->GetName()))return Found->Get();}
     return Original;
 }

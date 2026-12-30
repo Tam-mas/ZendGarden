@@ -241,9 +241,9 @@
     "id": "Rose",
     "spread_cm": [
       34,
-      48,
-      48,
-      48
+      47,
+      47,
+      47
     ],
     "godot_id": 20,
     "godot_name": "Rose",
@@ -251,7 +251,7 @@
     "layer": 2,
     "condition": "sun",
     "seasons": 15,
-    "height": 0.9100000262260437,
+    "height": 0.9221160093357426,
     "mapping": "original care profile"
   },
   {
@@ -446,8 +446,8 @@
     "spread_cm": [
       100,
       121,
-      123,
-      123
+      126,
+      126
     ],
     "godot_id": 5,
     "godot_name": "Hydrangea",
@@ -1244,9 +1244,9 @@
     "id": "Spirea",
     "spread_cm": [
       73,
-      81,
-      81,
-      81
+      82,
+      82,
+      82
     ],
     "godot_id": 207,
     "godot_name": "Spirea",

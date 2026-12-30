@@ -1,3 +1,13 @@
+### [2026-12-30 14:12] Added
+
+**Tech:** Rebuilt close-up flowers, foliage and fruit for the Unreal garden and added a camera-matched performance replay.
+
+**Dev:** Derive near-field petals, fruit skins, distant stands and lawn cover from the checked-in botanical assets. Share a seeded bend across stems, leaves and fruit. Cache unchanged clearance and lawn work, and reduce mesh detail with distance. Keep seasonal materials alive between object studies. Add an optional garbage collection regression run, growth footage and a 20-view comparison gallery.
+
+**Plain:** Watch the outer petals of a rose unfold. Find individual lilac flowers, small freckles on pears and clover growing between grass blades.
+
+**Why:** Give players details worth examining up close while keeping the full garden responsive as they walk between beds.
+
 ### [2026-12-30 13:34] Added
 
 **Tech:** Rebuilt the Unreal garden workshop and shop photography, refined orchard fruit and flowering shrubs, rounded the pond rocks and planted the distant hills.

@@ -46,6 +46,13 @@ if '--workshop-imported' in sys.argv:
     for name in names:
         assert (root/'Content/InSeason'/(name+'.uasset')).stat().st_size>0,name
     sys.exit(0)
+botany=json.loads((root/'Content/Garden/botany.json').read_text())
+if '--botany-imported' in sys.argv:
+    names=['SM_'+k for k in botany]+['M_'+m for m in set(botany.values())|{'LivingLeaf','LivingWood'}]
+    for name in names:
+        assert (root/'Content/InSeason'/(name+'.uasset')).stat().st_size>0,name
+    sys.exit(0)
+surfaces.update(botany)
 surfaces.update(pond)
 surfaces.update(workshop['surfaces'])
 original=set(re.findall(r'"kind":"([^"]+)"',(root.parent/'scripts/catalogue.gd').read_text()))
@@ -81,7 +88,7 @@ for key,material in surfaces.items():
         indices.byteswap()
     assert max(indices) < n, key
     total += count//3
-    if material not in {'Plumage','Pine','Glow','Ripple','Turf','PondWater','Metal','Glass'}:
+    if material not in {'Plumage','Pine','Glow','Ripple','Turf','PondWater','Metal','Glass','Silk','AppleSkin','PearSkin','LemonSkin'}:
         for suffix in ['Color','Normal']:
             texture=art/(material+suffix+'.png')
             assert texture.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n',texture
@@ -105,12 +112,30 @@ for plant in growth['plants']:
             detail=stage['organDetail']
             assert detail['count']>0 and all(map(math.isfinite,detail['focus']))
             if plant['id'] in ('Apple','Lemon','Pear'):
-                # Periodic skins are appended last in 19 rings of 29 vertices.
-                start=8+44*(n-detail['count']*19*29)
-                assert start>8
+                # The coarse mesh consists of exactly the same seam and sampled grid points.
+                assert botany[detail['layer']]==botany[detail['layer']+'Far']==plant['id']+'Skin'
+                far=zlib.decompress((art/(detail['layer']+'Far.zmesh')).read_bytes()[4:])
+                assert struct.unpack_from('<II',far)==(detail['count']*7*8,detail['count']*6*7*6)
+                skin=zlib.decompress((art/(detail['layer']+'.zmesh')).read_bytes()[4:])
+                assert struct.unpack_from('<I',skin)[0]==detail['count']*19*29
+                start=8
                 for row in range(detail['count']*19):
                     offset=start+44*row*29
-                    assert struct.unpack_from('<6f',raw,offset)==struct.unpack_from('<6f',raw,offset+44*28),key
+                    assert struct.unpack_from('<6f',skin,offset)==struct.unpack_from('<6f',skin,offset+44*28),key
+                for i in range(detail['count']):
+                    for row in range(7):
+                        for col in range(8):
+                            source=8+44*((i*19+row*3)*29+col*4)
+                            dest=8+44*((i*7+row)*8+col)
+                            assert skin[source:source+44]==far[dest:dest+44],key
+            else:
+                assert botany[detail['layer']]=='Silk'
+                petals=4 if plant['id'] in ('Hydrangea','Lilac') else 5
+                mesh=zlib.decompress((art/(detail['layer']+'.zmesh')).read_bytes()[4:])
+                assert struct.unpack_from('<II',mesh)==(detail['florets']*(20*petals+29),detail['florets']*(24*petals+30)*3)
+                del mesh
+        if plant['id']=='Rose':
+            assert stage['roseSpirals']==7
         vertices=list(struct.iter_unpack('<11f',raw[8:8+44*n]))
         for axis in range(3):
             assert abs(min(v[axis] for v in vertices)-stage['bounds']['min'][axis])<.0001,key
@@ -166,6 +191,11 @@ for key in ('Valley0','Valley1','Valley2','Valley3'):
         a,b,c=(vertices[indices[i+j]] for j in range(3));u=[b[j]-a[j] for j in range(3)];v=[c[j]-a[j] for j in range(3)]
         normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
         assert sum(normal[j]*a[j+3] for j in range(3))>0,key
+for k in range(3):
+    def triangle_count(prefix):
+        return sum(struct.unpack_from('<II',zlib.decompress((art/f'{prefix}{k}{part}.zmesh').read_bytes()[4:]))[1]//3
+                   for part in ('Bark','Leaf'))
+    assert 0<triangle_count('Thicket')<triangle_count('Distant')*.15
 print('Passed ridge face winding against authored outward normals.')
 
 

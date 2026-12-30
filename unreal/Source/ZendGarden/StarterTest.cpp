@@ -25,6 +25,10 @@ void AStarterCharacter::Check(bool Condition,const TCHAR* Name) {
 void AStarterCharacter::TestShot(const TCHAR* Name,FVector At,FVector Subject) {
     GetCharacterMovement()->StopMovementImmediately();GetCharacterMovement()->DisableMovement();
     SetActorLocation(At-FVector(0,0,74));if(auto* PC=Cast<APlayerController>(GetController()))PC->SetControlRotation((Subject-At).Rotation());
+    if(FParse::Param(FCommandLine::Get(),TEXT("ZendBotanyCheck"))){
+        UE_LOG(LogTemp,Display,TEXT("Botany camera %s | %s -> %s | %.1f"),Name,*At.ToString(),*Subject.ToString(),Eye->FieldOfView);
+        ReviewLast=0;ReviewTimes.Reset();
+    }
     TestPendingShot=TestFolder/(FString(Name)+TEXT(".png"));TestTicks=0;TestTime=0;Reach=false;
 }
 void AStarterCharacter::TestTick(float Delta) {
@@ -36,13 +40,123 @@ void AStarterCharacter::TestTick(float Delta) {
     if(Elapsed>600){Check(false,TEXT("Runtime timeout"));FPlatformMisc::RequestExit(false);return;}
     if(!TestPendingShot.IsEmpty()) {
 #if WITH_EDITOR
-        if(GShaderCompilingManager && GShaderCompilingManager->IsCompiling()){TestTime=0;return;}
+        if(GShaderCompilingManager && GShaderCompilingManager->IsCompiling()){
+            // The three-second camera warm-up runs again after shader work.
+            // Do not count that whole interval as one slow frame.
+            if(ReviewLast>0)UE_LOG(LogTemp,Display,TEXT("Botany warm-up restarted after %d samples"),ReviewTimes.Num());
+            ReviewLast=0;
+            ReviewTimes.Reset();
+            TestTime=0;
+            return;
+        }
 #endif
+        if(FParse::Param(FCommandLine::Get(),TEXT("ZendBotanyCheck"))&&!TestTicks){
+            if(TestStep<=4){
+                if(TestTime<3)return;
+                const double Now=FPlatformTime::Seconds();
+                if(ReviewLast>0){
+                    if(GFrameCounter!=ReviewFrame+1)Check(false,TEXT("Botany sample skipped a frame"));
+                    ReviewTimes.Add((Now-ReviewLast)*1000.);
+                }
+                ReviewFrame=GFrameCounter;
+                ReviewLast=Now;
+                if(ReviewTimes.Num()<180)return;
+                ReviewTimes.Sort();
+                double Sum=0;for(double Millis:ReviewTimes)Sum+=Millis;
+                UE_LOG(LogTemp,Display,TEXT("Botany timing %d | %d frames | %.3f mean | %.3f median | %.3f p95"),
+                    TestStep,ReviewTimes.Num(),Sum/ReviewTimes.Num(),ReviewTimes[89],ReviewTimes[170]);
+            }
+        }
         if(TestTime<(TestPendingShot.Contains(TEXT("/Shop"))?.61f:TestPendingShot.Contains(TEXT("WindFrame"))?.09f:TestPendingShot.Contains(TEXT("WrenFlight"))?.20f:TestPendingShot.Contains(TEXT("HomeBed"))?.36f:TestPendingShot.Contains(TEXT("Sweep"))?.18f:2.f))return;
         if(!TestTicks){FScreenshotRequest::RequestScreenshot(TestPendingShot,true,false);TestTicks=1;return;}
         if(IFileManager::Get().FileSize(*TestPendingShot)>1000){++TestScreens;TestPendingShot.Empty();TestTime=0;return;}
         if(TestTime>15){Check(false,TEXT("Screenshot written"));TestPendingShot.Empty();TestTime=0;}
         return;
+    }
+    if(FParse::Param(FCommandLine::Get(),TEXT("ZendBotanyCheck"))){
+        if(!TestStep&&TestTime<2)return;
+        Quiet=true;Menu=false;Environment->WindOverride=0;
+        if(!TestStep){
+            Garden.New();Sync();
+            int LayerCount=0;
+            for(const auto& Form:FormKeys){
+                Check(!Form.IsEmpty(),TEXT("Plant has foliage"));
+                if(Form.IsEmpty())continue;
+                const auto* Leaves=Batches[Form[0]];
+                for(const auto& Key:Form){
+                    const auto* Part=Batches[Key];
+                    const int N=Part->GetInstanceCount();
+                    Check(Part->GetMaterial(0)&&N==Leaves->GetInstanceCount()
+                        &&Part->PerInstanceSMCustomData.Num()==N*2
+                        &&Part->PerInstanceSMCustomData==Leaves->PerInstanceSMCustomData,
+                        TEXT("Shared growth and habit across plant parts"));
+                    for(int J=0;J<N;++J){
+                        FTransform A,B;
+                        Check(Part->GetInstanceTransform(J,A)&&Leaves->GetInstanceTransform(J,B)
+                            &&A.Equals(B),TEXT("Aligned plant attachment"));
+                    }
+                    if(Key.EndsWith(TEXT("Peel"))||Key.EndsWith(TEXT("PeelFar"))||Key.EndsWith(TEXT("Floret")))++LayerCount;
+                }
+            }
+            Check(LayerCount==30,TEXT("All fruit and flower stage layers"));
+        }
+        struct View {const TCHAR* Name;FVector From,Focus;};
+        const View Walk[]={
+            {TEXT("Entrance"),{-750,-150,168},{-60,6,89}},
+            {TEXT("Willow"),{2920,-210,165},{3360,0,36}},
+            {TEXT("OrchardWalk"),{-4400,2440,163},{-2750,2950,324}},
+            {TEXT("Borders"),{-1300,-1000,170},{300,-1250,80}},
+            {TEXT("Valley"),{4530,1500,168},{7950,350,968}},
+            {TEXT("Highlands"),{-850,-1420,1870},{10950,4200,3160}},
+            {TEXT("Lawn"),{3930,-165,41},{3990,-100,13}}
+        };
+        constexpr int Wide=UE_ARRAY_COUNT(Walk);
+        if(TestStep<Wide){
+            const auto& Shot=Walk[TestStep];
+            Eye->SetFieldOfView(TestStep<4?76:TestStep==5?65:46);
+            TestShot(Shot.Name,Shot.From,Shot.Focus);Next();return;
+        }
+        struct Macro { const TCHAR* Key;FVector Focus;float Distance; };
+        const Macro Flowers[]={
+            {TEXT("Hydrangea"),{-73.482,46.416,143.46},76},
+            {TEXT("Lilac"),{-78.749,35.670,180.413},92},
+            {TEXT("Snowball"),{-87.564,-4.607,195.896},85},
+            {TEXT("Spirea"),{-66.803,23.847,54.914},85},
+            {TEXT("Lemon"),{-137.225,25.434,316.749},47},
+            {TEXT("Apple"),{-213.99,40.727,346.931},49},
+            {TEXT("Pear"),{-153.059,34.998,558.377},54},
+            {TEXT("Rose"),{0,0,66},98},
+            {TEXT("BostonFern"),{0,0,32},119},
+            {TEXT("Sunflower"),{0,0,131},138},
+            {TEXT("Lavender"),{0,0,42},77},
+            {TEXT("Tomato"),{0,0,53},117}
+        };
+        const int I=TestStep-Wide;
+        if(I<int(UE_ARRAY_COUNT(Flowers))){
+            const auto& Study=Flowers[I];
+            auto* Part=GetBatch(FString(TEXT("Plant:"))+Study.Key+TEXT("Leaf"));
+            FTransform T;
+            Check(Part&&Part->GetInstanceTransform(0,T),TEXT("Mature specimen at photo anchor"));
+            const FVector Focus=T.TransformPosition(Study.Focus);
+            const FVector From=Focus+T.TransformVectorNoScale(FVector(-1,.095,.16))*Study.Distance;
+            Eye->SetFieldOfView(42);
+            TestShot(Study.Key,From,Focus);Next();return;
+        }
+        if(I==int(UE_ARRAY_COUNT(Flowers))){
+            Garden.New(false);
+            for(int J=0;J<3;++J){
+                Plant P;P.UID=70+J;P.Kind=14;P.Age=Profiles[14].Days;P.X=4890;P.Y=2800+104*J;
+                Garden.Current.Plants.push_back(P);
+            }
+            Sync();
+            const auto& Habits=Batches[TEXT("Plant:RoseLeaf")]->PerInstanceSMCustomData;
+            Check(Habits.Num()==6&&Habits[0]!=Habits[2]&&Habits[2]!=Habits[4]&&Habits[0]!=Habits[4],
+                TEXT("Distinct stable rose habits"));
+            Eye->SetFieldOfView(50);
+            TestShot(TEXT("RoseTrio"),{4500,2904,143},{4890,2904,52});Next();return;
+        }
+        UE_LOG(LogTemp,Display,TEXT("Botany review complete. %d screenshots, %d failures."),TestScreens,TestFailures);
+        FPlatformMisc::RequestExit(false);return;
     }
     if(FParse::Param(FCommandLine::Get(),TEXT("ZendDetailCheck"))){
         // A second lens inside the garden. These transforms are confined to

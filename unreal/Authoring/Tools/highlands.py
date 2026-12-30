@@ -40,9 +40,13 @@ for tile,kind in enumerate((1,1,0,2)):
                 draw.ellipse((u-2,v-2,u+2,v+2),(39,32,21,255))
             else:
                 c = np.array([(37,66,50),(39,65,40),(55,79,32),(67,82,32)][tile])
-                light = (.61+.35*h-.19*y/extent+.116*sin(6*z+2*x)+.12*cos(7*x-y))*rand(.74,1.26)
-                radius = rand(1.3,5.3) if tile<2 else rand(1.1,3.8)
-                draw.ellipse((u-radius,v-radius,u+radius,v+radius),tuple((c*light).astype(int))+(255,))
+                light = (.59+.41*h-.23*y/extent+.14*sin(3.4*z+2*x+cos(y*5))
+                         +.1*cos(5*x-y+sin(z*2))+.073*sin(14*z+8*x+5*y))*rand(.69,1.32)
+                radius = rand(.8,4.1) if tile<2 else rand(.8,3.25)
+                shade = tuple((c*light).astype(int))+(255,)
+                dx = radius*(1 if x>0 else -1)
+                draw.polygon([(u-radius,v),(u+dx*1.9,v-radius*1.6),
+                              (u+radius,v),(u,v+radius)],fill=shade)
     # Increase alpha coverage for coarse mips and leave gutters around each view.
     pixel = np.array(image)
     pixel[:,:,-1] = np.clip(gaussian_filter(pixel[:,:,-1].astype(float),1.1)*1.73,0,255)

@@ -36,6 +36,9 @@ private:
     Zend::Starter::Garden Garden;
     Zend::GrowthMotion Growth;
     std::vector<int> VisualIDs;
+    TArray<float> VisualFit;
+    TArray<TArray<FString>> FormKeys;
+    void PreparePlants();
     bool Ready=false,Menu=false,Quiet=false,Seated=false,HoeRaise=true,ProtectSave=false,Dirty=false,Test=false,TestResume=false,Reach=false,Stroke=false,AwaitRelease=false;
     int Tool=1,Seed=1,Layer=-1,MenuPage=0,SeedPage=0,BuildKind=-1,MovingPlant=0,MovingProp=0,StoredIndex=-1;
     float BuildYaw=0,PruneWidth=130,Cooldown=0,SaveTimer=0,MessageTime=0,Elapsed=0;
@@ -44,6 +47,9 @@ private:
     int TestChecks=0,TestStep=0,TestTicks=0,TestFailures=0,TestScreens=0;
     float TestTime=0,TestStartX=0,TestPeak=0;
     FString TestPendingShot;
+    TArray<double> ReviewTimes;
+    double ReviewLast=0;
+    uint64 ReviewFrame=0;
     int VisibilityPass=INDEX_NONE;
     bool SpeckleFilter=true;
     void FilterSpeckles(bool Enabled);
