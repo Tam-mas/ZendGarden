@@ -1,5 +1,6 @@
 #include "Botany.h"
 #include "InterfaceCatalogue.h"
+#include "StarterCatalogue.h"
 #include "Engine/Texture2D.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
@@ -29,6 +30,9 @@ UMaterialInstanceDynamic* FSurfaces::Create(UObject* Owner,int K,int Stage,bool 
         Surface->SetScalarParameterValue(TEXT("Flutter"),0);
     }
     if(!Bark){
+        Surface->SetScalarParameterValue(TEXT("Tiles"),float(Starter::AtlasTiles[K]));
+        if(Category==TEXT("Cacti & succulents"))
+            Surface->SetScalarParameterValue(TEXT("Wax"),Name==TEXT("SnowballEcheveria")?.41f:1.f);
         Surface->SetScalarParameterValue(TEXT("Tomato"),Name==TEXT("Tomato")?1.f:0.f);
         Surface->SetScalarParameterValue(TEXT("Broad"),Zend::PlantHasStem[K]?1.f:0.f);
         Surface->SetScalarParameterValue(TEXT("Heads"),Zend::Botany::Flowers(Name)?1.f:0.f);

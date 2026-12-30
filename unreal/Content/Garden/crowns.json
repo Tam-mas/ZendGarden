@@ -1,0 +1,122 @@
+{
+  "Boxwood": [
+    {
+      "key": "BoxwoodYoungCrown",
+      "seed": 713,
+      "leaves": 17060,
+      "wood": 10444
+    },
+    {
+      "key": "BoxwoodDevelopingCrown",
+      "seed": 713,
+      "leaves": 34124,
+      "wood": 10444
+    },
+    {
+      "key": "BoxwoodCrown",
+      "seed": 713,
+      "leaves": 47060,
+      "wood": 10264
+    }
+  ],
+  "Gardenia": [
+    {
+      "key": "GardeniaYoungCrown",
+      "seed": 829,
+      "leaves": 14984,
+      "wood": 9742
+    },
+    {
+      "key": "GardeniaDevelopingCrown",
+      "seed": 829,
+      "leaves": 29740,
+      "wood": 9742
+    },
+    {
+      "key": "GardeniaCrown",
+      "seed": 829,
+      "leaves": 41744,
+      "wood": 9566
+    }
+  ],
+  "Sakura": [
+    {
+      "key": "SakuraYoungCrown",
+      "seed": 711,
+      "leaves": 126984,
+      "wood": 54144
+    },
+    {
+      "key": "SakuraDevelopingCrown",
+      "seed": 711,
+      "leaves": 228204,
+      "wood": 68680
+    },
+    {
+      "key": "SakuraCrown",
+      "seed": 711,
+      "leaves": 336765,
+      "wood": 78300
+    }
+  ],
+  "SilverBirch": [
+    {
+      "key": "SilverBirchYoungCrown",
+      "seed": 3171,
+      "leaves": 91032,
+      "wood": 77028
+    },
+    {
+      "key": "SilverBirchDevelopingCrown",
+      "seed": 3171,
+      "leaves": 133760,
+      "wood": 98436
+    },
+    {
+      "key": "SilverBirchCrown",
+      "seed": 3171,
+      "leaves": 179712,
+      "wood": 115364
+    }
+  ],
+  "Acer": [
+    {
+      "key": "AcerYoungCrown",
+      "seed": 1709,
+      "leaves": 96096,
+      "wood": 56172
+    },
+    {
+      "key": "AcerDevelopingCrown",
+      "seed": 1709,
+      "leaves": 141440,
+      "wood": 69008
+    },
+    {
+      "key": "AcerCrown",
+      "seed": 1709,
+      "leaves": 201328,
+      "wood": 82132
+    }
+  ],
+  "Magnolia": [
+    {
+      "key": "MagnoliaYoungCrown",
+      "seed": 2841,
+      "leaves": 92521,
+      "wood": 60768
+    },
+    {
+      "key": "MagnoliaDevelopingCrown",
+      "seed": 2841,
+      "leaves": 140185,
+      "wood": 79480
+    },
+    {
+      "key": "MagnoliaCrown",
+      "seed": 2841,
+      "leaves": 188012,
+      "wood": 90704
+    }
+  ]
+}

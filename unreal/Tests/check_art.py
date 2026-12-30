@@ -137,6 +137,19 @@ for plant in growth['plants']:
         if plant['id']=='Rose':
             assert stage['roseSpirals']==7
         vertices=list(struct.iter_unpack('<11f',raw[8:8+44*n]))
+        # Sculpted blades should have unit-length normals. The two ends of
+        # each succulent ring meet in space but sample different UVs.
+        if 'sculpture' in stage:
+            assert all(.97 < sum(x*x for x in v[3:6]) < 1.03 for v in vertices),key
+            for style,num in stage['sculpture']['organs'].items():
+                if style not in ('jade','rosette','wax','aloe'):
+                    continue
+                h,w=(11,11) if style=='jade' else (23,17)
+                start=n-num*h*w
+                assert start>=0,key
+                for at in range(start,n,w):
+                    a,b=vertices[at],vertices[at+w-1]
+                    assert a[:6]==b[:6] and a[8:]==b[8:],key
         for axis in range(3):
             assert abs(min(v[axis] for v in vertices)-stage['bounds']['min'][axis])<.0001,key
             assert abs(max(v[axis] for v in vertices)-stage['bounds']['max'][axis])<.0001,key
@@ -240,6 +253,33 @@ for item in kit['items']:
             assert area>1 and area<30, (t,area)
 assert tiles==set(range(23)), tiles
 print('Passed equipment texture coordinates, lily pads and water face orientation.')
+
+# The light border meshes and alternate crowns must reuse the parent textures.
+crowns=json.loads((root/'Content/Garden/crowns.json').read_text())
+plants={p['id']:p for p in growth['plants']}
+assert len(crowns)==6
+for key,variants in crowns.items():
+    assert len(variants)==3 and len({v['seed'] for v in variants})==1
+    for stage,other in zip(plants[key]['stages'],variants):
+        assert other['seed']!=stage['recipe']['seed']
+        for part,label in [('Leaf','leaves'),('Stem','wood')]:
+            model=other['key']+part
+            base=stage['key'][:-4]+part
+            assert surfaces[model]==surfaces[base]
+            raw=zlib.decompress((art/(model+'.zmesh')).read_bytes()[4:])
+            assert struct.unpack_from('<II',raw)[1]==3*other[label]
+for name in ['Grass','Fern','Daisy','Cosmos','Lavender']:
+    model='Field'+name+'Leaf'
+    assert surfaces[model]==name+'Leaf'
+    raw=zlib.decompress((art/(model+'.zmesh')).read_bytes()[4:])
+    assert 0<struct.unpack_from('<II',raw)[1]//3<plants[name]['stages'][2]['triangles']
+carved=[p for p in plants.values() if 'sculpture' in p['stages'][2]]
+assert len(carved)==25
+for plant in carved:
+    for stage in plant['stages']:
+        assert stage['sculpture']['occlusion']
+        assert stage['stage']!='Mature' or stage['sculpture']['organs']
+print('Passed 18 paired branch networks, 75 sculpted growth forms and five border reductions.')
 
 # Prevent oversized inherited trunk radii and horizontal compression from
 # returning to the garden at any of the three growth stages.

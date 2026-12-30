@@ -94,21 +94,44 @@ return (Id>0?saturate(Size):1.)*(offset + float3(.3*ripple,ripple,.82*ripple) + 
         bump = texture('Normal',u.MaterialSamplerType.SAMPLERTYPE_NORMAL,230)
         if leaf:
             broad = node('ScalarParameter',-1150,-1410,parameter_name='Broad',default_value=0.)
+            tiles = node('ScalarParameter',-1140,-1980,parameter_name='Tiles',default_value=0.)
+            wax = node('ScalarParameter',-1140,-2130,parameter_name='Wax',default_value=0.)
             tomato = node('ScalarParameter',-1150,-1860,parameter_name='Tomato',default_value=0.)
             heads = node('ScalarParameter',-1150,-1540,parameter_name='Heads',default_value=0.)
             # Atlas quadrants contain a single broad blade only on woody species.
             # Preserve narrow grasses, fruit, flower sprites and fern silhouettes.
             anatomy = code(-1030,"""
-float2 q = frac(UV*2.);
+float2 q = frac(UV*max(2.,Tiles));
 float x = abs(q.x-.5);
 float y = q.y+.027*sin(6.283*q.y);
 float rib = exp(-x*149.);
 float s = (y-1.11*x+.48*x*x)*9.;
 float side = exp(-abs(frac(s)-.5)*22.)*saturate(1.2-x*2.4);
 float minor = exp(-abs(frac(s*3.+.24*x)-.5)*16.)*.29;
-float mask = Broad*(1-step(.5,UV.y))*saturate(3.-length(fwidth(UV))*142.);
-return float3(mask*(rib+.69*side+minor),mask*(q.x-.5),mask);
-""",dict(UV=uv,Broad=broad))
+float focus = saturate(2.-max(fwidth(q).x,fwidth(q).y)*60.);
+float blade = smoothstep(.0,.056,Paint.g-Paint.r*.96);
+float mask = lerp(Broad*(1-step(.5,UV.y)),blade*(1.-Wax),step(1.,Tiles))*focus;
+float radial = (q.x-.5)*(14.+3.*q.y)+.25*sin(10.*q.y+q.x);
+float threads = exp(-abs(frac(radial)-.5)*14.)*focus*(1.-blade)*step(1.,Tiles)*(1.-Wax);
+return float3(mask*(rib+.69*side+minor)+threads*.34,mask*(q.x-.5),mask);
+""",dict(UV=uv,Broad=broad,Tiles=tiles,Wax=wax,Paint=vc))
+            # A few dry margins, irregular pigment and clusters of tiny, soft
+            # flecks. Fade these features before they become subpixel noise.
+            patina = code(-1280,"""
+float2 q=frac(UV*max(2.,Tiles));
+float2 g=q*float2(29,41);
+float2 cell=floor(g);
+float3 h=frac(float3(cell.xyx)*float3(.1031,.1030,.0973));
+h+=dot(h,h.yzx+33.33);
+float random=frac((h.x+h.y)*h.z);
+float2 f=frac(g)-.5;
+float dotMask=smoothstep(.963,.997,random)*(1.-smoothstep(0.,.11,dot(f,f)));
+float edge=smoothstep(.38,.49,abs(q.x-.5));
+float wave=sin(q.x*46.+q.y*9.+sin(q.y*21.))*cos(q.y*28.-q.x*9.);
+float wear=smoothstep(.56,.96,wave)*edge*q.y;
+float focus=saturate(1.5-length(fwidth(g))*1.25)*step(1.,Tiles);
+return float3(dotMask,wear,wave)*focus;
+""",dict(UV=uv,Tiles=tiles))
             output(code(-740,"""
 
 float factor = Heads*(1-step(.5,UV.x))*step(.5,UV.y);
@@ -125,8 +148,13 @@ float skin = Tomato*step(.75,UV.x)*step(.75,UV.y)*saturate(10.*(Paint.r-Paint.g)
 float3 fruit = pow(max(Paint,.001),1.41)*float3(.357,.211,.124);
 fruit *= .84+.16*sin(UV.y*19.+2.)+.023*cos(UV.x*297.);
 float3 colour = lerp(petal,blade,green);
-return lerp(colour*lerp(.56,1.,Broad),fruit,skin);
-""",dict(Paint=vc,LeafMap=albedo,Vein=anatomy,UV=uv,Tomato=tomato,Broad=broad,Noise=node('PerInstanceRandom',-1140,-835)))
+float3 tint=colour*lerp(.56,1.,Broad);
+tint*=1.+.064*Age.z+.038*Vein.r;
+float3 dry=float3(.17,.081,.016);
+tint=lerp(tint,dry,green*(.32*Age.x+.21*Age.y));
+tint+=Age.x*.024*(1.-green);
+return lerp(tint,fruit,skin);
+""",dict(Paint=vc,LeafMap=albedo,Vein=anatomy,Age=patina,UV=uv,Tomato=tomato,Broad=broad,Noise=node('PerInstanceRandom',-1140,-835)))
             output(out,'BASE_COLOR')
             output(code(38,"""
 float3 n = float3(Bump.xy*.74,1.);
@@ -136,7 +164,7 @@ return normalize(n);
 """,dict(Bump=bump,Vein=anatomy)),'NORMAL')
             output(code(252,"return BaseRGB*float3(.42,.61,.33)*(1.-.49*saturate(Vein.r))*(1.-.98*Tomato*step(.75,UV.x)*step(.75,UV.y));",
                         dict(BaseRGB=out,Vein=anatomy,Tomato=tomato,UV=uv)),'SUBSURFACE_COLOR')
-            output(code(437,"return .573+.21*Vein.r+.13*(1.-Vein.b)-.356*Tomato*step(.75,UV.x)*step(.75,UV.y);",dict(Vein=anatomy,Tomato=tomato,UV=uv),True),'ROUGHNESS')
+            output(code(437,"return .573+.21*Vein.r+.13*(1.-Vein.b)-.356*Tomato*step(.75,UV.x)*step(.75,UV.y)-.23*Wax+.07*Age.z;",dict(Vein=anatomy,Tomato=tomato,UV=uv,Wax=wax,Age=patina),True),'ROUGHNESS')
         else:
             output(code(-90,"return Paint*Bark;",dict(Paint=vc,Bark=albedo)),'BASE_COLOR')
             output(albedo,'OPACITY_MASK','A')

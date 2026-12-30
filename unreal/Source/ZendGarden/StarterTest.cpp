@@ -32,6 +32,11 @@ void AStarterCharacter::TestShot(const TCHAR* Name,FVector At,FVector Subject) {
     TestPendingShot=TestFolder/(FString(Name)+TEXT(".png"));TestTicks=0;TestTime=0;Reach=false;
 }
 void AStarterCharacter::TestTick(float Delta) {
+    auto OccupiedForm=[this](const FString& Base){
+        const FString Other=Base+TEXT("Crown");
+        auto* Alternate=Batches.FindRef(Other+TEXT("Leaf"));
+        return Alternate&&Alternate->GetInstanceCount()>0?Other:Base;
+    };
     TestTime+=Delta;
     if(Growth.Advance(Delta))RenderPlants();
     auto Next=[&](){++TestStep;TestTime=0;};
@@ -79,7 +84,12 @@ void AStarterCharacter::TestTick(float Delta) {
         if(!TestStep){
             Garden.New();Sync();
             int LayerCount=0;
-            for(const auto& Form:FormKeys){
+            for(int Slot=0;Slot<FormKeys.Num();++Slot){
+                const auto& Form=FormKeys[Slot];
+                if(Slot>=3*Zend::PlantCount&&!SecondCrown[Slot/3-Zend::PlantCount]){
+                    Check(Form.IsEmpty(),TEXT("Only alternate species have a second crown"));
+                    continue;
+                }
                 Check(!Form.IsEmpty(),TEXT("Plant has foliage"));
                 if(Form.IsEmpty())continue;
                 const auto* Leaves=Batches[Form[0]];
@@ -111,6 +121,65 @@ void AStarterCharacter::TestTick(float Delta) {
             {TEXT("Lawn"),{3930,-165,41},{3990,-100,13}}
         };
         constexpr int Wide=UE_ARRAY_COUNT(Walk);
+        if(TestStep>=4&&FParse::Param(FCommandLine::Get(),TEXT("ZendPetalCheck"))){
+            // Keep the four timed walks intact. Photograph individual mature plants
+            // at one fixed nursery bed so that bounds changes cannot reframe them.
+            struct Portrait {const TCHAR* Key;float Z,Distance,Elevation;};
+            static const Portrait Studies[]={
+                {TEXT("Dahlia"),70,103,46},
+                {TEXT("Peony"),60,104,49},
+                {TEXT("Zinnia"),43,39,45},
+                {TEXT("Coneflower"),62,85,28},
+                {TEXT("BlackEyedSusan"),55,84,28},
+                {TEXT("Cornflower"),53,68,30},
+                {TEXT("Cosmos"),69,80,29},
+                {TEXT("Daisy"),42,62,35},
+                {TEXT("Poppy"),31,60,41},
+                {TEXT("Tulip"),34,57,30},
+                {TEXT("Iris"),69,99,34},
+                {TEXT("Cattleya"),34,86,32},
+                {TEXT("Sunflower"),146,84,6},
+                {TEXT("SweetViolet"),9,32,46},
+                {TEXT("Daffodil"),22,45,28},
+                {TEXT("Crocus"),6,25,41},
+                {TEXT("Basil"),32,67,37},
+                {TEXT("Lettuce"),15,75,47},
+                {TEXT("Strawberry"),12,74,17},
+                {TEXT("Pepper"),44,75,21},
+                {TEXT("AutumnFern"),29,149,45},
+                {TEXT("Aloe"),29,99,33},
+                {TEXT("Houseleek"),7,57,54},
+                {TEXT("SnowballEcheveria"),7,37,49},
+                {TEXT("Jade"),51,117,23},
+                {TEXT("Boxwood"),98,131,19},
+                {TEXT("Gardenia"),88,141,28},
+                {TEXT("Acer"),282,930,6},
+                {TEXT("SilverBirch"),526,1790,6},
+                {TEXT("Magnolia"),427,1460,7},
+                {TEXT("Sakura"),326,1180,7},
+            };
+            if(TestStep-4>=int(UE_ARRAY_COUNT(Studies))){
+                UE_LOG(LogTemp,Display,TEXT("Petal review complete. %d screenshots, %d failures."),TestScreens,TestFailures);
+                FPlatformMisc::RequestExit(false);return;
+            }
+            const auto& Shot=Studies[TestStep-4];
+            Garden.New(false);
+            Garden.Current.Plants.clear();
+            int K=0;
+            while(K<Zend::PlantCount&&FString(UTF8_TO_TCHAR(Zend::PlantKeys[K]))!=Shot.Key)++K;
+            if(K==Zend::PlantCount){Check(false,TEXT("Unknown study specimen"));FPlatformMisc::RequestExit(false);return;}
+            Plant Specimen;Specimen.UID=144;Specimen.Kind=K;Specimen.Age=Profiles[K].Days;
+            Specimen.X=0;Specimen.Y=-1250;
+            Garden.Current.Plants.push_back(Specimen);Sync();
+            const FString Prefix=FString(TEXT("Plant:"))+Shot.Key+(SecondCrown[K]?TEXT("Crown"):TEXT(""));
+            auto* Foliage=Batches.FindRef(Prefix+TEXT("Leaf"));
+            Check(Foliage&&Foliage->GetInstanceCount()==1,TEXT("One mature specimen in the nursery"));
+            Eye->SetFieldOfView(43);
+            const FVector TargetPoint(Specimen.X,Specimen.Y,PlantZ(Specimen)+Shot.Z);
+            const float Azimuth=FString(Shot.Key)==TEXT("Sunflower")?48.f:-104.f;
+            const FVector Offset=FRotator(Shot.Elevation,Azimuth,0).Vector()*Shot.Distance;
+            TestShot(Shot.Key,TargetPoint+Offset,TargetPoint);Next();return;
+        }
         if(TestStep<Wide){
             const auto& Shot=Walk[TestStep];
             Eye->SetFieldOfView(TestStep<4?76:TestStep==5?65:46);
@@ -317,7 +386,7 @@ void AStarterCharacter::TestTick(float Delta) {
             const auto B=Exhibit(I);
             const float H=Profiles[K].Height*100;
             for(const TCHAR* Stage:{TEXT("Young"),TEXT("Developing"),TEXT("")}){
-                const FString Base=TEXT("Plant:")+FString(UTF8_TO_TCHAR(Zend::PlantKeys[K]))+Stage;
+                const FString Base=OccupiedForm(TEXT("Plant:")+FString(UTF8_TO_TCHAR(Zend::PlantKeys[K]))+Stage);
                 FTransform Leaf,Wood;
                 Check(GetBatch(Base+TEXT("Leaf"))->GetInstanceTransform(0,Leaf)
                     &&GetBatch(Base+TEXT("Stem"))->GetInstanceTransform(0,Wood)
@@ -589,9 +658,10 @@ void AStarterCharacter::TestTick(float Delta) {
             Check(Mask==7,TEXT("Young, developing and mature specimens in the right bed"));
             const FString Base=TEXT("Plant:")+FString(UTF8_TO_TCHAR(Zend::PlantKeys[K]));
             for(const TCHAR* Stage:{TEXT("Young"),TEXT("Developing"),TEXT("")}){
-                auto* Leaf=GetBatch(Base+Stage+TEXT("Leaf"));
+                const FString Model=OccupiedForm(Base+Stage);
+                auto* Leaf=GetBatch(Model+TEXT("Leaf"));
                 Check(Leaf&&Leaf->GetInstanceCount()>0,TEXT("Living plant rendered"));
-                if(Zend::PlantHasStem[K])Check(GetBatch(Base+Stage+TEXT("Stem"))->GetInstanceCount()>0,TEXT("Woody companion rendered"));
+                if(Zend::PlantHasStem[K])Check(GetBatch(Model+TEXT("Stem"))->GetInstanceCount()>0,TEXT("Woody companion rendered"));
             }
             const float H=Profiles[K].Height*100;
             const FVector Focus=Center+FVector(0,0,H*.405f);

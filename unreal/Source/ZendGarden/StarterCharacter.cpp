@@ -150,17 +150,19 @@ void AStarterCharacter::BuildWorld() {
 }
 void AStarterCharacter::PreparePlants() {
     Zend::Botany::FSurfaces Plants;
-    FormKeys.SetNum(Zend::PlantCount*3);
+    // The second half indexes alternate woody forms. Retain the same fork
+    // network for a saved plant across every stage, move, undo and reload.
+    FormKeys.SetNum(Zend::PlantCount*6);
     for(int K=0;K<Zend::PlantCount;++K){
         const float H=Profiles[K].Height;
         const int Range=H<.5f?2600:H<1.5f?4200:15000;
-        for(int S=0;S<3;++S){
-            const FString Form=Zend::Botany::Form(K,S);
+        for(int Variant=0;Variant<=(SecondCrown[K]?1:0);++Variant)for(int S=0;S<3;++S){
+            const FString Form=Zend::Botany::Form(K,S)+(Variant?TEXT("Crown"):TEXT(""));
             for(const FString& Organ:Zend::Botany::Parts(K)){
                 const FString Key=TEXT("Plant:")+Form+Organ;
                 auto* B=GetBatch(Key);
                 if(!B)continue;
-                FormKeys[K*3+S].Add(Key);
+                FormKeys[(K+Variant*Zend::PlantCount)*3+S].Add(Key);
                 const bool Bark=Organ==TEXT("Stem");
                 if(Organ==TEXT("Floret")){
                     B->SetCastShadow(false); // The light flower cores retain the shadow.
@@ -217,7 +219,9 @@ void AStarterCharacter::RenderPlants() {
         for(int S=0;S<3;++S)if(W[S]>.00001f){
             const float Size=Scale*Zend::GrowthMotion::FormScale(W[S]);
             const FTransform Pose(FRotator(0,P.UID*137.5f,0),FVector(P.X,P.Y,PlantZ(P)),FVector(Width,Width,Height)*Size);
-            for(const FString& Key:FormKeys[P.Kind*3+S]){
+            const bool Alternate=SecondCrown[P.Kind]&&(P.UID%2==0);
+            const int Form=P.Kind+(Alternate?Zend::PlantCount:0);
+            for(const FString& Key:FormKeys[Form*3+S]){
                 auto& Group=Groups.FindOrAdd(Key);
                 Group.Poses.Add(Pose);
                 Group.Values.Add(HabitSeed);

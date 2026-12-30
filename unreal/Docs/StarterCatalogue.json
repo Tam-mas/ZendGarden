@@ -13,7 +13,7 @@
     "layer": 1,
     "condition": "any",
     "seasons": 15,
-    "height": 0.5183067321777344,
+    "height": 0.5185088842088396,
     "mapping": "original care profile"
   },
   {
@@ -30,7 +30,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 3,
-    "height": 0.8313053846359253,
+    "height": 0.8294449975429782,
     "mapping": "original care profile"
   },
   {
@@ -87,7 +87,7 @@
   {
     "id": "Coneflower",
     "spread_cm": [
-      30,
+      34,
       36,
       36,
       36
@@ -98,7 +98,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 15,
-    "height": 0.7581855654716492,
+    "height": 0.7598480519491204,
     "mapping": "original care profile"
   },
   {
@@ -115,7 +115,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 15,
-    "height": 0.6745184063911438,
+    "height": 0.6758365662390858,
     "mapping": "original care profile"
   },
   {
@@ -132,7 +132,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 15,
-    "height": 0.6498682498931885,
+    "height": 0.652119694563496,
     "mapping": "original care profile"
   },
   {
@@ -149,7 +149,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 3,
-    "height": 0.39538004994392395,
+    "height": 0.39282167298852316,
     "mapping": "original care profile"
   },
   {
@@ -217,7 +217,7 @@
     "layer": 1,
     "condition": "water",
     "seasons": 1,
-    "height": 0.8780578970909119,
+    "height": 0.8804181920228135,
     "mapping": "original care profile"
   },
   {
@@ -234,7 +234,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 1,
-    "height": 0.4399999976158142,
+    "height": 0.438703153354881,
     "mapping": "original care profile"
   },
   {
@@ -302,7 +302,7 @@
     "layer": 0,
     "condition": "shade",
     "seasons": 15,
-    "height": 0.5796898007392883,
+    "height": 0.5793646318006421,
     "mapping": "new low fern: nine-day shade profile"
   },
   {
@@ -353,7 +353,7 @@
     "layer": 0,
     "condition": "any",
     "seasons": 3,
-    "height": 0.24233560264110565,
+    "height": 0.23799983437483213,
     "mapping": "original care profile"
   },
   {
@@ -387,13 +387,13 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 2,
-    "height": 0.6710519194602966,
+    "height": 0.6732213507880889,
     "mapping": "original care profile"
   },
   {
     "id": "Sunflower",
     "spread_cm": [
-      46,
+      48,
       48,
       48,
       48
@@ -404,7 +404,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 2,
-    "height": 1.6545723676681519,
+    "height": 1.6601747760239507,
     "mapping": "original care profile"
   },
   {
@@ -462,9 +462,9 @@
     "id": "Peony",
     "spread_cm": [
       25,
-      36,
-      36,
-      36
+      38,
+      38,
+      38
     ],
     "godot_id": 6,
     "godot_name": "Peony",
@@ -472,7 +472,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 1,
-    "height": 0.7200000286102295,
+    "height": 0.7326491505372569,
     "mapping": "original care profile"
   },
   {
@@ -608,7 +608,7 @@
     "layer": 0,
     "condition": "any",
     "seasons": 13,
-    "height": 0.26374197006225586,
+    "height": 0.25554072313108744,
     "mapping": "original care profile"
   },
   {
@@ -631,7 +631,7 @@
   {
     "id": "Aloe",
     "spread_cm": [
-      24,
+      25,
       27,
       27,
       27
@@ -693,13 +693,13 @@
     "layer": 2,
     "condition": "any",
     "seasons": 7,
-    "height": 0.8299999833106995,
+    "height": 0.8302115442798339,
     "mapping": "original care profile"
   },
   {
     "id": "Dahlia",
     "spread_cm": [
-      31,
+      32,
       42,
       42,
       42
@@ -710,7 +710,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 6,
-    "height": 0.8399999737739563,
+    "height": 0.8442819024265198,
     "mapping": "original care profile"
   },
   {
@@ -744,16 +744,16 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 15,
-    "height": 0.49176284670829773,
+    "height": 0.493169763501417,
     "mapping": "original care profile"
   },
   {
     "id": "Cattleya",
     "spread_cm": [
       19,
-      29,
-      29,
-      29
+      28,
+      28,
+      28
     ],
     "godot_id": 148,
     "godot_name": "Cattleya orchid",
@@ -761,7 +761,7 @@
     "layer": 1,
     "condition": "any",
     "seasons": 15,
-    "height": 0.4300000071525574,
+    "height": 0.434217384164796,
     "mapping": "original care profile"
   },
   {
@@ -835,7 +835,7 @@
   {
     "id": "Daffodil",
     "spread_cm": [
-      13,
+      15,
       17,
       17,
       17
@@ -846,7 +846,7 @@
     "layer": 1,
     "condition": "any",
     "seasons": 15,
-    "height": 0.2908354699611664,
+    "height": 0.2901789751771661,
     "mapping": "original care profile"
   },
   {
@@ -880,7 +880,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 15,
-    "height": 0.08795223385095596,
+    "height": 0.09000413588006347,
     "mapping": "original care profile"
   },
   {
@@ -931,7 +931,7 @@
     "layer": 1,
     "condition": "shade",
     "seasons": 15,
-    "height": 0.13007435202598572,
+    "height": 0.13042665319376892,
     "mapping": "original care profile"
   },
   {
@@ -1141,10 +1141,10 @@
   {
     "id": "Boxwood",
     "spread_cm": [
-      48,
-      66,
-      66,
-      66
+      57,
+      73,
+      75,
+      75
     ],
     "godot_id": 25,
     "godot_name": "Boxwood",
@@ -1158,10 +1158,10 @@
   {
     "id": "Gardenia",
     "spread_cm": [
-      71,
-      94,
-      94,
-      94
+      88,
+      95,
+      95,
+      95
     ],
     "godot_id": 26,
     "godot_name": "Gardenia",
@@ -1279,7 +1279,7 @@
     "spread_cm": [
       20,
       50,
-      238,
+      280,
       150
     ],
     "godot_id": 28,
@@ -1296,7 +1296,7 @@
     "spread_cm": [
       21,
       43,
-      294,
+      339,
       128
     ],
     "godot_id": 29,
@@ -1364,7 +1364,7 @@
     "spread_cm": [
       23,
       81,
-      431,
+      488,
       242
     ],
     "godot_id": 33,
@@ -1662,7 +1662,7 @@
     "layer": 0,
     "condition": "sun",
     "seasons": 3,
-    "height": 0.47999998927116394,
+    "height": 0.48017101001790863,
     "mapping": "original care profile"
   },
   {
@@ -1832,7 +1832,7 @@
     "layer": 0,
     "condition": "sun",
     "seasons": 7,
-    "height": 0.11999999731779099,
+    "height": 0.1308527968125646,
     "mapping": "original care profile"
   },
   {
@@ -1849,7 +1849,7 @@
     "layer": 0,
     "condition": "sun",
     "seasons": 15,
-    "height": 0.10999999940395355,
+    "height": 0.11522339891565846,
     "mapping": "original care profile"
   },
   {

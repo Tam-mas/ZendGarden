@@ -47,8 +47,8 @@ case "$mode" in
     fi
     echo "Desktop run: $report"
     exit "$result" ;;
-  build|import|play|editor|smoke|capture|motion|botany-test|detail-test|furniture-test|grove-test|journal-test|starter-test) ;;
-  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|botany-test|detail-test|furniture-test|grove-test|journal-test|starter-test]' >&2; exit 2 ;;
+  build|import|play|editor|smoke|capture|motion|botany-test|petal-test|detail-test|furniture-test|grove-test|journal-test|starter-test) ;;
+  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|botany-test|petal-test|detail-test|furniture-test|grove-test|journal-test|starter-test]' >&2; exit 2 ;;
 esac
 
 UE_ROOT=$(python3 Tools/engine.py)
@@ -119,12 +119,18 @@ case "$mode" in
   import) exit 0 ;;
   editor) exec "$editor" "$project" "$@" ;;
   play) exec "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 "$@" ;;
-  botany-test)
+  botany-test|petal-test)
+    options=()
+    validation=()
+    if [[ $mode == petal-test ]]; then
+      options=(-ZendPetalCheck)
+      validation=(--petals)
+    fi
     report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
     echo "Botany review $report"
     timeout 6m "$editor" "$project" -game -windowed -ResX=1920 -ResY=1080 -vulkan -unattended -nosplash \
-      -ZendStarterTest -ZendBotanyCheck "-ModelContextProtocolPort=${GARDEN_TEST_PORT:-8012}" '-ExecCmds=r.ScreenPercentage 100,r.VSync 0,t.MaxFPS 0' "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
-    python3 Tests/check_botany.py "$report" ;;
+      -ZendStarterTest -ZendBotanyCheck "${options[@]}" "-ModelContextProtocolPort=${GARDEN_TEST_PORT:-8012}" '-ExecCmds=r.ScreenPercentage 100,r.VSync 0,t.MaxFPS 0' "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
+    python3 Tests/check_botany.py "$report" "${validation[@]}" ;;
   detail-test)
     report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
     echo "Detail review $report"

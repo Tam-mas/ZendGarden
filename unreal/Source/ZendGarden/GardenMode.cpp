@@ -125,9 +125,21 @@ bool ASeasonPawn::Build()
     TSharedPtr<FJsonObject> Layout;
     if (!FFileHelper::LoadFileToString(Data,*(FPaths::ProjectContentDir()/TEXT("Garden/layout.json")))
         || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Data),Layout) || !Layout) return false;
+    // Only these decorative species share the original placement list. Growable
+    // foliage has its own batches. Avoid registering hundreds of empty components.
+    const TSet<FString> BorderSpecies={TEXT("DaisyLeaf"),TEXT("CosmosLeaf"),TEXT("GrassLeaf"),TEXT("FernLeaf"),TEXT("LavenderLeaf")};
+    TSet<FString> Unused;
+    for(int K=0;K<Zend::PlantCount;++K)for(int S=0;S<3;++S){
+        const FString Form=Zend::Botany::Form(K,S);
+        const FString Leaves=Form+TEXT("Leaf");
+        if(!BorderSpecies.Contains(Leaves)&&Leaves!=TEXT("SweetVioletLeaf")&&Leaves!=TEXT("SheepFescueLeaf")
+            &&Leaves!=TEXT("SnowdropLeaf")&&Leaves!=TEXT("CrocusLeaf"))Unused.Add(Leaves);
+        if(EnvironmentOnly)Unused.Add(Form+TEXT("Stem"));
+    }
     for (const auto& Pair:Layout->GetObjectField(TEXT("surfaces"))->Values)
     {
         const FString Key(*Pair.Key);
+        if(Unused.Contains(Key)||Key.EndsWith(TEXT("CrownLeaf"))||Key.EndsWith(TEXT("CrownStem")))continue;
         Batch* B=MakeBatch(Key);
         if (!B) return false;
         Beds.Add(Key,B);
@@ -149,8 +161,6 @@ bool ASeasonPawn::Build()
             if(Key.StartsWith(TEXT("Slate")) && (FMath::Abs(At.X)>980||FMath::Abs(At.Y)>980) && Row[4]->AsNumber()>.8)continue;
             const bool GroundPlant=Key==TEXT("Needle") || Key==TEXT("GrassLeaf") || Key==TEXT("FernLeaf") || Key==TEXT("DaisyLeaf") || Key==TEXT("CosmosLeaf") || Key==TEXT("LavenderLeaf");
             if(GroundPlant){
-                Beds[Key]->SetCullDistances(0,Key==TEXT("GrassLeaf")?1750:2450);
-                Beds[Key]->SetWorldPositionOffsetDisableDistance(1400);
                 if(!Zend::Starter::WorkArea(At.X,At.Y)&&Zend::Starter::StaticClear(At.X,At.Y,22))
                     GroundCover.FindOrAdd(Key).Emplace(FRotator(0,-Row[5]->AsNumber(),0),At,FVector(Row[4]->AsNumber()));
                 continue;
@@ -242,6 +252,22 @@ bool ASeasonPawn::Build()
             GroundCover.FindOrAdd(FString::Printf(TEXT("Sward%d"),Index)).Emplace(FRotator(0,Yaw,0),FVector(X,Y,Z),FVector(Size,Size,Size*(.65f+.53f*Lush)));
         }
     }
+    // The distant field uses the same roots, UVs and leaf tips as the near
+    // surface. Near plants retain wind and full shadows along the path.
+    for(const FString& Key:BorderSpecies){
+        const FString FarKey=TEXT("Field")+Key;
+        const int Edge=Key==TEXT("GrassLeaf")?300:450;
+        auto* Far=Beds[FarKey];
+        Far->InstanceMinDrawDistance=Edge;
+        Far->SetCullDistances(0,Key==TEXT("GrassLeaf")?1750:2450);
+        Far->SetWorldPositionOffsetDisableDistance(1100);
+        Far->ShadowCacheInvalidationBehavior=EShadowCacheInvalidationBehavior::Rigid;
+        Beds[Key]->SetCullDistances(0,Edge);
+        if(!EnvironmentOnly){
+            auto Poses=Groups.FindRef(Key);
+            Groups.Add(FarKey,MoveTemp(Poses));
+        }
+    }
     // Swap the full tessellation for a decimated stand on the same roots.
     for(int K=0;K<3;++K)for(const TCHAR* PartName:{TEXT("Bark"),TEXT("Leaf")}){
         const FString Suffix=FString::FromInt(K)+PartName;
@@ -327,6 +353,10 @@ void ASeasonPawn::DressLawn(const Zend::Starter::Garden& Plot)
             Herbs->ClearInstances();
             if(Rosettes.Num())Herbs->AddInstances(Rosettes,false,false,false);
         }
+        if(auto* Far=Beds.FindRef(TEXT("Field")+Group.Key)){
+            Far->ClearInstances();
+            if(Shown.Num())Far->AddInstances(Shown,false,false,false);
+        }
         auto* BatchMesh=Beds[Group.Key];
         BatchMesh->ClearInstances();
         if(Shown.Num())BatchMesh->AddInstances(Shown,false,false,false);
@@ -363,6 +393,11 @@ void ASeasonPawn::BeginPlay()
     Sun=Part<UDirectionalLightComponent>();
     Sun->SetAtmosphereSunLight(true);
     Sun->SetLightSourceAngle(.85f);
+    // Trace the final few centimetres under leaf margins without long halos.
+    Sun->ContactShadowLengthInWS=true;
+    Sun->ContactShadowLength=4.f;
+    Sun->ContactShadowCastingIntensity=.55f;
+    Sun->ContactShadowNonCastingIntensity=.22f;
     Mist=Part<UExponentialHeightFogComponent>();
     Mist->SetFogHeightFalloff(.25f);
     Bounce=Part<USkyLightComponent>();
@@ -531,7 +566,7 @@ void ASeasonPawn::Refresh(bool KeepGrowth)
         Wet->AddInstance(FTransform(FRotator(0,F.X*2.3+F.Y,0),FVector(F.X,F.Y,0),FVector(.58)));
     const bool Leaves=P.Season!=3;
     // Established flowering borders rest in winter; player plants remain visible and editable.
-    for (const TCHAR* Key:{TEXT("DaisyLeaf"),TEXT("CosmosLeaf"),TEXT("LavenderLeaf")})
+    for (const TCHAR* Key:{TEXT("DaisyLeaf"),TEXT("CosmosLeaf"),TEXT("LavenderLeaf"),TEXT("FieldDaisyLeaf"),TEXT("FieldCosmosLeaf"),TEXT("FieldLavenderLeaf")})
         Beds[Key]->SetVisibility(Leaves);
     for (const TCHAR* Key:{TEXT("CherryLeaf"),TEXT("WillowLeaf"),TEXT("MapleLeaf"),TEXT("Distant2Leaf"),TEXT("Thicket2Leaf")})
         Beds[Key]->SetVisibility(Leaves);

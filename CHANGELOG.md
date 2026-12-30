@@ -1,3 +1,13 @@
+### [2026-12-30 14:36] Added
+
+**Tech:** Extended Unreal plant modelling to 25 more varieties, generated alternative crowns for six woody species and reduced the cost of distant planted borders.
+
+**Dev:** Reshape ProcThreeTree petal and leaf grids, bake local canopy shade, vary wax and surface wear and trace short contact shadows. Keep alternate branches with the saved plant ID, check both forms for clearance and share field placement across near and far meshes. Compare 31 specimens and four timed garden views in the petal replay.
+
+**Plain:** Look for the folds in a tulip, the red tips of hens and chicks and the different shapes of two Japanese maples. Watch a dahlia open over two mornings in the new gallery.
+
+**Why:** Give each species a more distinctive shape up close and keep the walk through planted beds responsive.
+
 ### [2026-12-30 14:12] Added
 
 **Tech:** Rebuilt close-up flowers, foliage and fruit for the Unreal garden and added a camera-matched performance replay.
