@@ -14,17 +14,17 @@ def main():
         print(f"Starter restart passed: {results['checks']} checks. {report}")
         return
     results = json.loads((report / 'starter-results.json').read_text())
-    assert results['checks'] >= 60 and results['failures'] == 0, results
-    assert results['screenshots'] == 100, results
+    assert results['checks'] >= 148 and results['failures'] == 0, results
+    assert results['screenshots'] == 169, results
     log = (report / 'engine.log').read_text()
     check_engine(log)
     assert 'Starter ready.' in log and 'Starter FAIL' not in log
     assert 'Starter missing' not in log and 'Fatal error' not in log
     for name in ('Young', 'Growing', 'Mature', 'Shop', 'Terrain', 'Rain', 'Dusk', 'Guide'):
         read_frame(report / f'Starter{name}.png')
-    for name in ['CollectionOverview','CollectionWalk']+[f'Collection{k:02d}' for k in range(25,45)]+[f'Interface{k}' for k in range(5)]+[f'WindFrame{k:03d}' for k in range(65)]:
+    for name in ['CollectionOverview','CollectionWalk']+[f'Collection{k:02d}' for k in range(25,45)]+[f'Interface{k}' for k in range(5)]+[f'WindFrame{k:03d}' for k in range(129)]+['HalfGrown','Petals','PathStudy','FruitStudy','WrenFlight']:
         read_frame(report / f'{name}.png',verbose=False)
-    print(f"Starter runtime passed: {results['checks']} checks and 100 GPU screenshots. {report}")
+    print(f"Starter runtime passed: {results['checks']} checks and 169 GPU screenshots. {report}")
 
 if __name__ == '__main__':
     main()

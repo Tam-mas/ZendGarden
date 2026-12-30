@@ -48,7 +48,7 @@ AStarterCharacter::Batch* AStarterCharacter::GetBatch(const FString& Key,const F
     auto* Mesh=LoadObject<UStaticMesh>(nullptr,*Path);
     if(!Mesh){UE_LOG(LogTemp,Error,TEXT("Starter missing %s"),*Path);return nullptr;}
     auto* B=NewObject<Batch>(WorldActor);WorldActor->AddInstanceComponent(B);B->SetupAttachment(WorldActor->GetRootComponent());B->SetMobility(EComponentMobility::Movable);
-    B->SetStaticMesh(Mesh);B->SetCollisionEnabled(ECollisionEnabled::NoCollision);B->SetCanEverAffectNavigation(false);B->NumCustomDataFloats=1;B->InstancingRandomSeed=81;B->RegisterComponent();
+    B->SetStaticMesh(Mesh);B->SetCollisionEnabled(ECollisionEnabled::NoCollision);B->SetCanEverAffectNavigation(false);B->InstancingRandomSeed=81;B->RegisterComponent();
     if(!Material.IsEmpty()) {
         auto* M=LoadObject<UMaterialInterface>(nullptr,*(TEXT("/Game/InSeason/M_")+Material+TEXT(".M_")+Material));
         if(M)B->SetMaterial(0,M);
@@ -57,7 +57,7 @@ AStarterCharacter::Batch* AStarterCharacter::GetBatch(const FString& Key,const F
     Batches.Add(Key,B);return B;
 }
 void AStarterCharacter::Add(const FString& Key,const FTransform& Pose,const FString& Material) {
-    if(auto* B=GetBatch(Key,Material)){const int I=B->AddInstance(Pose);B->SetCustomDataValue(I,0,1,true);}
+    if(auto* B=GetBatch(Key,Material))B->AddInstance(Pose);
 }
 void AStarterCharacter::Cube(const FString& Key,FVector At,FVector Size,const FString& Material,FRotator Rotation) { Add(Key+TEXT(":Cube"),FTransform(Rotation,At,Size/100),Material); }
 UBoxComponent* AStarterCharacter::Box(FVector At,FVector Extent,FRotator Rotation,int UID) {
@@ -77,30 +77,36 @@ void AStarterCharacter::BuildWorld() {
     for(FVector P:{FVector(-35,375,150),FVector(115,-390,150),FVector(800,560,150),FVector(600,-960,150),FVector(-700,-900,150)})Box(P,FVector(16,16,150));
     for(int X:{79,403})for(int Y:{130,386})Box(FVector(X,Y,123),FVector(8,8,123));
     // Low timber edges and labelled habitats make layering and care readable in one small area.
+    auto Rail=[this](FVector At,float Length,bool AlongY,float Thickness,float Height){
+        const FString Key=FString::Printf(TEXT("Rail%d"),int(Length));
+        Add(Key,FTransform(FRotator(0,AlongY?90:0,0),At,FVector((Length+(AlongY?0:2*Thickness))/100,Thickness/7,Height/10)));
+    };
     for(int I=0;I<3;++I) {
-        const FVector C=I==0?FVector(-445,-390,0):I==1?FVector(-445,-90,0):FVector(110,-610,0);
-        const FVector Size=I==0?FVector(410,260,4):I==1?FVector(410,140,4):FVector(380,180,4);
-        Cube(TEXT("BedSoil"),C,Size,TEXT("Soil"));Box(C,Size*.5);
+        const auto Soil=Bed(I);const FVector C(Soil.X,Soil.Y,0),Size(Soil.Width,Soil.Depth,4);
+        Add(TEXT("BedEarth"),FTransform(FRotator::ZeroRotator,C+FVector(0,0,2),FVector(Size.X/100,Size.Y/100,1)));
+        Box(C,Size*.5);
         for(int Sign:{-1,1}){
             const FVector A=C+FVector(Sign*(Size.X/2+4),0,5),B=C+FVector(0,Sign*(Size.Y/2+4),5);
-            Cube(TEXT("BedRail"),A,FVector(7,Size.Y+14,10),TEXT("Oak"));Box(A,FVector(3.5,Size.Y/2+7,5));
-            Cube(TEXT("BedRail"),B,FVector(Size.X+14,7,10),TEXT("Oak"));Box(B,FVector(Size.X/2+7,3.5,5));
+            Rail(A,Size.Y,true,7,10);Box(A,FVector(3.5,Size.Y/2+7,5));
+            Rail(B,Size.X,false,7,10);Box(B,FVector(Size.X/2+7,3.5,5));
         }
         const FVector Sign=C+FVector(-Size.X/2-5,0,38);
-        Cube(TEXT("BedSign"),Sign+FVector(3,0,0),FVector(4,85,22),TEXT("Oak"));
+        Box(Sign+FVector(3,0,0),FVector(2,42.5,11));
+        Cube(TEXT("BedSign"),Sign+FVector(3,0,0),FVector(4,85,22),TEXT("Cedar"));
         Cube(TEXT("BedSignPost"),Sign+FVector(3,0,-22),FVector(4,4,32),TEXT("Oak"));
         Label(I==0?TEXT("SUN"):I==1?TEXT("SHADE"):TEXT("WATERSIDE"),Sign,12);
     }
     for(int I=0;I<ExhibitCount;++I){
         const auto B=Exhibit(I);const FVector C(B.X,B.Y,0);
-        Cube(TEXT("ExhibitSoil"),C,FVector(B.Width,B.Depth,4),TEXT("Soil"));Box(C,FVector(B.Width/2,B.Depth/2,2));
+        Add(TEXT("BedEarth"),FTransform(FRotator::ZeroRotator,C+FVector(0,0,2),FVector(B.Width/100,B.Depth/100,1)));Box(C,FVector(B.Width/2,B.Depth/2,2));
         for(int Sign:{-1,1}){
-            Cube(TEXT("ExhibitRail"),C+FVector(Sign*(B.Width/2+3),0,4),FVector(6,B.Depth+12,8),TEXT("Oak"));
-            Cube(TEXT("ExhibitRail"),C+FVector(0,Sign*(B.Depth/2+3),4),FVector(B.Width+12,6,8),TEXT("Oak"));
+            Rail(C+FVector(Sign*(B.Width/2+3),0,4),B.Depth,true,6,8);
+            Rail(C+FVector(0,Sign*(B.Depth/2+3),4),B.Width,false,6,8);
         }
         const float Yaw=I<5?-90.f:I<10?90.f:I<15?0.f:180.f;const FVector Facing=FRotator(0,Yaw,0).Vector();
         const FVector Sign=C+Facing*((I<10?B.Depth:B.Width)/2+10)+FVector(0,0,48);
-        Cube(TEXT("ExhibitSign"),Sign-Facing*3,FVector(4,220,32),TEXT("Oak"),FRotator(0,Yaw,0));
+        Box(Sign-Facing*3,FVector(2,110,16),FRotator(0,Yaw,0));
+        Cube(TEXT("ExhibitSign"),Sign-Facing*3,FVector(4,220,32),TEXT("Cedar"),FRotator(0,Yaw,0));
         Cube(TEXT("ExhibitPost"),Sign-Facing*3-FVector(0,0,30),FVector(4,4,40),TEXT("Oak"));Label(UTF8_TO_TCHAR(Zend::PlantNames[NewSpeciesStart+I]),Sign+FVector(0,0,5),10,Yaw);
         Label(TEXT("40%  /  72%  /  100% grown"),Sign-FVector(0,0,9),7,Yaw);
     }
@@ -132,24 +138,33 @@ float AStarterCharacter::PlantZ(const Plant& P) const {
     const int O=Garden.ObjectIndex(P.Container);return O>=0?Objects[Garden.Current.Props[O].Kind].Height-6:Garden.Height(P.X,P.Y)+.5f;
 }
 void AStarterCharacter::RenderPlants() {
-    TMap<FString,TArray<FTransform>> Poses;TMap<FString,TArray<float>> Weights;
+    TMap<FString,TArray<FTransform>> Poses;
     auto* Markers=GetBatch(TEXT("Marker:Cube"),TEXT("Oak"));Markers->ClearInstances();
     for(int I=0;I<int(Garden.Current.Plants.size());++I) {
         const auto& P=Garden.Current.Plants[I];if(P.Wild && P.Cuts>=3)continue;
         const float F=I<int(Growth.Shown.size())?Growth.Shown[I]:Fraction(P),Scale=(.12f+.88f*F)*(1-std::min(2,P.Cuts)*.2f);
-        const float Width=1-P.Pruned*(Profiles[P.Kind].Layer>=2?.20f:.07f),Height=1-P.Pruned*.30f;
-        const auto W=Zend::GrowthWeights(F);
+        const float Fit=Garden.Fit(P.Kind,P.X,P.Y,P.Container,P.UID);
+        const float Width=Fit*(1-P.Pruned*(Profiles[P.Kind].Layer>=2?.20f:.07f)),Height=(SolidCrop(P.Kind)?Fit:1.f)*(1-P.Pruned*.30f);
+        const auto W=Growth.Weights(I);
         const FString Base=UTF8_TO_TCHAR(Zend::PlantKeys[P.Kind]);
-        for(int S=0;S<3;++S)if(W[S]>.00001f)for(int Part=0;Part<(Zend::PlantHasStem[P.Kind]?2:1);++Part){const FString Key=TEXT("Plant:")+Base+(S==0?TEXT("Young"):S==1?TEXT("Developing"):TEXT(""))+(Part?TEXT("Stem"):TEXT("Leaf"));Poses.FindOrAdd(Key).Emplace(FRotator(0,P.UID*137.5f,0),FVector(P.X,P.Y,PlantZ(P)),FVector(Scale*Width,Scale*Width,Scale*Height));Weights.FindOrAdd(Key).Add(W[S]);}
+        for(int S=0;S<3;++S)if(W[S]>.00001f)for(int Part=0;Part<(Zend::PlantHasStem[P.Kind]?2:1);++Part){const FString Key=TEXT("Plant:")+Base+(S==0?TEXT("Young"):S==1?TEXT("Developing"):TEXT(""))+(Part?TEXT("Stem"):TEXT("Leaf"));Poses.FindOrAdd(Key).Emplace(FRotator(0,P.UID*137.5f,0),FVector(P.X,P.Y,PlantZ(P)),FVector(Scale*Width,Scale*Width,Scale*Height)*Zend::GrowthMotion::FormScale(W[S]));}
         if(F<.52f && !P.Wild)Markers->AddInstance(FTransform(FRotator(0,0,-8),FVector(P.X-10,P.Y,PlantZ(P)+6),FVector(.02,.035,.12)));
     }
-    for(auto& Pair:Batches)if(Pair.Key.StartsWith(TEXT("Plant:"))){auto* B=Pair.Value;auto& V=Poses.FindOrAdd(Pair.Key);if(B->GetInstanceCount()!=V.Num()){B->ClearInstances();if(V.Num())B->AddInstances(V,false,false,false);}else if(V.Num())B->BatchUpdateInstancesTransforms(0,V,false,false,true);auto& W=Weights.FindOrAdd(Pair.Key);for(int I=0;I<W.Num();++I)B->SetCustomDataValue(I,0,W[I],false);if(V.Num())B->MarkRenderStateDirty();}
+    for(auto& Pair:Batches)if(Pair.Key.StartsWith(TEXT("Plant:"))){
+        auto* B=Pair.Value;
+        auto& V=Poses.FindOrAdd(Pair.Key);
+        if(B->GetInstanceCount()!=V.Num()){
+            B->ClearInstances();
+            if(V.Num())B->AddInstances(V,false,false,false);
+        }else if(V.Num())B->BatchUpdateInstancesTransforms(0,V,false,true,false);
+    }
 }
 void AStarterCharacter::Sync(bool Animate) {
     std::vector<Zend::Flower> Display;std::vector<int> IDs;
     for(const auto& P:Garden.Current.Plants){Display.push_back({P.X,P.Y,P.Kind,Fraction(P),P.Water>0});IDs.push_back(P.UID);}
     if(!Animate||IDs!=VisualIDs||Garden.Current.ReducedMotion)Growth.Snap(Display);else Growth.Begin(Display);
     VisualIDs=IDs;RenderPlants();
+    Environment->DressLawn(Garden);
     for(auto* C:PropColliders)C->DestroyComponent();PropColliders.Reset();for(auto* L:PropLights)L->DestroyComponent();PropLights.Reset();
     for(auto& Pair:Batches)if(Pair.Key.StartsWith(TEXT("Prop:"))||Pair.Key==TEXT("Wet")||Pair.Key==TEXT("Raked:Cube")||Pair.Key==TEXT("Grooves:Cube")||Pair.Key==TEXT("Earth:Cube"))Pair.Value->ClearInstances();
     for(const auto& O:Garden.Current.Props) {
@@ -215,7 +230,7 @@ void AStarterCharacter::ShowCursor() {
     int Kind=BuildKind;const int MovingO=Garden.ObjectIndex(MovingProp);if(MovingO>=0)Kind=Garden.Current.Props[MovingO].Kind;
     FString Key;
     if(Kind>=0){Valid=Garden.CanObject(Kind,Target.X,Target.Y,BuildYaw,MovingProp,GetActorLocation().X,GetActorLocation().Y);if(BuildKind>=0)Valid&=Garden.Current.Coins>=Objects[Kind].Price;Key=UTF8_TO_TCHAR(Objects[Kind].Mesh);Width=FMath::Max(Objects[Kind].X,Objects[Kind].Y);}
-    else if(Tool==1||MovingPlant||StoredIndex>=0){int K=Seed;const int P=Garden.PlantIndex(MovingPlant);if(P>=0)K=Garden.Current.Plants[P].Kind;if(StoredIndex>=0&&StoredIndex<int(Garden.Current.Stored.size()))K=Garden.Current.Stored[StoredIndex].Kind;Valid=Garden.CanPlant(K,Target.X,Target.Y,Container,MovingPlant);}
+    else if(Tool==1||MovingPlant||StoredIndex>=0){int K=Seed;const int P=Garden.PlantIndex(MovingPlant);if(P>=0)K=Garden.Current.Plants[P].Kind;if(StoredIndex>=0&&StoredIndex<int(Garden.Current.Stored.size()))K=Garden.Current.Stored[StoredIndex].Kind;Width=Container?20.f:Crown(K);Valid=Garden.CanPlant(K,Target.X,Target.Y,Container,MovingPlant);}
     if(Tool==2)Width=65+Garden.Current.Upgrades[0]*125;
     if(Tool==3)Width=PruneWidth/2;if(Tool==4)Width=65+40*Garden.Current.Upgrades[4];if(Tool==7)Width=(110+40*Garden.Current.Upgrades[3])/2;if(Tool==8)Width=37.5;
     DrawDebugBox(GetWorld(),Target+FVector(0,0,2),FVector(Width,Width,1),FQuat::Identity,Valid?FColor(127,215,134):FColor(235,104,79),false,0,0,1.4f);

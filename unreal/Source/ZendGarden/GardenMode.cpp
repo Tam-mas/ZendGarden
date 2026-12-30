@@ -81,8 +81,12 @@ ASeasonPawn::Batch* ASeasonPawn::MakeBatch(const FString& Key)
         return nullptr;
     }
     Batch* B=Part<Batch>();
+    if(Key.StartsWith(TEXT("Sward"))){
+        B->SetCastShadow(false);
+        B->SetCullDistances(0,1800);
+    }
     if(Key.StartsWith(TEXT("Distant"))){
-        // These fixed background stands need no per-frame shadow rebuild for a 3 cm breeze.
+        // These fixed background stands need no per-frame shadow rebuild for canopy flutter.
         // Keep nearby plant shadows fully animated; stop distant canopy WPO beyond 25 metres.
         B->ShadowCacheInvalidationBehavior=EShadowCacheInvalidationBehavior::Rigid;
         B->SetWorldPositionOffsetDisableDistance(2500);
@@ -125,9 +129,15 @@ bool ASeasonPawn::Build()
         if(Key==TEXT("Needle")||Key.StartsWith(TEXT("Hill")))continue;
         if(EnvironmentOnly) {
             const FVector At=Position(Row);
+            if(Key.StartsWith(TEXT("Meadow")))continue;
             if(Key.StartsWith(TEXT("Slate")) && (FMath::Abs(At.X)>980||FMath::Abs(At.Y)>980) && Row[4]->AsNumber()>.8)continue;
             const bool GroundPlant=Key==TEXT("Needle") || Key==TEXT("GrassLeaf") || Key==TEXT("FernLeaf") || Key==TEXT("DaisyLeaf") || Key==TEXT("CosmosLeaf") || Key==TEXT("LavenderLeaf");
-            if((GroundPlant || Key==TEXT("Lamp") || Key==TEXT("Glow")) && Zend::Starter::WorkArea(At.X,At.Y))continue;
+            if(GroundPlant){
+                if(!Zend::Starter::WorkArea(At.X,At.Y)&&Zend::Starter::StaticClear(At.X,At.Y,22))
+                    GroundCover.FindOrAdd(Key).Emplace(FRotator(0,-Row[5]->AsNumber(),0),At,FVector(Row[4]->AsNumber()));
+                continue;
+            }
+            if((Key==TEXT("Lamp") || Key==TEXT("Glow")) && Zend::Starter::WorkArea(At.X,At.Y))continue;
         }
         Groups.FindOrAdd(Key).Emplace(FRotator(0,-Row[5]->AsNumber(),0),Position(Row),FVector(Row[4]->AsNumber()));
         if (Key==TEXT("Glow"))
@@ -141,6 +151,33 @@ bool ASeasonPawn::Build()
         }
     }
     for(const auto& Value:Scenery->GetArrayField(TEXT("instances"))){const auto& R=Value->AsArray();Groups.FindOrAdd(R[0]->AsString()).Emplace(FRotator(0,-R[5]->AsNumber(),0),Position(R),FVector(R[4]->AsNumber()));}
+    if(EnvironmentOnly){
+        // Broken runs of stepping stones leave stretches of gravel between beds.
+        FRandomStream Stone(139);
+        for(int Axis=0;Axis<2;++Axis)for(int Side:{-1,1}){
+            const int Count=Axis?14:17;
+            for(int I=-Count;I<=Count;++I){
+                const float Along=I*66.f,Across=Side*(Axis?1200.f:1000.f)+Stone.FRandRange(-6,6);
+                const FVector At(Axis?Across:Along,Axis?Along:Across,-.35);
+                if((I+Count)%9>=6||!Zend::Starter::StaticClear(At.X,At.Y,24))continue;
+                const FString Key=FString::Printf(TEXT("Slate%d"),Stone.RandRange(0,4));
+                Groups.FindOrAdd(Key).Emplace(FRotator(0,(Axis?90:0)+Stone.FRandRange(-13,13),0),At,
+                    FVector(Stone.FRandRange(.8f,1.f),Stone.FRandRange(.69f,.91f),.7f));
+            }
+        }
+        // All random choices precede masking so a moved chair only changes its own patch.
+        FRandomStream R(963);
+        for(int J=-40;J<40;++J)for(int I=-50;I<50;++I){
+            const float X=I*40+R.FRandRange(3,37),Y=J*40+R.FRandRange(3,37);
+            const float Lush=.5f+.23f*FMath::Sin(.015f*X+.01f*Y)+.16f*FMath::Cos(.027f*Y)+R.FRandRange(-.16f,.16f);
+            const float Size=R.FRandRange(.72f,1.08f),Yaw=R.FRandRange(0,360);
+            if(Lush<.13f||Zend::Starter::BedIndex(X,Y)>=0||Zend::Starter::BedGap(X,Y).Rail<41||
+               Zend::Starter::Inside(X,Y,409,791,-641,-259)||!Zend::Starter::StaticClear(X,Y,32))continue;
+            const float Z=-1.f+.5f*FMath::Sin(.03f*Y+.01f*X)*FMath::Cos(.02f*X)+.4f*FMath::Sin(.05f*X-.02f*Y);
+            const int Index=FMath::Clamp(int(Lush*5),0,4);
+            GroundCover.FindOrAdd(FString::Printf(TEXT("Sward%d"),Index)).Emplace(FRotator(0,Yaw,0),FVector(X,Y,Z),FVector(Size,Size,Size*(.65f+.53f*Lush)));
+        }
+    }
     for (auto& G:Groups) Beds[G.Key]->AddInstances(G.Value,false,true,false);
     if (!Groups.Contains(TEXT("MapleBark"))) return false;
     for (const auto& Value:Layout->GetArrayField(TEXT("forks")))
@@ -159,13 +196,36 @@ bool ASeasonPawn::Build()
             const FString MeshKey=FString(UTF8_TO_TCHAR(Key))+Stage+TEXT("Leaf");
             Batch* Plants=MakeBatch(MeshKey);
             if (!Plants) return false;
-            Plants->NumCustomDataFloats=1;
             Plantings.Add(Plants);
         }
     }
     return Forks.Num()==4 && Beds.Contains(TEXT("Wet")) && Beds.Contains(TEXT("Drop"))
         && Beds.Contains(TEXT("Wren")) && Beds.Contains(TEXT("Ripple"))
         && Beds.Contains(TEXT("PortWing")) && Beds.Contains(TEXT("StarboardWing"));
+}
+
+void ASeasonPawn::DressLawn(const Zend::Starter::Garden& Plot)
+{
+    using namespace Zend::Starter;
+    for(const auto& Group:GroundCover){
+        TArray<FTransform> Shown;
+        const bool Lawn=Group.Key.StartsWith(TEXT("Sward"));
+        for(const auto& Pose:Group.Value){
+            const auto At=Pose.GetLocation();
+            const float Radius=Lawn?40.f:55.f*Pose.GetScale3D().X;
+            if(Plot.OnPath(At.X,At.Y,Lawn?26:6))continue;
+            bool Clear=true;
+            for(const auto& O:Plot.Current.Props)if(Covers(O,At.X,At.Y,Radius)){Clear=false;break;}
+            if(Clear)for(const auto& P:Plot.Current.Plants){
+                if(P.Wild&&P.Cuts>=3)continue;
+                if(FMath::Square(Radius+(SolidCrop(P.Kind)?Crown(P.Kind):10.f))>Zend::Distance2(At.X,At.Y,P.X,P.Y)){Clear=false;break;}
+            }
+            if(Clear)Shown.Add(Pose);
+        }
+        auto* BatchMesh=Beds[Group.Key];
+        BatchMesh->ClearInstances();
+        if(Shown.Num())BatchMesh->AddInstances(Shown,false,false,false);
+    }
 }
 
 void ASeasonPawn::BeginPlay()
@@ -197,7 +257,7 @@ void ASeasonPawn::BeginPlay()
     Part<USkyAtmosphereComponent>();
     Sun=Part<UDirectionalLightComponent>();
     Sun->SetAtmosphereSunLight(true);
-    Sun->SetLightSourceAngle(2.2f);
+    Sun->SetLightSourceAngle(.85f);
     Mist=Part<UExponentialHeightFogComponent>();
     Mist->SetFogHeightFalloff(.25f);
     Bounce=Part<USkyLightComponent>();
@@ -292,20 +352,25 @@ void ASeasonPawn::Sky()
         auto* M=Pair.Value;
         const FString& Key=Pair.Key;
         FLinearColor Tint=FLinearColor::White;
+        if(Key.EndsWith(TEXT("Leaf")) || Key==TEXT("M_Turf")){
+            M->SetScalarParameterValue(TEXT("Roughness"),.91f);
+            Tint=Key==TEXT("M_Turf")?FLinearColor(.62f,.72f,.52f):FLinearColor(.8f,.84f,.78f);
+        }
         if (Key==TEXT("M_Glow")) M->SetScalarParameterValue(TEXT("Light"),Late ? 4.f : .04f);
-        if (Key==TEXT("M_Slate") || Key==TEXT("M_Granite") || Key==TEXT("M_Oak"))
+        if (Key==TEXT("M_Slate") || Key==TEXT("M_Granite") || Key==TEXT("M_Oak") || Key==TEXT("M_Cedar"))
         {
             M->SetScalarParameterValue(TEXT("Roughness"),P.Rain ? .19f : (Key==TEXT("M_Slate") ? .4f : .62f));
+            if(Key==TEXT("M_Cedar"))Tint=FLinearColor(.74f,.7f,.68f);
             if (P.Rain) Tint=FLinearColor(.58f,.62f,.65f);
         }
-        if(Key==TEXT("M_Ground")||Key==TEXT("M_Forest")||Key==TEXT("M_Soil")||Key==TEXT("M_Gravel")){
-            M->SetScalarParameterValue(TEXT("Roughness"),P.Rain?.48f:.85f);
+        if(Key==TEXT("M_Ground")||Key==TEXT("M_Forest")||Key==TEXT("M_Soil")||Key==TEXT("M_Loam")||Key==TEXT("M_Gravel")){
+            M->SetScalarParameterValue(TEXT("Roughness"),P.Rain?.55f:(Key==TEXT("M_Loam")?1.23f:.85f));
             if(Key==TEXT("M_Ground"))Tint=FLinearColor(.64f,.90f,.62f);
             if(P.Rain)Tint*=FLinearColor(.64f,.70f,.64f);
             else if(P.Season==3)Tint=FLinearColor(.89f,.88f,.86f);
         }
         if(Key==TEXT("M_Distant2Leaf")&&P.Season==2)Tint=FLinearColor(1.8f,1.1f,.34f);
-        if (Key==TEXT("M_Meadow") || Key==TEXT("M_GrassLeaf"))
+        if (Key==TEXT("M_Meadow") || Key==TEXT("M_Turf") || Key==TEXT("M_GrassLeaf"))
         {
             if (P.Season==1) Tint=FLinearColor(.81f,.94f,.74f);
             if (P.Season==2) Tint=FLinearColor(1.23f,.73f,.44f);
@@ -326,28 +391,24 @@ void ASeasonPawn::Sky()
 void ASeasonPawn::RenderPlants()
 {
     TArray<TArray<FTransform>> Transforms; Transforms.SetNum(Plantings.Num());
-    TArray<TArray<float>> Weights; Weights.SetNum(Plantings.Num());
     for (int32 I=0; I<int32(Garden.Current.Flowers.size()); ++I)
     {
         const auto& F=Garden.Current.Flowers[I];
         const float Growth=Grown ? 1.f : GrowthMotion.Shown[I];
-        const auto Blend=Zend::GrowthWeights(Growth);
+        const auto Blend=Grown ? Zend::GrowthMotion::Settled(1) : GrowthMotion.Weights(I);
         for (int32 Stage=0;Stage<3;++Stage) if (Blend[Stage]>.00001f)
         {
             const int32 BatchIndex=F.Kind*3+Stage;
-            Transforms[BatchIndex].Emplace(FRotator(0,F.X*2.3+F.Y,0),FVector(F.X,F.Y,0),FVector(Growth));
-            Weights[BatchIndex].Add(Blend[Stage]);
+            Transforms[BatchIndex].Emplace(FRotator(0,F.X*2.3+F.Y,0),FVector(F.X,F.Y,0),FVector(Growth*Zend::GrowthMotion::FormScale(Blend[Stage])));
         }
     }
     for (int32 I=0;I<Plantings.Num();++I)
     {
         const FString StemKey=FString(UTF8_TO_TCHAR(Zend::PlantKeys[I/3]))+(I%3==0?TEXT("Young"):I%3==1?TEXT("Developing"):TEXT(""))+TEXT("Stem");
-        for(auto* B:{Plantings[I],Beds.FindRef(StemKey)}){if(!B)continue;B->NumCustomDataFloats=1;
+        for(auto* B:{Plantings[I],Beds.FindRef(StemKey)}){if(!B)continue;
         if (B->GetInstanceCount()!=Transforms[I].Num())
         { B->ClearInstances(); if (!Transforms[I].IsEmpty()) B->AddInstances(Transforms[I],false,false,false); }
-        else if (!Transforms[I].IsEmpty()) B->BatchUpdateInstancesTransforms(0,Transforms[I],false,false,true);
-        for (int32 J=0;J<Weights[I].Num();++J) B->SetCustomDataValue(J,0,Weights[I][J],false);
-        if (!Transforms[I].IsEmpty()) B->MarkRenderStateDirty();
+        else if (!Transforms[I].IsEmpty()) B->BatchUpdateInstancesTransforms(0,Transforms[I],false,true,false);
         }
     }
 }
@@ -401,7 +462,7 @@ void ASeasonPawn::Visit(float Delta)
     auto* Bird=Beds[TEXT("Wren")];
     const FTransform Pose(FRotator(0,Facing,0),At,FVector(1.25));
     if (!Bird->GetInstanceCount()) Bird->AddInstance(Pose);
-    else Bird->UpdateInstanceTransform(0,Pose,false,true,true);
+    else Bird->UpdateInstanceTransform(0,Pose,false,true,false);
     for (const int Side:{-1,1})
     {
         auto* Wing=Beds[Side<0 ? TEXT("PortWing") : TEXT("StarboardWing")];
@@ -411,7 +472,7 @@ void ASeasonPawn::Visit(float Delta)
         const FTransform Hinge(FRotator(0,0,Side*54*FMath::Sin(Clock*55)),
                                FVector(.3,Side*1.4,5.3),FVector(1,Spread,1));
         if (!Wing->GetInstanceCount()) Wing->AddInstance(Hinge*Pose);
-        else Wing->UpdateInstanceTransform(0,Hinge*Pose,false,true,true);
+        else Wing->UpdateInstanceTransform(0,Hinge*Pose,false,true,false);
     }
     const bool Drinking=Stop==-1 && Flight==1;
     Birds->SetVolumeMultiplier(Drinking ? .21f : .001f);
@@ -585,16 +646,16 @@ void ASeasonPawn::MovePreview()
     const bool Valid=!Seated && Reach && Garden.CanMove(Moving,Target.X,Target.Y);
     const FVector At=Valid ? FVector(Target.X,Target.Y,0) : FVector(F.X,F.Y,0);
     const FRotator Twist(0,F.X*2.3+F.Y,0);
-    const auto Blend=Zend::GrowthWeights(F.Growth);
+    const auto Blend=GrowthMotion.Weights(Moving);
     for (int32 Stage=0;Stage<3;++Stage) if (Blend[Stage]>.00001f)
     {
         int32 Instance=0;
         for (int32 I=0;I<Moving;++I)
         {
             const auto& Other=Garden.Current.Flowers[I];
-            if (Other.Kind==F.Kind && Zend::GrowthWeights(Other.Growth)[Stage]>.00001f) ++Instance;
+            if (Other.Kind==F.Kind && GrowthMotion.Weights(I)[Stage]>.00001f) ++Instance;
         }
-        Plantings[F.Kind*3+Stage]->UpdateInstanceTransform(Instance,FTransform(Twist,At,FVector(F.Growth)),false,true,true);
+        Plantings[F.Kind*3+Stage]->UpdateInstanceTransform(Instance,FTransform(Twist,At,FVector(F.Growth*Zend::GrowthMotion::FormScale(Blend[Stage]))),false,true,true);
     }
     if (F.Watered)
     {
@@ -611,7 +672,7 @@ void ASeasonPawn::Tick(float Seconds)
     const float Delta=FMath::Min(Seconds,.08f);
     Clock+=Delta;
     if(!WindCollection)WindCollection=LoadObject<UMaterialParameterCollection>(nullptr,TEXT("/Game/InSeason/GardenWind.GardenWind"));
-    if(WindCollection){auto* W=GetWorld()->GetParameterCollectionInstance(WindCollection);W->SetScalarParameterValue(TEXT("Clock"),WindOverride>=0?WindOverride:Clock);W->SetScalarParameterValue(TEXT("Enabled"),WindEnabled?1.f:0.f);}
+    if(WindCollection){auto* W=GetWorld()->GetParameterCollectionInstance(WindCollection);W->SetScalarParameterValue(TEXT("Clock"),WindOverride>=0?WindOverride:Clock);W->SetScalarParameterValue(TEXT("Enabled"),WindEnabled?1.45f:0.f);}
     Guide-=Delta;
     MessageTime-=Delta;
     if (!Smoke)
@@ -901,7 +962,7 @@ void ASeasonPawn::CaptureMotion()
     {
         if (FScreenshotRequest::IsScreenshotRequested()) return;
         if (IFileManager::Get().FileSize(*Shot)<=0) { FPlatformMisc::RequestExit(false); return; }
-        const auto Weights=Zend::GrowthWeights(GrowthMotion.Shown[0]);
+        const auto Weights=GrowthMotion.Weights(0);
         UE_LOG(LogTemp,Display,TEXT("In Season motion %d | growth %.6f | weights %.6f %.6f %.6f"),
             MotionFrame,GrowthMotion.Shown[0],Weights[0],Weights[1],Weights[2]);
         if (MotionFrame==180)

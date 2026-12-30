@@ -102,8 +102,25 @@ int main() {
     std::getline(Lines,Line);std::istringstream Words(Line);std::string Word;int N=0;while(Words>>Word){if(N==1)Word="1";if(N<16)Old+=Word+" ";++N;}Old+="\n";
     std::getline(Lines,Line);Old+=Line+"\n";std::getline(Lines,Line);std::istringstream Basket(Line);for(int I=0;I<25;++I){Basket>>Word;Old+=Word+" ";}Old+="\n";while(std::getline(Lines,Line))Old+=Line+"\n";
     assert(Decode(Old,Copy)&&Copy.Plants.size()==3&&!Copy.ExhibitionInstalled&&Copy.Wind);Legacy.Current=Copy;Legacy.InstallExhibition();assert(Legacy.Current.Plants.size()==63&&Legacy.Current.Props.size()==1);
-    for(float T=0;T<87;T+=.1f){const float W=Zend::Gust(T);assert(W>=0&&W<=1);assert(std::abs(W-Zend::Gust(T+29))<.0001f);}
-    assert(Zend::Gust(3)==0&&Zend::Gust(19)==0&&Zend::Gust(11)>.999&&Zend::Gust(NAN)==0);
-    assert(std::abs(Zend::Gust(12.4f,1000,0)-Zend::Gust(11))<.0001f);
+    Garden Room;
+    assert(!Room.CanPlant(1,-620,-390)); // sun sign
+    assert(!Room.CanPlant(0,-495,-517)); // rail
+    assert(Room.PlantAt(36,-445,-390));
+    assert(!Room.CanPlant(1,-365,-390)); // even across planting layers
+    assert(Room.PlantAt(1,-445,-90));
+    assert(!Room.MovePlant(Room.Current.Plants.back().UID,-365,-390));
+    Garden Seats;assert(Seats.Buy(1,500,400,45));
+    assert(!Seats.CanPlant(1,578,400));
+    assert(Seats.PlantAt(1,690,400));
+    assert(!Seats.MoveObject(Seats.Current.Props[0].UID,615,400,45));
+    for(const auto& P:Collection.Current.Plants){
+        const float Fit=Collection.Fit(P.Kind,P.X,P.Y,P.Container,P.UID);
+        const auto Gap=BedGap(P.X,P.Y);
+        assert(Fit*Profiles[P.Kind].Sign+WindRoom(P.Kind)<=Gap.Sign+.001f);
+        assert(Fit*Profiles[P.Kind].Base+WindRoom(P.Kind)*.32f<=Gap.Rail+.001f);
+    }
+    for(float T=0;T<87;T+=.1f){const float W=Zend::Gust(T);assert(W>=-.19f&&W<=1);assert(std::abs(W-Zend::Gust(T+29))<.0001f);}
+    assert(Zend::Gust(3)==0&&Zend::Gust(19)==0&&Zend::Gust(11)>.87&&Zend::Gust(14)<0&&Zend::Gust(NAN)==0);
+    assert(std::abs(Zend::Gust(12.4f,1000,0)-Zend::Gust(11))<.121f);
     std::cout<<"Starter model: care, gathering, pruning, economy, placement, containers, terrain, undo and persistence passed.\n";
 }

@@ -14,6 +14,7 @@
 #include "HAL/FileManager.h"
 #include "InputKeyEventArgs.h"
 #include "ShaderCompiler.h"
+#include "HAL/IConsoleManager.h"
 using namespace Zend::Starter;
 void AStarterCharacter::Check(bool Condition,const TCHAR* Name) {
     ++TestChecks;
@@ -36,7 +37,7 @@ void AStarterCharacter::TestTick(float Delta) {
 #if WITH_EDITOR
         if(GShaderCompilingManager && GShaderCompilingManager->IsCompiling()){TestTime=0;return;}
 #endif
-        if(TestTime<(TestPendingShot.Contains(TEXT("WindFrame"))?.18f:2.f))return;
+        if(TestTime<(TestPendingShot.Contains(TEXT("WindFrame"))?.09f:TestPendingShot.Contains(TEXT("WrenFlight"))?.20f:2.f))return;
         if(!TestTicks){FScreenshotRequest::RequestScreenshot(TestPendingShot,true,false);TestTicks=1;return;}
         if(IFileManager::Get().FileSize(*TestPendingShot)>1000){++TestScreens;TestPendingShot.Empty();TestTime=0;return;}
         if(TestTime>15){Check(false,TEXT("Screenshot written"));TestPendingShot.Empty();TestTime=0;}
@@ -66,6 +67,8 @@ void AStarterCharacter::TestTick(float Delta) {
         if(TestTime<2)return;
         Check(GetController()&&Cast<AStarterHUD>(Cast<APlayerController>(GetController())->GetHUD()),TEXT("Starter character possessed and HUD active"));
         Check(TerrainColliders.Num()==16&&PropColliders.Num()==1,TEXT("Starter terrain and free pot collision built"));
+        Check(IConsoleManager::Get().FindConsoleVariable(TEXT("r.AntiAliasingMethod"))->GetInt()==1,TEXT("Foliage and wings use spatial antialiasing"));
+        Check(IConsoleManager::Get().FindConsoleVariable(TEXT("r.MotionBlurQuality"))->GetInt()==0,TEXT("Movement blur disabled"));
         Check(Batches.Num()>=80,TEXT("Botanical stage meshes available"));
         Place(FVector(-800,850,92));GetCharacterMovement()->MaxWalkSpeed=320;TestStartX=GetActorLocation().X;Next();break;
     case 1:
@@ -217,10 +220,38 @@ void AStarterCharacter::TestTick(float Delta) {
             if(TestStep==54){UI->Activate(TEXT("seed44"));Check(!Menu&&Seed==44&&Tool==1,TEXT("Original photo card selects the final new species for planting"));OpenMenu(2);}
             TestShot(*FString::Printf(TEXT("Interface%d"),TestStep-50),FVector(-1150,-900,230),FVector(-250,100,60));Next();break;
         }
-        if(TestStep>=55&&TestStep<120){Menu=false;Quiet=true;const int Frame=TestStep-55;Environment->WindOverride=4.f+Frame*.125f;Environment->WindEnabled=true;const auto B=Exhibit(5);const FVector Subject(B.X+90,B.Y-30,60);TestShot(*FString::Printf(TEXT("WindFrame%03d"),Frame),Subject+FVector(-280,-230,80),Subject);Next();break;}
-        if(TestStep!=120)break;
+        if(TestStep>=55&&TestStep<184){
+            Menu=false;Quiet=true;const int Frame=TestStep-55;
+            const auto B=Exhibit(5);const FVector Subject(B.X+155,B.Y-45,55);
+            Environment->WindOverride=7.f+Subject.X*.0014f+Subject.Y*.0006f+Frame/16.f;
+            TestShot(*FString::Printf(TEXT("WindFrame%03d"),Frame),Subject+FVector(52,-199,40),Subject);Next();break;
+        }
+        if(TestStep==184){
+            Environment->WindOverride=0;
+            Check(Garden.PlantAt(1,-500,-400),TEXT("Close-up cosmos planted in sunny soil"));
+            Garden.Current.Plants.back().Age=Profiles[1].Days*.5f;Sync();
+            Check(GetBatch(TEXT("Plant:CosmosDevelopingLeaf"))->GetInstanceCount()==1&&GetBatch(TEXT("Plant:CosmosYoungLeaf"))->GetInstanceCount()==0,TEXT("Half-grown flower has one solid form"));
+            Check(!Garden.CanPlant(1,-625,-390),TEXT("Bed sign reserves leaf clearance"));
+            Check(!Garden.CanPlant(1,-1570,-400),TEXT("Living pumpkin reserves fruit clearance"));
+            TestShot(TEXT("HalfGrown"),FVector(-407,-435,74),FVector(-500,-400,28));Next();break;
+        }
+        if(TestStep==185){
+            Garden.Current.Plants.back().Age=Profiles[1].Days*.84f;Sync();
+            Check(GetBatch(TEXT("Plant:CosmosLeaf"))->GetInstanceCount()==0,TEXT("Nearly mature cosmos has no ghost adult"));
+            TestShot(TEXT("Petals"),FVector(-445,-442,84),FVector(-500,-400,47));Next();break;
+        }
+        if(TestStep==186){TestShot(TEXT("PathStudy"),FVector(-837,78,102),FVector(-519,42,4));Next();break;}
+        if(TestStep==187){TestShot(TEXT("FruitStudy"),FVector(-1450,-540,93),FVector(-1560,-445,17));Next();break;}
+        if(TestStep==188){
+            // Sample a real pass between the bath and pergola, with moving wings.
+            Environment->Departure=FVector(-95,-38,99.5);Environment->Landing=FVector(244,130,270);
+            Environment->Stop=-2;Environment->Rest=10;Environment->Flight=.30f;
+            const FVector Focus=FMath::Lerp(Environment->Departure,Environment->Landing,.47)+FVector(0,0,116);
+            TestShot(TEXT("WrenFlight"),Focus+FVector(40,-90,5),Focus);Next();break;
+        }
+        if(TestStep!=189)break;
         {
-        Check(TestScreens==100,TEXT("Core, collection, interface and wind frames captured"));
+        Check(TestScreens==169,TEXT("Core, collection, interface, wind and detail frames captured"));
         const FString Report=FString::Printf(TEXT("{\"checks\":%d,\"failures\":%d,\"screenshots\":%d,\"engine\":\"5.9\"}\n"),TestChecks,TestFailures,TestScreens);
         FFileHelper::SaveStringToFile(Report,*(TestFolder/TEXT("starter-results.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
         UE_LOG(LogTemp,Display,TEXT("Starter ready. %d checks, %d failures, %d screenshots."),TestChecks,TestFailures,TestScreens);

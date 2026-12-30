@@ -19,25 +19,39 @@ struct Flower
 // Keep saved growth continuous; choose authored forms only at display time.
 inline int GrowthStage(float Growth) { return Growth<.5f ? 0 : Growth<.85f ? 1 : 2; }
 inline float Ease(float T) { T=std::clamp(T,0.f,1.f); return T*T*(3-2*T); }
-// Milestone meshes retain full coverage at .28, .64 and 1; blend around each boundary.
-inline std::array<float,3> GrowthWeights(float Growth)
-{
-    const float A=Ease((Growth-.40f)/.20f),B=Ease((Growth-.75f)/.20f);
-    return {1-A,A*(1-B),B};
-}
 struct GrowthMotion
 {
     std::vector<float> Shown,From,To;
+    // Only change forms during a real transition. Resting plants always have
+    // exactly one full, opaque silhouette, including on fractional save days.
+    using Forms=std::array<float,3>;
+    std::vector<Forms> Initial;
+    static Forms Settled(float G) {
+        Forms W{}; W[GrowthStage(G)]=1; return W;
+    }
+    Forms Weights(size_t I) const {
+        const auto Target=Settled(To[I]);
+        if(!Active)return Target;
+        Forms W=Initial[I];
+        const float T=Ease((Elapsed/Duration-.16f)/.68f);
+        for(int S=0;S<3;++S)W[S]+=(Target[S]-W[S])*T;
+        return W;
+    }
+    // Grow the incoming form up through the old one before withdrawing it.
+    static float FormScale(float W) { return Ease(std::min(1.f,W*2.f)); }
     float Elapsed=0,Duration=6;
     bool Active=false;
     void Snap(const std::vector<Flower>& Flowers)
     {
         Shown.clear(); for (const auto& F:Flowers) Shown.push_back(F.Growth);
-        From=To=Shown; Active=false; Elapsed=0;
+        Initial.clear(); From=To=Shown; Active=false; Elapsed=0;
     }
     void Begin(const std::vector<Flower>& Flowers,float Seconds=6)
     {
         if (Shown.size()!=Flowers.size()) { Snap(Flowers); return; }
+        std::vector<Forms> Start;
+        for(size_t I=0;I<Shown.size();++I)Start.push_back(Weights(I));
+        Initial=std::move(Start);
         From=Shown; To.clear(); for (const auto& F:Flowers) To.push_back(F.Growth);
         Elapsed=0; Duration=std::max(.01f,Seconds); Active=From!=To;
     }

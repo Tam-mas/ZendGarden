@@ -117,6 +117,6 @@ case "$mode" in
     log="$here/Saved/garden-smoke.log"
     rm -f "$log"
     timeout 10m "$editor" "$project" -game -windowed -ResX=1280 -ResY=720 -unattended -nosplash \
-      -ZendSmoke "-abslog=$log" "$@"
+      -ZendSmoke -ModelContextProtocolPort=8012 "-abslog=$log" "$@"
     grep -F 'In Season ready' "$log" ;;
 esac

@@ -50,7 +50,7 @@ for key,material in surfaces.items():
         indices.byteswap()
     assert max(indices) < n, key
     total += count//3
-    if material not in {'Plumage','Pine','Glow','Ripple'}:
+    if material not in {'Plumage','Pine','Glow','Ripple','Turf'}:
         for suffix in ['Color','Normal']:
             texture=art/(material+suffix+'.png')
             assert texture.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n',texture
@@ -126,3 +126,21 @@ for key in ('Valley0','Valley1','Valley2','Valley3'):
         normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
         assert sum(normal[j]*a[j+3] for j in range(3))>0,key
 print('Passed ridge face winding against authored outward normals.')
+
+
+# Nothing in the undulating turf may pierce the flat hoe pad or paths.
+def detail_mesh(key):
+    raw=zlib.decompress((art/(key+'.zmesh')).read_bytes()[4:])
+    n,count=struct.unpack_from('<II',raw)
+    return list(struct.iter_unpack('<11f',raw[8:8+44*n])),list(struct.iter_unpack('<III',raw[8+44*n:]))
+ground,_=detail_mesh('StarterGround')
+assert -.021 < min(v[2] for v in ground) < max(v[2] for v in ground) < 0
+for key in [k for k in surfaces if k.startswith(('Sward','Rail'))]:
+    vertices,faces=detail_mesh(key)
+    for i,j,k in faces:
+        a,b,c=vertices[i],vertices[j],vertices[k]
+        u=[b[d]-a[d] for d in range(3)]
+        v=[c[d]-a[d] for d in range(3)]
+        normal=(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])
+        assert sum(normal[d]*a[d+3] for d in range(3))>0,key
+print('Passed lawn clearance and outward blade and timber normals.')

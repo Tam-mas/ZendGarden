@@ -124,7 +124,7 @@ int main() {
     for (int frame=0;frame<360;++frame) {
         motion.Advance(1.f/60);
         assert(motion.Shown[0]>=previous && motion.Shown[0]-previous<.003f);
-        const auto weights=Zend::GrowthWeights(motion.Shown[0]);
+        const auto weights=motion.Weights(0);
         assert(std::abs(weights[0]+weights[1]+weights[2]-1)<.00001f);
         if (weights[0]>0 && weights[1]>0) crossed=true;
         previous=motion.Shown[0];
@@ -132,8 +132,8 @@ int main() {
     motion.Advance(.01f);
     assert(!motion.Active && crossed && motion.Shown[0]==legacy.Current.Flowers[0].Growth);
     for (int step=0;step<=1000;++step) {
-        auto w=Zend::GrowthWeights(step/1000.f);
-        for (float v:w) assert(v>=0 && v<=1);
+        auto w=Zend::GrowthMotion::Settled(step/1000.f);
+        for (float v:w) assert(v==0 || v==1);
         assert(std::abs(w[0]+w[1]+w[2]-1)<.00001f);
     }
     // Retargeting while growing starts at the displayed form; animation never edits save data.

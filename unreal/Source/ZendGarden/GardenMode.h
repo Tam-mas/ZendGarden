@@ -8,6 +8,7 @@
 
 class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
+namespace Zend::Starter { struct Garden; }
 class UCameraComponent;
 class USkyLightComponent;
 class UDirectionalLightComponent;
@@ -42,11 +43,13 @@ public:
     virtual void Tick(float Seconds) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     friend class AGardenHUD;
+    friend class AStarterCharacter;
     UMaterialInterface* StarterMaterial(UMaterialInterface* Original) const;
     int StarterBranch(FVector From,FVector Direction) const;
     bool EnvironmentOnly=false,WindEnabled=true;
     float WindOverride=-1;
     UPROPERTY() TObjectPtr<class UMaterialParameterCollection> WindCollection;
+    void DressLawn(const Zend::Starter::Garden& Plot);
     void SetEnvironment(int Day,bool Rain,bool Dusk,unsigned Cut,const FVector& Observer,bool Sitting);
 private:
     using Batch = UInstancedStaticMeshComponent;
@@ -82,6 +85,7 @@ private:
     TMap<FString,Batch*> Beds;
     TMap<FString,UMaterialInstanceDynamic*> Surfaces;
     TArray<Batch*> Plantings;
+    TMap<FString,TArray<FTransform>> GroundCover;
     TArray<FVector> Perches;
     TArray<FString> Forks;
     TArray<UPointLightComponent*> Lamps;

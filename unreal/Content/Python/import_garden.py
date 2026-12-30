@@ -67,7 +67,7 @@ def surface(key):
         m=tools.create_asset(name,target,u.Material,u.MaterialFactoryNew())
     leaf=key.endswith('Leaf')
     masked=leaf or key.endswith('Stem')
-    sways=leaf or key=='Meadow'
+    sways=leaf or key in ('Meadow','Turf')
     m.set_editor_property('two_sided',sways or key in ['Pine','Ridge','Water'])
     m.set_editor_property('blend_mode',u.BlendMode.BLEND_TRANSLUCENT if key=='Ripple' else
                           u.BlendMode.BLEND_MASKED if masked else u.BlendMode.BLEND_OPAQUE)
@@ -98,7 +98,7 @@ def surface(key):
         return node('Custom',-1800,300,code=code,inputs=inputs,output_type=getattr(u.CustomMaterialOutputType,kind))
     vc=node('VertexColor',-1280,-300)
     world=node('WorldPosition',-2200,-600)
-    ground=key in ('Ground','Soil','Gravel','Forest')
+    ground=key in ('Ground','Soil','Loam','Gravel','Forest')
     if ground:
         uv=custom('return World.xy * 0.008;', ['World'],'CMOT_FLOAT2');connect(world,uv,'World')
     if (art/(key+'Color.png')).exists():
@@ -112,16 +112,8 @@ def surface(key):
         editor.save_loaded_asset(normal,False)
         tex=node('TextureSample',-1300,0,texture=color,sampler_type=u.MaterialSamplerType.SAMPLERTYPE_COLOR)
         if masked:
-            coverage=node('PerInstanceCustomData',-1280,1030,data_index=0,const_default_value=1.)
-            interp=node('VertexInterpolator',-1040,1030);connect(coverage,interp,'Input')
-            function=u.load_object(None,'/Engine/Functions/Engine_MaterialFunctions02/Utility/DitherTemporalAA.DitherTemporalAA')
-            if function is None: raise RuntimeError('Engine DitherTemporalAA function is unavailable')
-            fade=graph.create_material_function_call(m,function,-820,1030)
-            names=graph.get_material_expression_input_names(fade)
-            alpha=next(n for n in names if 'alpha' in n.lower())
-            connect(interp,fade,alpha)
-            mask=node('Multiply',-540,1030);connect(tex,mask,'A','A');connect(fade,mask,'B')
-            output(mask,'OPACITY_MASK')
+            # Real cutouts only. Growth now changes geometry at the root.
+            output(tex,'OPACITY_MASK','A')
         if ground:connect(uv,tex,'UVs')
         if key=='Water':
             pan=node('Panner',-1120,520,speed_x=.009,speed_y=.005)
@@ -137,6 +129,12 @@ def surface(key):
         gt=node('TextureSample',-1300,1400,texture=gravel,sampler_type=u.MaterialSamplerType.SAMPLERTYPE_COLOR);connect(uv,gt,'UVs')
         mask=custom('float2 p=World.xy; float trail=abs(p.y-(127+92*sin(p.x*.0043+.64))); float ring=min(max(abs(abs(p.x)-1200),abs(p.y)-1040),max(abs(abs(p.y)-1000),abs(p.x)-1240)); float d=min(trail,ring); float edge=4*sin(p.x*.21)*sin(p.y*.17); return 1-smoothstep(39,58,d+edge);',['World']);connect(world,mask,'World')
         blend=node('LinearInterpolate',-700,1400);connect(tex,blend,'A');connect(gt,blend,'B');connect(mask,blend,'Alpha');tex=blend
+    if key in ('Slate','Cedar'):
+        variation=node('LinearInterpolate',-720,1750)
+        connect(constant((.55,.66,.74) if key=='Slate' else (.66,.59,.53),-900,1750),variation,'A')
+        connect(constant((1.26,1.10,.85) if key=='Slate' else (1.17,1.04,.94),-900,1850),variation,'B')
+        connect(node('PerInstanceRandom',-950,1970),variation,'Alpha')
+        tex=mul(tex,variation,-580,1750)
     if ground:
         macro=custom('return .78+.17*sin(World.x*.0019+sin(World.y*.0023))+.05*sin(World.x*.021)*cos(World.y*.017);',['World']);connect(world,macro,'World');tex=mul(tex,macro,-900,1700)
     tint=node('VectorParameter',-940,-450,parameter_name='Tint',default_value=u.LinearColor(1,1,1,1))
@@ -149,7 +147,7 @@ def surface(key):
     output(base,'BASE_COLOR')
     rough=node('ScalarParameter',-400,260,parameter_name='Roughness',
         default_value={'Water':.11,'Slate':.38,'Bronze':.31,'Granite':.61}.get(key,.72))
-    if key in ('Slate','Granite','Oak','Bronze','Soil') or key.endswith('Bark'):
+    if key in ('Slate','Granite','Oak','Cedar','Bronze','Soil','Loam') or key.endswith('Bark'):
         grain=node('Desaturation',-1020,760)
         connect(tex,grain,'Input')
         variation=node('LinearInterpolate',-760,760,const_a=.72,const_b=1.22)
@@ -167,10 +165,27 @@ def surface(key):
         output(mul(base,node('ScalarParameter',-670,680,parameter_name='Light',default_value=.2),-270,650),'EMISSIVE_COLOR')
     if sways:
         output(mul(base,node('Constant',-710,180,r=.37),-380,85),'SUBSURFACE_COLOR')
-        # Shared passing fronts, long still intervals, anchored roots.
+    if sways or key.endswith('Stem'):
+        # A travelling front, two surges and a damped recoil. Stems and foliage
+        # share the same position field. Fruit and stiff succulents stay put.
+        amplitude=12.0
+        if key in ('Meadow','Turf'):amplitude=15.0
+        if key.startswith(('Distant','Cherry','Maple','Willow')):amplitude=5.0
+        if key.startswith(('Pumpkin','BarrelCactus','Aloe','PricklyPear','Jade','Carrot','Lettuce')):amplitude=0.0
         clock=node('CollectionParameter',-2200,-1000,collection=wind,parameter_name='Clock')
         enabled=node('CollectionParameter',-2200,-1200,collection=wind,parameter_name='Enabled')
-        bend=custom('float c=fmod(max(0,Clock-World.x*.0014-World.y*.0006),29); float e=sin(saturate((c-7)/8)*3.14159265); e=e*e; float w=e*(.65+.35*sin(Clock*2.7+World.x*.003+World.y*.002)); return float3(3.2,1.3,.1)*w*Pin*Enabled;',['World','Clock','Enabled','Pin'],'CMOT_FLOAT3')
+        bend=custom('''
+float t=fmod(max(0,Clock-dot(World.xy,float2(.0014,.0006))),29);
+float rise=smoothstep(7,8.65,t);
+float fall=1-smoothstep(11.1,14.4,t);
+float surge=.62+.32*cos((t-9)*3.06)+.06*sin(t*8+dot(World.xy,float2(.02,-.01)));
+float recoil=.19*smoothstep(12,13,t)*(1-smoothstep(13,15,t));
+float lean=(rise*fall*surge-recoil)*Enabled;
+float bend=lean*Pin;
+float side=.35+.16*sin(t*2+World.x*.003);
+return Strength*float3(bend,side*bend,-.18*bend*lean);
+''',['World','Clock','Enabled','Pin','Strength'],'CMOT_FLOAT3')
+        connect(node('Constant',-2200,-1400,r=amplitude),bend,'Strength')
         connect(world,bend,'World');connect(clock,bend,'Clock');connect(enabled,bend,'Enabled');connect(vc,bend,'Pin','A');output(bend,'WORLD_POSITION_OFFSET')
     graph.recompile_material(m)
     if not editor.save_loaded_asset(m,False):raise RuntimeError(dst)

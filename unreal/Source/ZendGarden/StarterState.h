@@ -11,13 +11,38 @@ inline ExhibitBed Exhibit(int I) {
     if(I<10)return {-1600.f+(I%5)*800.f,I<5?1250.f:-1250.f,620,330};
     return {I<15?-1630.f:1630.f,-800.f+(I%5)*400.f,310,330};
 }
+inline ExhibitBed Bed(int I) {
+    constexpr ExhibitBed Original[]={{-445,-390,410,260},{-445,-90,410,140},{110,-610,380,180}};
+    return I<3?Original[I]:Exhibit(I-3);
+}
 inline int BedIndex(float X,float Y) {
-    if(Inside(X,Y,-650,-240,-520,-260))return 0;
-    if(Inside(X,Y,-650,-240,-160,-20))return 1;
-    if(Inside(X,Y,-80,300,-700,-520))return 2;
-    for(int I=0;I<ExhibitCount;++I){const auto B=Exhibit(I);if(std::abs(X-B.X)<=B.Width/2&&std::abs(Y-B.Y)<=B.Depth/2)return I+3;}
+    for(int I=0;I<ExhibitCount+3;++I){const auto B=Bed(I);if(std::abs(X-B.X)<=B.Width/2&&std::abs(Y-B.Y)<=B.Depth/2)return I;}
     return -1;
 }
+inline float BoxGap(float X,float Y,float CX,float CY,float RX,float RY) {
+    return std::hypot(std::max(0.f,std::abs(X-CX)-RX),std::max(0.f,std::abs(Y-CY)-RY));
+}
+// Distance from either side of the timber, and from the sign board above it.
+struct Clearance { float Rail=10000,Sign=10000; };
+inline Clearance BedGap(float X,float Y) {
+    Clearance Gap;
+    for(int I=0;I<ExhibitCount+3;++I){
+        const auto B=Bed(I);const float U=X-B.X,V=Y-B.Y;
+        const float A=std::abs(U)-B.Width/2,D=std::abs(V)-B.Depth/2;
+        if(A>400||D>400)continue;
+        const float Edge=std::max(A,D);
+        Gap.Rail=std::min(Gap.Rail,Edge<=0?-Edge:std::max(0.f,Edge-7));
+        float Sign;
+        if(I<3)Sign=BoxGap(U,V,-B.Width/2-2,0,2,42.5f);
+        else if(I<13)Sign=BoxGap(U,V,0,(I<8?-1:1)*(B.Depth/2+7),110,2);
+        else Sign=BoxGap(U,V,(I<18?1:-1)*(B.Width/2+7),0,2,110);
+        Gap.Sign=std::min(Gap.Sign,Sign);
+    }
+    return Gap;
+}
+inline bool SolidCrop(int K) { return Profiles[K].GodotID==49; } // pumpkin
+inline float WindRoom(int K) { return SolidCrop(K)?0.f:20.f; }
+inline float Crown(int K) { return Profiles[K].Crown+WindRoom(K); }
 inline int Habitat(float X,float Y) { const int B=BedIndex(X,Y);return B>=3?std::max(1,Profiles[NewSpeciesStart+B-3].Condition):B==1?2:B==2?3:1; }
 inline int TerrainCell(float X,float Y) {
     if (!Inside(X,Y,450,749.99f,-600,-300.01f)) return -1;
@@ -102,18 +127,38 @@ struct Garden {
         for(const auto& P:Current.Paths)if(std::abs(X-P.X)<P.Width/2+Margin && std::abs(Y-P.Y)<P.Width/2+Margin)return true;
         return false;
     }
+    // Existing plots may predate clearance checks. Keep the saved roots
+    // and care state intact, fitting the spread to the available space.
+    float Fit(int K,float X,float Y,int Container,int Ignore) const {
+        const Profile& Spec=Profiles[K];const float Wind=WindRoom(K);
+        const auto Gap=BedGap(X,Y);
+        float Limit=std::min((Gap.Rail-Wind*.32f)/Spec.Base,(Gap.Sign-Wind)/Spec.Sign);
+        if(Container)Limit=std::min(Limit,20.f/Spec.Base);
+        for(const auto& O:Current.Props)if(O.UID!=Container){
+            const float D=BoxGap(X,Y,O.X,O.Y,ExtentX(O),ExtentY(O));
+            Limit=std::min(Limit,(D-Wind)/Spec.Crown);
+        }
+        for(const auto& P:Current.Plants)if(P.UID!=Ignore&&!(P.Wild&&P.Cuts>=3)&&(SolidCrop(K)||SolidCrop(P.Kind))){
+            const float Space=std::sqrt(Distance2(X,Y,P.X,P.Y))-Wind-WindRoom(P.Kind);
+            Limit=std::min(Limit,Space/(Spec.Crown+Profiles[P.Kind].Crown));
+        }
+        return std::clamp(Limit,.05f,1.f);
+    }
     bool CanPlant(int Kind,float X,float Y,int Container=0,int Ignore=0) {
         if(Kind<0 || Kind>=PlantCount || !Finite(X) || !Finite(Y))return Fail("Choose valid seeds and soil");
         if(Current.Plants.size()>=Capacity && !Ignore)return Fail("The starter garden is full");
         if(Container) {
             const int I=ObjectIndex(Container);
             if(I<0 || !Objects[Current.Props[I].Kind].Container)return Fail("Choose a planting pot");
-            if(Profiles[Kind].Layer>1 || Profiles[Kind].Height>.95f)return Fail("This pot needs a compact plant under 95 cm");
+            if(Profiles[Kind].Layer>1 || Profiles[Kind].Height>.95f || SolidCrop(Kind))return Fail("This pot needs a compact plant under 95 cm");
             for(const auto& P:Current.Plants)if(P.UID!=Ignore && P.Container==Container)return Fail("This pot is occupied");
+            const auto& Pot=Current.Props[I];
+            if(Fit(Kind,Pot.X,Pot.Y,Container,Ignore)<std::min(1.f,20.f/Profiles[Kind].Base))return Fail("Move the pot clear of signs and other plants first");
             return true;
         }
         if(!StaticClear(X,Y,12) || OnPath(X,Y,12))return Fail("Choose soil away from paths, water and structures");
-        for(const auto& O:Current.Props)if(Covers(O,X,Y,15))return Fail("An object occupies this spot");
+        if(Fit(Kind,X,Y,0,Ignore)<1)return Fail("Leave room to grow beside rails, signs, pumpkins and furniture");
+        if(!StaticClear(X,Y,Crown(Kind)))return Fail("Leave room for the mature plant beside structures");
         int Used=0;const int Bed=BedIndex(X,Y);
         for(const auto& P:Current.Plants)if(P.UID!=Ignore && !P.Container && !(P.Wild && P.Cuts>=3)) {
             if(Profiles[P.Kind].Layer==Profiles[Kind].Layer && Distance2(X,Y,P.X,P.Y)<24*24)return Fail("That planting layer is occupied");
@@ -203,9 +248,10 @@ struct Garden {
         Object O{0,Kind,0,X,Y,Yaw};const float RX=ExtentX(O),RY=ExtentY(O);
         for(float A:{-RX,0.f,RX})for(float B:{-RY,0.f,RY})
             if(!StaticClear(X+A,Y+B,12) || BedIndex(X+A,Y+B)>=0 || TerrainCell(X+A,Y+B)>=0 || (Kind!=3 && OnPath(X+A,Y+B,12)))return Fail("Choose open lawn outside beds, paths and the earth patch");
+        for(const auto& P:Current.Plants)if(Ignore && P.Container==Ignore && Fit(P.Kind,X,Y,Ignore,P.UID)<std::min(1.f,20.f/Profiles[P.Kind].Base))return Fail("The plant needs room beside this pot");
         if(Covers(O,PlayerX,PlayerY,42))return Fail("Leave room to stand beside the object");
         for(const auto& Other:Current.Props)if(Other.UID!=Ignore && std::abs(X-Other.X)<RX+ExtentX(Other)+10 && std::abs(Y-Other.Y)<RY+ExtentY(Other)+10)return Fail("Leave space between objects");
-        for(const auto& P:Current.Plants)if((!Ignore || P.Container!=Ignore) && !(P.Wild && P.Cuts>=3) && Covers(O,P.X,P.Y,18))return Fail("Move the planting before placing an object here");
+        for(const auto& P:Current.Plants)if((!Ignore || P.Container!=Ignore) && !(P.Wild && P.Cuts>=3) && Covers(O,P.X,P.Y,Crown(P.Kind)))return Fail("Move the planting before placing an object here");
         return true;
     }
     bool Buy(int Kind,float X,float Y,float Yaw,float PX=99999,float PY=99999) {

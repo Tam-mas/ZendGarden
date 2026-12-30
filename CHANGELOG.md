@@ -1,3 +1,13 @@
+### [2026-12-30 11:12] Fixed
+
+**Tech:** Sharper Unreal foliage and wildlife, travelling gusts, detailed starter ground and planting clearance.
+
+**Dev:** Use native FXAA and disable motion blur. Remove the persistent temporal stipple between plant forms and animate rooted solid forms during growth. Add a double gust and rebound, curved grass tufts, shallow lawn relief, irregular slate, raised loam and knotted cedar. Measure mature plant envelopes for placement around solids and lift pumpkin leaves clear of fruit. Preserve saved roots by narrowing crowded plants. The UE 5.9 build, strict tests, sanitizers, 231-mesh validation, 148 gameplay checks, seven reload checks, 181 growth frames, all five GPU scenes and the isolated release-83 notice test passed. The 1440p runs overlapped other work and missed the 60 FPS goal in several views. Two Vulkan buffer warnings remain at shutdown.
+
+**Plain:** Flowers hold a clearer shape as they grow. Watch a gust bend the grass twice before it settles. Look for weathered stones, knots in the planter boards and loose soil around the roots. The planting guide leaves more space around signs, furniture and pumpkins.
+
+**Why:** Keep moving garden details readable at close range and reduce clipping as plants fill out.
+
 ### [2026-12-30 10:10] Added
 
 **Tech:** Expanded Unreal starter collection, original-style photo interface, woodland scenery and intermittent plant wind.

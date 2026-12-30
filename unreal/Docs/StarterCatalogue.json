@@ -1,6 +1,11 @@
 [
   {
     "id": "Daisy",
+    "spread_cm": [
+      18,
+      24,
+      24
+    ],
     "godot_id": 2,
     "godot_name": "Daisy",
     "days": 3,
@@ -12,6 +17,11 @@
   },
   {
     "id": "Cosmos",
+    "spread_cm": [
+      29,
+      38,
+      39
+    ],
     "godot_id": 0,
     "godot_name": "Cosmos",
     "days": 4,
@@ -23,6 +33,11 @@
   },
   {
     "id": "Grass",
+    "spread_cm": [
+      38,
+      38,
+      38
+    ],
     "godot_id": 109,
     "godot_name": "Golden forest grass",
     "days": 9,
@@ -34,6 +49,11 @@
   },
   {
     "id": "Fern",
+    "spread_cm": [
+      40,
+      40,
+      40
+    ],
     "godot_id": -1,
     "godot_name": null,
     "days": 9,
@@ -45,6 +65,11 @@
   },
   {
     "id": "Lavender",
+    "spread_cm": [
+      25,
+      29,
+      29
+    ],
     "godot_id": 1,
     "godot_name": "Lavender",
     "days": 7,
@@ -56,6 +81,11 @@
   },
   {
     "id": "Coneflower",
+    "spread_cm": [
+      30,
+      36,
+      36
+    ],
     "godot_id": 165,
     "godot_name": "Purple coneflower",
     "days": 12,
@@ -67,6 +97,11 @@
   },
   {
     "id": "BlackEyedSusan",
+    "spread_cm": [
+      23,
+      29,
+      29
+    ],
     "godot_id": 166,
     "godot_name": "Black-eyed Susan",
     "days": 9,
@@ -78,6 +113,11 @@
   },
   {
     "id": "Cornflower",
+    "spread_cm": [
+      18,
+      28,
+      28
+    ],
     "godot_id": 158,
     "godot_name": "Cornflower",
     "days": 8,
@@ -89,6 +129,11 @@
   },
   {
     "id": "Poppy",
+    "spread_cm": [
+      27,
+      27,
+      27
+    ],
     "godot_id": 7,
     "godot_name": "Poppy",
     "days": 4,
@@ -100,6 +145,11 @@
   },
   {
     "id": "Lupine",
+    "spread_cm": [
+      25,
+      35,
+      35
+    ],
     "godot_id": 66,
     "godot_name": "Purple lupin",
     "days": 10,
@@ -111,6 +161,11 @@
   },
   {
     "id": "Bluebell",
+    "spread_cm": [
+      13,
+      24,
+      24
+    ],
     "godot_id": 177,
     "godot_name": "English bluebell",
     "days": 8,
@@ -122,6 +177,11 @@
   },
   {
     "id": "WoodlandSunflower",
+    "spread_cm": [
+      18,
+      44,
+      47
+    ],
     "godot_id": 3,
     "godot_name": "Sunflower",
     "days": 6,
@@ -133,6 +193,11 @@
   },
   {
     "id": "Iris",
+    "spread_cm": [
+      21,
+      44,
+      44
+    ],
     "godot_id": 8,
     "godot_name": "Iris",
     "days": 7,
@@ -144,6 +209,11 @@
   },
   {
     "id": "Tulip",
+    "spread_cm": [
+      20,
+      23,
+      23
+    ],
     "godot_id": 64,
     "godot_name": "Tulip 'Queen of Night'",
     "days": 7,
@@ -155,6 +225,11 @@
   },
   {
     "id": "Rose",
+    "spread_cm": [
+      34,
+      48,
+      48
+    ],
     "godot_id": 20,
     "godot_name": "Rose",
     "days": 14,
@@ -166,6 +241,11 @@
   },
   {
     "id": "BostonFern",
+    "spread_cm": [
+      69,
+      69,
+      69
+    ],
     "godot_id": -1,
     "godot_name": null,
     "days": 9,
@@ -177,6 +257,11 @@
   },
   {
     "id": "OstrichFern",
+    "spread_cm": [
+      20,
+      83,
+      83
+    ],
     "godot_id": -1,
     "godot_name": null,
     "days": 9,
@@ -188,6 +273,11 @@
   },
   {
     "id": "AutumnFern",
+    "spread_cm": [
+      56,
+      57,
+      57
+    ],
     "godot_id": -1,
     "godot_name": null,
     "days": 9,
@@ -199,6 +289,11 @@
   },
   {
     "id": "BlueFescue",
+    "spread_cm": [
+      26,
+      26,
+      26
+    ],
     "godot_id": 14,
     "godot_name": "Blue fescue",
     "days": 5,
@@ -210,6 +305,11 @@
   },
   {
     "id": "Pea",
+    "spread_cm": [
+      21,
+      38,
+      38
+    ],
     "godot_id": 52,
     "godot_name": "Pea",
     "days": 5,
@@ -221,6 +321,11 @@
   },
   {
     "id": "Strawberry",
+    "spread_cm": [
+      31,
+      31,
+      31
+    ],
     "godot_id": 50,
     "godot_name": "Strawberry",
     "days": 6,
@@ -232,6 +337,11 @@
   },
   {
     "id": "Tomato",
+    "spread_cm": [
+      29,
+      59,
+      59
+    ],
     "godot_id": 47,
     "godot_name": "Tomato",
     "days": 9,
@@ -243,6 +353,11 @@
   },
   {
     "id": "Pepper",
+    "spread_cm": [
+      20,
+      36,
+      36
+    ],
     "godot_id": 102,
     "godot_name": "Capsicum",
     "days": 10,
@@ -254,6 +369,11 @@
   },
   {
     "id": "Sunflower",
+    "spread_cm": [
+      46,
+      48,
+      48
+    ],
     "godot_id": 3,
     "godot_name": "Sunflower",
     "days": 6,
@@ -265,6 +385,11 @@
   },
   {
     "id": "LilyOfTheValley",
+    "spread_cm": [
+      11,
+      12,
+      12
+    ],
     "godot_id": 179,
     "godot_name": "Lily of the valley",
     "days": 8,
@@ -276,6 +401,11 @@
   },
   {
     "id": "Foxglove",
+    "spread_cm": [
+      42,
+      44,
+      44
+    ],
     "godot_id": 4,
     "godot_name": "Foxglove",
     "days": 8,
@@ -287,6 +417,11 @@
   },
   {
     "id": "Hydrangea",
+    "spread_cm": [
+      100,
+      121,
+      122
+    ],
     "godot_id": 5,
     "godot_name": "Hydrangea",
     "days": 10,
@@ -298,6 +433,11 @@
   },
   {
     "id": "Peony",
+    "spread_cm": [
+      25,
+      36,
+      36
+    ],
     "godot_id": 6,
     "godot_name": "Peony",
     "days": 12,
@@ -309,6 +449,11 @@
   },
   {
     "id": "SweetPea",
+    "spread_cm": [
+      15,
+      27,
+      31
+    ],
     "godot_id": 9,
     "godot_name": "Sweet pea",
     "days": 5,
@@ -320,6 +465,11 @@
   },
   {
     "id": "Sedge",
+    "spread_cm": [
+      36,
+      36,
+      36
+    ],
     "godot_id": 16,
     "godot_name": "Sedge",
     "days": 6,
@@ -331,6 +481,11 @@
   },
   {
     "id": "FountainGrass",
+    "spread_cm": [
+      67,
+      67,
+      67
+    ],
     "godot_id": 17,
     "godot_name": "Fountain grass",
     "days": 9,
@@ -342,6 +497,11 @@
   },
   {
     "id": "Rosemary",
+    "spread_cm": [
+      53,
+      83,
+      91
+    ],
     "godot_id": 22,
     "godot_name": "Rosemary",
     "days": 10,
@@ -353,6 +513,11 @@
   },
   {
     "id": "Camellia",
+    "spread_cm": [
+      108,
+      113,
+      129
+    ],
     "godot_id": 23,
     "godot_name": "Camellia",
     "days": 16,
@@ -364,6 +529,11 @@
   },
   {
     "id": "Blueberry",
+    "spread_cm": [
+      71,
+      99,
+      112
+    ],
     "godot_id": 27,
     "godot_name": "Blueberry",
     "days": 12,
@@ -375,6 +545,11 @@
   },
   {
     "id": "Carrot",
+    "spread_cm": [
+      19,
+      32,
+      32
+    ],
     "godot_id": 46,
     "godot_name": "Carrot",
     "days": 5,
@@ -386,6 +561,11 @@
   },
   {
     "id": "Lettuce",
+    "spread_cm": [
+      25,
+      25,
+      25
+    ],
     "godot_id": 48,
     "godot_name": "Lettuce",
     "days": 3,
@@ -397,6 +577,11 @@
   },
   {
     "id": "Pumpkin",
+    "spread_cm": [
+      82,
+      103,
+      103
+    ],
     "godot_id": 49,
     "godot_name": "Pumpkin",
     "days": 12,
@@ -408,6 +593,11 @@
   },
   {
     "id": "Aloe",
+    "spread_cm": [
+      24,
+      27,
+      27
+    ],
     "godot_id": 127,
     "godot_name": "Aloe vera",
     "days": 14,
@@ -419,6 +609,11 @@
   },
   {
     "id": "BarrelCactus",
+    "spread_cm": [
+      35,
+      44,
+      44
+    ],
     "godot_id": 116,
     "godot_name": "Golden barrel cactus",
     "days": 18,
@@ -430,6 +625,11 @@
   },
   {
     "id": "PricklyPear",
+    "spread_cm": [
+      41,
+      140,
+      146
+    ],
     "godot_id": 118,
     "godot_name": "Prickly pear",
     "days": 18,
@@ -441,6 +641,11 @@
   },
   {
     "id": "Jade",
+    "spread_cm": [
+      14,
+      54,
+      54
+    ],
     "godot_id": 131,
     "godot_name": "Jade plant",
     "days": 18,
@@ -452,6 +657,11 @@
   },
   {
     "id": "Dahlia",
+    "spread_cm": [
+      31,
+      42,
+      42
+    ],
     "godot_id": 63,
     "godot_name": "Dahlia 'Caf\u00e9 au Lait'",
     "days": 12,
@@ -463,6 +673,11 @@
   },
   {
     "id": "Hibiscus",
+    "spread_cm": [
+      117,
+      168,
+      185
+    ],
     "godot_id": 198,
     "godot_name": "Tropical hibiscus",
     "days": 18,
@@ -474,6 +689,11 @@
   },
   {
     "id": "Zinnia",
+    "spread_cm": [
+      13,
+      17,
+      17
+    ],
     "godot_id": 187,
     "godot_name": "Zinnia",
     "days": 8,
@@ -485,6 +705,11 @@
   },
   {
     "id": "Cattleya",
+    "spread_cm": [
+      19,
+      29,
+      29
+    ],
     "godot_id": 148,
     "godot_name": "Cattleya orchid",
     "days": 14,
