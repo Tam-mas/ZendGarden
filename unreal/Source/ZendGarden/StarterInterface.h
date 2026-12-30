@@ -2,7 +2,7 @@
 #include "Widgets/SCompoundWidget.h"
 #include "UObject/StrongObjectPtr.h"
 class AStarterCharacter;class UTexture2D;class SVerticalBox;class SScrollBox;class SBox;
-// The original Godot desktop layout, backed by the live Unreal starter model.
+// Live journal and three levels of field HUD detail.
 class SStarterInterface : public SCompoundWidget {
 public:
     SLATE_BEGIN_ARGS(SStarterInterface) {} SLATE_ARGUMENT(AStarterCharacter*,Player) SLATE_END_ARGS()
@@ -22,7 +22,9 @@ private:
     TSharedPtr<SScrollBox> Cards;
     FString Query,Category=TEXT("All plants");
     int LastPage=-1,VisibleCount=0,Detail=-1,LastDay=-1,LastCoins=-1;
-    uint64 LastFavourites=0;
+    uint64 LastFavourites=0,LastUpper=0;
+    int Style=0,Destination=-1;
+    FSlateBrush Panel,Paper;
     bool WasMenu=false;
     FButtonStyle Buttons;
     const FSlateBrush* Brush(const FString&,bool Box=false);

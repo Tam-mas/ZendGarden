@@ -1,3 +1,13 @@
+### [2026-12-30 12:26] Added
+
+**Tech:** Full Unreal home garden playtest, eighty more ProcThreeTree varieties, redesigned photo journal and a camera filter for isolated dark speckles.
+
+**Dev:** Connect four home walks over 104 × 88 metres. Expand to 125 labelled beds and 375 growth forms covering 120 of the 302 original catalogue entries. Migrate old baskets and favourites, install the outer beds and gifts once, and retain backup recovery. Add ten placeable objects, two tool displays, seed directions and three HUD options. Disable stochastic shadow sampling and short-range Lumen occlusion. Apply a spatial filter before the UI. Matched camera pans recorded 52.92% fewer isolated dark samples at 900p. Some shimmer and harder shadows remain. UE 5.9 compilation, strict tests, ASan/UBSan, 574 source meshes, 804 gameplay checks, seven restart checks, six journal pages, all five seasonal scenes and the release 84 Godot notice passed. Concurrent 1440p RTX 3060 tests missed the garden-wide frame target. Vulkan reported buffer warnings during shutdown.
+
+**Plain:** Explore the new walks, look up a plant in the journal and follow directions to three growing examples. Visit the lily pond, inspect the tools and try a lighter HUD for an unobstructed view. Moving the camera should show fewer dark speckles.
+
+**Why:** Let players try the home garden at a larger scale, find plants by name and see how the controls and visuals feel in a more populated garden.
+
 ### [2026-12-30 11:12] Fixed
 
 **Tech:** Sharper Unreal foliage and wildlife, travelling gusts, detailed starter ground and planting clearance.

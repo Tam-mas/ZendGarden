@@ -12,6 +12,8 @@ graph=u.MaterialEditingLibrary
 layout=json.loads((root/'Content/Garden/layout.json').read_text())
 layout['surfaces'].update(json.loads((root/'Content/Garden/starter_lawn.json').read_text())['surfaces'])
 layout['surfaces'].update(json.loads((root/'Content/Garden/scenery.json').read_text())['surfaces'])
+layout['surfaces'].update(json.loads((root/'Content/Garden/home_kit.json').read_text())['surfaces'])
+rigid=tuple(row['key'] for row in json.loads((root/'Content/Garden/interface.json').read_text())['plants'] if row['category'] in ('Mushrooms','Cacti & succulents'))
 layout['surfaces']['Earth']='Ground'
 editor.make_directory(target)
 wind=editor.load_asset(target+'/GardenWind') if editor.does_asset_exist(target+'/GardenWind') else tools.create_asset('GardenWind',target,u.MaterialParameterCollection,u.MaterialParameterCollectionFactoryNew())
@@ -114,20 +116,24 @@ def surface(key):
         if masked:
             # Real cutouts only. Growth now changes geometry at the root.
             output(tex,'OPACITY_MASK','A')
-        if ground:connect(uv,tex,'UVs')
+        if key=='HomeKit':
+            # Each part retains the repeating UVs and texture pair of its Godot material.
+            uv=custom('return (round(Tile.rg*7)*256+2+frac(UV)*252)/2048;', ['Tile','UV'],'CMOT_FLOAT2')
+            connect(vc,uv,'Tile');connect(node('TextureCoordinate',-2200,900),uv,'UV')
+        if ground or key=='HomeKit':connect(uv,tex,'UVs')
         if key=='Water':
             pan=node('Panner',-1120,520,speed_x=.009,speed_y=.005)
             connect(pan,tex,'UVs')
         bump=node('TextureSample',-700,440,texture=normal,sampler_type=u.MaterialSamplerType.SAMPLERTYPE_NORMAL)
         if key=='Water':connect(pan,bump,'UVs')
-        if ground:connect(uv,bump,'UVs')
+        if ground or key=='HomeKit':connect(uv,bump,'UVs')
         output(bump,'NORMAL')
     else:
         tex=constant({'Pine':(.036,.095,.064),'Glow':(1,.61,.21),'Ripple':(.4,.6,.69)}.get(key,(1,1,1)),-1300,0)
     if key=='Ground':
         gravel=imported(art/'GravelColor.png')
         gt=node('TextureSample',-1300,1400,texture=gravel,sampler_type=u.MaterialSamplerType.SAMPLERTYPE_COLOR);connect(uv,gt,'UVs')
-        mask=custom('float2 p=World.xy; float trail=abs(p.y-(127+92*sin(p.x*.0043+.64))); float ring=min(max(abs(abs(p.x)-1200),abs(p.y)-1040),max(abs(abs(p.y)-1000),abs(p.x)-1240)); float d=min(trail,ring); float edge=4*sin(p.x*.21)*sin(p.y*.17); return 1-smoothstep(39,58,d+edge);',['World']);connect(world,mask,'World')
+        mask=custom('float2 p=World.xy; float trail=abs(p.y-(127+92*sin(p.x*.0043+.64))); float ring=min(max(abs(abs(p.x)-1200),abs(p.y)-1040),max(abs(abs(p.y)-1000),abs(p.x)-1240)); float2 q=abs(p); float lanes=min(min(abs(q.y-1800),abs(q.y-2540)),min(abs(q.y-3240),abs(q.y-3940))); float across=min(abs(q.x-2120),abs(q.x-4550)); float side=max(min(abs(q.x-2950),abs(q.x-3750)),q.y-1800); float d=min(min(trail,ring),min(side,min(max(lanes,q.x-4550),max(across,q.y-3940)))); float edge=4*sin(p.x*.21)*sin(p.y*.17); return 1-smoothstep(39,58,d+edge);',['World']);connect(world,mask,'World')
         blend=node('LinearInterpolate',-700,1400);connect(tex,blend,'A');connect(gt,blend,'B');connect(mask,blend,'Alpha');tex=blend
     if key in ('Slate','Cedar'):
         variation=node('LinearInterpolate',-720,1750)
@@ -138,7 +144,7 @@ def surface(key):
     if ground:
         macro=custom('return .78+.17*sin(World.x*.0019+sin(World.y*.0023))+.05*sin(World.x*.021)*cos(World.y*.017);',['World']);connect(world,macro,'World');tex=mul(tex,macro,-900,1700)
     tint=node('VectorParameter',-940,-450,parameter_name='Tint',default_value=u.LinearColor(1,1,1,1))
-    base=mul(mul(tex,vc,-930,-80),tint,-640,-80)
+    base=mul(tex if key=='HomeKit' else mul(tex,vc,-930,-80),tint,-640,-80)
     if leaf:
         # Shared ProcThreeTree geometry retains small, stable differences between specimens.
         variation=node('LinearInterpolate',-480,-380,const_a=.88,const_b=1.06)
@@ -171,7 +177,7 @@ def surface(key):
         amplitude=12.0
         if key in ('Meadow','Turf'):amplitude=15.0
         if key.startswith(('Distant','Cherry','Maple','Willow')):amplitude=5.0
-        if key.startswith(('Pumpkin','BarrelCactus','Aloe','PricklyPear','Jade','Carrot','Lettuce')):amplitude=0.0
+        if key.startswith(rigid) or key.startswith(('Pumpkin','BarrelCactus','Aloe','PricklyPear','Jade','Carrot','Lettuce')):amplitude=0.0
         clock=node('CollectionParameter',-2200,-1000,collection=wind,parameter_name='Clock')
         enabled=node('CollectionParameter',-2200,-1200,collection=wind,parameter_name='Enabled')
         bend=custom('''

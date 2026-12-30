@@ -17,6 +17,9 @@ starter_lawn = json.loads((root/'Content/Garden/starter_lawn.json').read_text())
 surfaces.update(starter_lawn['surfaces'])
 scenery=json.loads((root/'Content/Garden/scenery.json').read_text())
 surfaces.update(scenery['surfaces'])
+kit=json.loads((root/'Content/Garden/home_kit.json').read_text())
+assert len(kit['items'])==16
+surfaces.update(kit['surfaces'])
 interface=json.loads((root/'Content/Garden/interface.json').read_text())
 sounds = ['day','night','rain','bath_birds']
 if '--imported' in sys.argv:
@@ -59,7 +62,7 @@ print(f"Passed garden state checks, {len(surfaces)} source meshes, {total:,} uni
 
 # Stage provenance and bounds must match the actual exported geometry, not just filenames.
 growth=json.loads((root/'Content/Garden/growth.json').read_text())
-assert growth['thresholds']==[.5,.85] and len(growth['plants'])==45
+assert growth['thresholds']==[.5,.85] and len(growth['plants'])==125
 for plant in growth['plants']:
     stages=plant['stages']
     assert [s['stage'] for s in stages]==['Young','Developing','Mature']
@@ -69,17 +72,17 @@ for plant in growth['plants']:
         assert key in surfaces
         raw=zlib.decompress((art/(key+'.zmesh')).read_bytes()[4:])
         n,count=struct.unpack_from('<II',raw)
-        assert count//3==stage['triangles']
+        assert count//3==stage['triangles'] and count>18,key
         vertices=list(struct.iter_unpack('<11f',raw[8:8+44*n]))
         for axis in range(3):
             assert abs(min(v[axis] for v in vertices)-stage['bounds']['min'][axis])<.0001,key
             assert abs(max(v[axis] for v in vertices)-stage['bounds']['max'][axis])<.0001,key
-print('Passed all 45 botanical growth sequences and 135 authored stage bounds.')
+print('Passed all 125 botanical growth sequences and 375 authored stage bounds.')
 
 # Keep the data catalogue, runtime IDs and object assemblies in agreement.
 catalogue=json.loads((root/'Content/Garden/plants.json').read_text())
 assert [p[0] for p in catalogue]==[p['id'] for p in growth['plants']]
-assert len({p[0] for p in catalogue})==45
+assert len({p[0] for p in catalogue})==125
 assert [p[0] for p in catalogue[:5]]==['Daisy','Cosmos','Grass','Fern','Lavender']
 header=(root/'Source/ZendGarden/PlantCatalogue.h').read_text()
 for key,name in catalogue: assert '"'+key+'"' in header and '"'+name+'"' in header
@@ -105,7 +108,7 @@ rectangles = [[float(n) for n in r] for r in re.findall(r'Inside\(X,Y,(-?\d+),(-
 assert rectangles == starter_lawn['areas_cm'], 'Regenerate starter_lawn.py after changing the work areas'
 
 # Original-photo provenance, shrub stems, and continuous surroundings are part of the build.
-assert len(interface['plants'])==45 and len(interface['textures'])==58
+assert len(interface['plants'])==125 and len(interface['textures'])==148
 assert sum(p['godot_id']<0 for p in interface['plants'])==4
 for key in interface['textures']:
     assert (root/'Authoring/Interface'/(key+'.png')).read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
@@ -144,3 +147,28 @@ for key in [k for k in surfaces if k.startswith(('Sward','Rail'))]:
         normal=(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])
         assert sum(normal[d]*a[d+3] for d in range(3))>0,key
 print('Passed lawn clearance and outward blade and timber normals.')
+
+
+# StaticMeshBuilder packs vertex colours as sRGB. Check what the material
+# will decode, including the two raised, front-facing pond surfaces.
+tiles=set()
+for item in kit['items']:
+    verts,faces=detail_mesh(item['mesh'])
+    ids=[]
+    for v in verts:
+        def byte(q):
+            return round(255*(12.92*q if q<=.0031308 else 1.055*q**(1/2.4)-.055))
+        u,w=(round(byte(q)*7/255) for q in v[8:10])
+        ids.append(w*8+u)
+    tiles.update(ids)
+    assert all(ids[a]==ids[b]==ids[c] for a,b,c in faces)
+    if item['mesh']=='KitPond':
+        for t in (9,11):
+            area=0
+            for a,b,c in faces:
+                if ids[a]==t:
+                    v,x,y=verts[a],verts[b],verts[c]
+                    area+=(x[0]-v[0])*(y[1]-v[1])-(x[1]-v[1])*(y[0]-v[0])
+            assert area>1 and area<30, (t,area)
+assert tiles==set(range(23)), tiles
+print('Passed equipment texture coordinates, lily pads and water face orientation.')

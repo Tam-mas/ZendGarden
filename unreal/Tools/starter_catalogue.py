@@ -8,6 +8,11 @@ days=ast.literal_eval(re.search(r'const GROWTH_DAYS=(\[.*?\])',s).group(1))
 seasons=ast.literal_eval(re.search(r'const SEASONAL=(\{.*?\})',s).group(1))
 names=['Daisy','Cosmos','Golden forest grass',None,'Lavender','Purple coneflower','Black-eyed Susan','Cornflower','Poppy','Purple lupin','English bluebell','Sunflower','Iris',"Tulip 'Queen of Night'",'Rose',None,None,None,'Blue fescue','Pea','Strawberry','Tomato','Capsicum','Sunflower','Lily of the valley']
 names+=['Foxglove','Hydrangea','Peony','Sweet pea','Sedge','Fountain grass','Rosemary','Camellia','Blueberry','Carrot','Lettuce','Pumpkin','Aloe vera','Golden barrel cactus','Prickly pear','Jade plant',"Dahlia 'Café au Lait'",'Tropical hibiscus','Zinnia','Cattleya orchid']
+home=json.loads((root/'Content/Garden/home_species.json').read_text())
+assert len(home)==len(set(a[0] for a in home))==80
+for i,cat in enumerate(dict.fromkeys(r[1] for r in rows)):
+    assert all(rows[r[0]][1]==cat for r in home[10*i:10*i+10])
+names.extend(rows[r[0]][0] for r in home)
 growth=json.loads((root/'Content/Garden/growth.json').read_text())['plants']
 def spread(forms):
     # Maximum horizontal reach in cm near a rail, a sign, and taller furniture.
@@ -21,9 +26,11 @@ def spread(forms):
             for j,limit in enumerate((.12,.68,100.)):
                 radii[j]=max(radii[j],radius*min(scale,limit/max(z,.001)))
     return [math.ceil(v) for v in radii]
+assert len(names)==len(growth)==125
 records=[]
 for (key,label),name,forms in zip(json.loads((root/'Content/Garden/plants.json').read_text()),names,growth):
     i=next((j for j,r in enumerate(rows) if r[0]==name),-1)
+    if len(records)>=45:assert (i,key,label)==(*home[len(records)-45][:2],name)
     r=rows[i] if i>=0 else [label,'Grasses','',0,9,'shade']
     mask=sum(1<<['Spring','Summer','Autumn','Winter'].index(v) for v in seasons.get(i,[])) or 15
     records.append(dict(id=key,spread_cm=spread(forms),godot_id=i,godot_name=name,days=days[i] if i>=0 else 9,layer=r[3],condition=r[5],seasons=mask,height=forms['stages'][2]['bounds']['max'][2],mapping='original care profile' if i>=0 else 'new low fern: nine-day shade profile'))

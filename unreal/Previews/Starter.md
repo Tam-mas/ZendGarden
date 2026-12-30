@@ -1,38 +1,53 @@
-# The expanded playable starter garden
+# The four home walks
 
-Verified on 30 December 2026 using Unreal Engine 5.9.0, Vulkan and the RTX 5070 Ti (driver 580.196.11). The playable area is now 40 × 32 metres, with twenty additional species from the original catalogue and three living specimens of each, initially at 40%, 72% and 100% maturity. The total seed library is 45 types.
+[Compare the HUD layouts and search 125 bed close-ups](Collection/index.html) · [Plant register](../Docs/HomePlants.md) · [Core gameplay](Starter/index.html) · [Scope and save migration](../Docs/StarterArea.md)
 
-[Open the collection and interface gallery](Collection/index.html) · [Core gameplay views](Starter/index.html) · [Scope and original-game mapping](../Docs/StarterArea.md)
+![Field journal over the home garden](Collection/Layout0.jpg)
 
-![Cosmos at 84% maturity](Collection/Petals.jpg)
-![Wren crossing the garden](Collection/WrenFlight.jpg)
+The starter area covers 104 × 88 metres. The four Godot home plots are connected, open walks around the original centre. New gardens have 125 labelled beds with three living specimens apiece, plus three wild plants and three empty practice beds. The initial stages are 40%, 72% and 100%. They change with care and harvesting.
 
-[Watch the gust](Collection/PassingWind.mp4) · [View the path](Collection/PathStudy.jpg) · [Inspect the pumpkin bed](Collection/FruitStudy.jpg)
-![Original-style photo interface](Collection/Interface0.jpg)
+Open **Tab → Seeds → Details → Guide me to this bed** to find a specimen. Under **Tab → Settings → HUD**, Field journal keeps the tray and idle reminder, Compact removes the reminder and Focus reduces the tray to the active tool and morning control. The HUD choice and dark speckle switch last for this session. Seed favourites are saved.
 
-## Completed checks
+![Mushroom portraits in Fern Hollow](Collection/FungiJournal.jpg)
 
-- Unreal 5.9 C++ editor target compiled successfully. Source validation covers 231 meshes, 6,524,400 unique triangles, 135 plant stage forms, nine object assemblies, 58 interface textures and the new scenery. Incremental import was verified to rebuild zero unchanged assets on a subsequent pass.
-- Strict standalone model and save-codec tests passed, including all twenty additional species, expanded collision/planting bounds, original tree exclusions, version-one migration, version-two round trips, collection installation exactly once, favourite/recent preferences and intermittent wind. ASan and UBSan passed.
-- `Saved/verify-q7zrGRde` passed **148 actual-engine gameplay/input assertions**, with **169 captures**. Coverage includes the existing movement, sprint, double jump, landing, tools, harvesting, pruning, placement, containers, terrain, undo and protected saves; all twenty new beds, their floor collision and three specimens; companion shrub stems; and interface filtering, favourites and seed selection.
-- A fresh Unreal process passed **7 reload assertions** and produced a further resume screenshot. Tests use disposable saves, separate from the player's garden.
-- Captures use 1600 × 900, 100% render scale, VSync off and a 60 FPS cap. The collection gallery contains twenty bed views, two broader views, five interface views and a silent wind video assembled from 129 actual engine frames sampled at 16 FPS. The five extra detail views cover the 50% and 84% cosmos forms, the path, pumpkin fruit and a moving wren. The sampling rate is independent of game performance. JPEGs are resized without retouching.
-- The [cosmos growth recording](Growth/Cosmos.mp4) passed 181 distinct-frame checks across two six-second transitions in `Saved/verify-pdjMoWuG`. The plant settles on one solid form after each transition.
-- All five wider scenes passed gameplay and render checks in `Saved/verify-dXBnTInN`. Other captures overlapped the first part of the run. See [the timing report](Scenes.md).
-- The original Godot update/dismissal test passed for release 83 in an isolated temporary project without opening the user's Godot garden.
-- The earlier Blender 5.2.2 reference rendered the woodland scenery and model-based fern portraits with OptiX on both the RTX 5070 Ti and RTX 3060. [The Blender reference](Collection/BlenderBirdbath.jpg) uses separate lighting and is not an Unreal screenshot.
+[See the lily pond](Collection/WillowWater.jpg) · [Inspect the six tool models](Collection/WorkTable.jpg) · [Watch a gust](Collection/PassingWind.mp4) · [Full site](Collection/HomeAerial.jpg)
 
-The original interface's supported desktop structure is restored, with wood/parchment artwork, plant photographs, seeds, shop, orders, guide and settings. Advanced Godot filters, touch layouts, atlas and unported shop systems remain outside this starter port. Human mouse feel, distant foliage shimmer, audio and longer progression sessions still need playtesting. The garden-wide 60 FPS target remains unmet.
+## Black speckles during camera movement
+
+The starter camera now checks all eight neighbours of a dark sample before softening it, after tone mapping and before drawing the interface. This spatial pass keeps the HUD and portraits clear and uses no previous frames. The project also disables stochastic soft shadow sampling and short-range Lumen occlusion. Native FXAA remains enabled and motion blur stays off. The settings switch only toggles the camera filter.
+
+Two 12-frame pans at each resolution revisited the same camera positions with the previous settings and then the new settings. The counter checks the native PNGs before resizing, looking for pixels below 95/255 luminance and at least 24/255 darker than all four direct neighbours.
+
+| Native resolution | Previous settings | New settings | Reduction |
+| --- | ---: | ---: | ---: |
+| 1280 × 720 | 2,363 | 1,048 | 55.65% |
+| 1600 × 900 | 3,271 | 1,540 | 52.92% |
+
+[Per-frame counts at 900p](Collection/sweep.json). This metric also counts legitimate small details and misses larger patches of noise. The comparison measures the combined changes. Harder shadow edges and occasional fine foliage shimmer remain. Try panning across a shaded bed on the desktop with the filter both on and off.
+
+## Checks on 30 December 2026
+
+- Unreal 5.9.0 compiled the Linux editor target. The strict standalone tests and address and undefined behaviour sanitizer runs passed. Art checks cover 574 meshes, 13,117,781 unique triangles, 375 botanical forms, 148 interface assets and the equipment atlas.
+- The Vulkan starter run on the RTX 5070 Ti in `Saved/verify-SNB08YIt` passed **804 gameplay and input checks** with **306 screenshots** at 1600 × 900. The run checks movement, jumps, gardening tools, all 125 beds, stages, placement, sixteen shop items, undo, the journal and save protection. A fresh process passed seven reload checks and captured the resumed garden. Both processes use a disposable save.
+- The 720p journal run in `Saved/verify-KPbmlxLi` captured six pages, a tool table, the pond and the two camera pans. The 900p gallery uses actual game frames resized to 1280 × 720. The 129 wind frames sample the animation at 16 FPS independently of game performance.
+- All [five seasonal views](Scenes.md) passed capture and gameplay checks at 1440p on the RTX 3060. Concurrent work affected timings. The 60 FPS goal remains unmet. Unreal reported Vulkan buffer warnings at shutdown.
+- Save tests cover previous 25-slot and 45-slot baskets, one-time expansion, recent seeds and favourites. An in-memory upgrade also preserved an existing 78-plant garden and added 315 specimens exactly once. The isolated Godot 4.7.2 notice test passed for release 84.
+
+The tool tables display equipment. The gardening actions use keys 1–9. The new placeable equipment has no automatic production or irrigation. Tree sizes suit nursery beds and some plant models use related recipes. Human mouse feel, narrow windows, audio and longer sessions need desktop playtesting.
 
 ## Reproduce
 
-From `unreal/`:
+From the unreal directory with Pillow, NumPy and ffmpeg installed, run
 
 ```bash
 export MESA_VK_DEVICE_SELECT=10de:2c05
 ./garden.sh check
+./garden.sh journal-test -RenderOffScreen \
+  '-ExecCmds=r.ScreenPercentage 100,r.VSync 0,t.MaxFPS 60'
 ./garden.sh starter-test -RenderOffScreen \
   '-ExecCmds=r.ScreenPercentage 100,r.VSync 0,t.MaxFPS 60'
 ```
 
-The launcher automatically finds the registered UE_5.9 installation; `UE_ROOT` can override it. Build galleries with `python3 Tools/starter_gallery.py Saved/verify-XXXXXXXX` and `python3 Tools/collection_gallery.py Saved/verify-XXXXXXXX` after both test processes pass. Use `env -u MESA_VK_DEVICE_SELECT ./garden.sh play` for your visible garden, then **Tab** for the photo interface. On this dual-GPU desktop the visible window uses the RTX 3060; the RTX 5070 Ti renders offscreen but fails surface presentation when forced for the window. Saves live in `Saved/SaveGames/Starter.plot`. Existing Godot saves and the earlier `InSeason.plot` remain separate. Version-one starter saves retain their progress and receive the sixty specimens once, provided sixty plant slots are available.
+Run `python3 Tools/starter_gallery.py Saved/verify-XXXXXXXX`, `python3 Tools/collection_gallery.py Saved/verify-XXXXXXXX` and `python3 Tools/sweep_report.py Saved/verify-XXXXXXXX` on the completed starter directory.
+
+For visible play on this dual-GPU desktop, use `env -u MESA_VK_DEVICE_SELECT ./garden.sh play`. The desktop window uses the RTX 3060. Forcing the offscreen RTX 5070 Ti can prevent surface presentation. The Unreal starter uses `Saved/SaveGames/Starter.plot`. The earlier Unreal and Godot gardens remain separate.

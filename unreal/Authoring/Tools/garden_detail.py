@@ -121,7 +121,7 @@ def grid(key,material,w,h,n,m,z):
     v=np.concatenate([np.stack([a,b,c],-1),normals,np.stack([a,b],-1),colour],axis=-1)
     s=np.arange(n*m).reshape(m,n)[:-1,:-1].ravel()
     mesh(key,material,v,np.stack([s,s+1,s+n,s+1,s+n+1,s+n],-1))
-grid('StarterGround','Ground',32,40,257,321,lambda a,b:-.010+.005*np.sin(a*3+b)*np.cos(2*b)+.004*np.sin(5*b-2*a))
+grid('StarterGround','Ground',104,88,441,521,lambda a,b:-.010+.005*np.sin(a*3+b)*np.cos(2*b)+.004*np.sin(5*b-2*a))
 grid('BedEarth','Loam',1,1,97,97,lambda a,b:np.clip((.5-np.maximum(abs(a),abs(b)))*24,0,1)*(.0024*rng.standard_normal(a.shape)+.004*np.sin(35*a)*np.cos(26*b)))
 manifest.write_text(json.dumps(scene,separators=(',',':'))+'\n')
 

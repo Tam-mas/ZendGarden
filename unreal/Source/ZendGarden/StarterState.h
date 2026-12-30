@@ -6,8 +6,49 @@ namespace Zend::Starter {
 inline bool Finite(float V) { return std::isfinite(V); }
 inline bool Inside(float X,float Y,float A,float B,float C,float D) { return X>=A && X<=B && Y>=C && Y<=D; }
 struct ExhibitBed { float X,Y,Width,Depth; };
-inline constexpr int NewSpeciesStart=25,ExhibitCount=20;
+inline constexpr int NewSpeciesStart=25,InnerCount=20,ExhibitCount=PlantCount;
+inline constexpr float HalfWidth=5200,HalfDepth=4400;
+inline constexpr int ObjectLimit=160;
+inline int ExhibitKind(int I) {
+    if(I<InnerCount)return I+NewSpeciesStart;
+    // Ten varieties per row and an older companion at each end of the walk.
+    const int N=I-InnerCount;
+    if(N<66){
+        constexpr int Rows[]={45,55,105,65,75,85};
+        return N%11==10?N/11:Rows[N/11]+N%11;
+    }
+    if(N<76)return 115+N-66;
+    if(N<87)return 6+N-76;
+    if(N<97)return 95+N-87;
+    return 17+N-97;
+}
+inline const char* District(float X,float Y) {
+    if(Y < -1800)return "Sunrise Terrace";
+    if(Y > 1800)return "The Beginning";
+    if(X < -2120)return "Fern Hollow";
+    if(X > 2120)return "Willow Water";
+    return "Home Garden";
+}
+inline bool AcrossBed(int I){return I<10||I>=InnerCount;}
+inline int FaceSide(int I){
+    if(I<InnerCount)return I<5||I>=15?-1:1;
+    if(I<86)return I<53?1:-1;
+    return (I<107?(I-86)%7:(I-107)%6)<3?1:-1;
+}
 inline ExhibitBed Exhibit(int I) {
+    if(I>=InnerCount){
+        const auto& ProfileInfo=Profiles[ExhibitKind(I)];
+        const float Width=ProfileInfo.Crown<=38?260.f:ProfileInfo.Crown<=80?410.f:620.f;
+        const float Depth=Width==260?180.f:Width==410?260.f:330.f;
+        int N=I-InnerCount;
+        if(N<66)return {-4000.f+(N%11)*800.f,(N<33?-1:1)*(2190.f+(N%33)/11*700.f),Width,Depth};
+        N-=66;
+        const bool West=N<21;
+        if(!West)N-=21;
+        const int Rows=West?7:6;
+        const int Slot=N%Rows;
+        return {(West?-1:1)*(2550.f+N/Rows*800.f),-1500.f+(Slot+int(!West&&Slot>=3))*500.f,Width,Depth};
+    }
     if(I<10)return {-1600.f+(I%5)*800.f,I<5?1250.f:-1250.f,620,330};
     return {I<15?-1630.f:1630.f,-800.f+(I%5)*400.f,310,330};
 }
@@ -34,7 +75,7 @@ inline Clearance BedGap(float X,float Y) {
         Gap.Rail=std::min(Gap.Rail,Edge<=0?-Edge:std::max(0.f,Edge-7));
         float Sign;
         if(I<3)Sign=BoxGap(U,V,-B.Width/2-2,0,2,42.5f);
-        else if(I<13)Sign=BoxGap(U,V,0,(I<8?-1:1)*(B.Depth/2+7),110,2);
+        else if(AcrossBed(I-3))Sign=BoxGap(U,V,0,FaceSide(I-3)*(B.Depth/2+7),110,2);
         else Sign=BoxGap(U,V,(I<18?1:-1)*(B.Width/2+7),0,2,110);
         Gap.Sign=std::min(Gap.Sign,Sign);
     }
@@ -42,8 +83,11 @@ inline Clearance BedGap(float X,float Y) {
 }
 inline bool SolidCrop(int K) { return Profiles[K].GodotID==49; } // pumpkin
 inline float WindRoom(int K) { return SolidCrop(K)?0.f:20.f; }
-inline float Crown(int K) { return Profiles[K].Crown+WindRoom(K); }
-inline int Habitat(float X,float Y) { const int B=BedIndex(X,Y);return B>=3?std::max(1,Profiles[NewSpeciesStart+B-3].Condition):B==1?2:B==2?3:1; }
+inline float GardenWidth(int K) {
+    return Profiles[K].Layer==3?std::min(1.f,135.f/Profiles[K].Crown):1.f;
+}
+inline float Crown(int K) { return Profiles[K].Crown*GardenWidth(K)+WindRoom(K); }
+inline int Habitat(float X,float Y) { const int B=BedIndex(X,Y);return B>=3?std::max(1,Profiles[ExhibitKind(B-3)].Condition):B==1?2:B==2?3:1; }
 inline int TerrainCell(float X,float Y) {
     if (!Inside(X,Y,450,749.99f,-600,-300.01f)) return -1;
     return int((X-450)/75)+4*int((Y+600)/75);
@@ -52,8 +96,9 @@ inline constexpr std::array<std::array<float,2>,2> FixedLamps={{{-265,246},{163,
 inline bool StaticClear(float X,float Y,float Margin=0) {
     for (float DX:{-Margin,0.f,Margin}) for(float DY:{-Margin,0.f,Margin}) {
         const float A=X+DX,B=Y+DY;
+        if(Inside(A,B,4800,4900,530,770)||Inside(A,B,4800,4900,1330,1570))return false;
         for(const auto& Lamp:FixedLamps)if(Distance2(A,B,Lamp[0],Lamp[1])<25*25)return false;
-        if (std::abs(A)>1955 || std::abs(B)>1555 || !Zend::Open(A,B,1955) || Inside(A,B,-850,-680,-735,-485) || Inside(A,B,-830,-100,550,820)) return false;
+        if (std::abs(A)>HalfWidth-45 || std::abs(B)>HalfDepth-45 || !Zend::Open(A,B,HalfWidth-45) || Inside(A,B,-850,-680,-735,-485) || Inside(A,B,-830,-100,550,820)) return false;
     }
     return true;
 }
@@ -76,14 +121,27 @@ inline constexpr ObjectSpec Objects[]={
     {"Birdbath","Bath",40,50,50,100,false},
     {"Slate paving","PaverPanel",3,61,61,6,false},
     {"Garden bench","Bench",45,32,102,100,false},
-    {"Garden lantern","Lamp",55,20,20,100,false}
+    {"Garden lantern","Lamp",55,20,20,100,false},
+    {"Bee hive","KitHive",50,42,39,98,false},
+    {"Bird feeder","KitBirdFeeder",32,47,47,171,false},
+    {"Rain barrel","KitRainBarrel",38,46,42,108,false},
+    {"Compost bays","KitCompostBays",65,61,170,111,false},
+    {"Insect hotel","KitInsectHotel",42,28,58,188,false},
+    {"Mulch bin","KitMulchBin",30,44,52,88,false},
+    {"Trellis screen","KitTrellisScreen",35,16,127,196,false},
+    {"Worm farm","KitWormFarm",25,41,47,89,false},
+    {"Stone fountain","KitFountain",75,93,93,104,false},
+    {"Lily pond","KitPond",78,192,194,40,false}
 };
-inline constexpr int ObjectCount=6;
+inline constexpr int ObjectCount=sizeof(Objects)/sizeof(Objects[0]);
 inline constexpr const char* UpgradeNames[]={"Watering can","Shears","Trowel","Rake","Gather reach"};
 struct State {
     int Day=1,Coins=80,NextUID=1,Orders=0,RakePetals=0;
     unsigned Cut=0;
-    uint64_t Favourites=0;
+    uint64_t Favourites=0,UpperFavourites=0;
+    bool Favourite(unsigned K) const {return K<PlantCount && ((K<64?Favourites:UpperFavourites)>>(K%64)&1);}
+    void ToggleFavourite(unsigned K){if(K<PlantCount)(K<64?Favourites:UpperFavourites)^=uint64_t(1)<<(K%64);}
+    bool HomeInstalled=false;
     std::array<int,5> Recent{{-1,-1,-1,-1,-1}};
     bool Wind=true,ExhibitionInstalled=false;
     bool Rain=false,Dusk=false,ReducedMotion=false;
@@ -105,7 +163,7 @@ struct Garden {
     State Current;
     std::vector<State> History;
     std::string Error;
-    static constexpr int Capacity=256;
+    static constexpr int Capacity=1024;
     bool Fail(const char* Why) { Error=Why; return false; }
     void Before(bool First=true) { Error.clear(); if (!First) return; if(History.size()==32)History.erase(History.begin()); History.push_back(Current); }
     bool Undo() { if(History.empty())return Fail("Nothing to undo"); Current=History.back();History.pop_back();Error.clear();return true; }
@@ -122,6 +180,9 @@ struct Garden {
         return Found;
     }
     bool OnPath(float X,float Y,float Margin=0) const {
+        const float A=std::abs(X),B=std::abs(Y);
+        for(float Lane:{1800.f,2540.f,3240.f,3940.f})if(std::abs(B-Lane)<55+Margin&&A<4550+Margin)return true;
+        for(float Lane:{2120.f,4550.f,2950.f,3750.f})if(std::abs(A-Lane)<55+Margin&&B<(Lane==2120||Lane==4550?3940:1800)+Margin)return true;
         if((std::abs(std::abs(X)-1200)<48+Margin&&std::abs(Y)<1048+Margin)||(std::abs(std::abs(Y)-1000)<48+Margin&&std::abs(X)<1248+Margin))return true;
         if(std::abs(Y-(127+92*std::sin(X*.0043f+.64f)))<58+Margin)return true;
         for(const auto& P:Current.Paths)if(std::abs(X-P.X)<P.Width/2+Margin && std::abs(Y-P.Y)<P.Width/2+Margin)return true;
@@ -157,11 +218,11 @@ struct Garden {
             return true;
         }
         if(!StaticClear(X,Y,12) || OnPath(X,Y,12))return Fail("Choose soil away from paths, water and structures");
-        if(Fit(Kind,X,Y,0,Ignore)<1)return Fail("Leave room to grow beside rails, signs, pumpkins and furniture");
+        if(Fit(Kind,X,Y,0,Ignore)<GardenWidth(Kind))return Fail("Leave room to grow beside rails, signs, pumpkins and furniture");
         if(!StaticClear(X,Y,Crown(Kind)))return Fail("Leave room for the mature plant beside structures");
         int Used=0;const int Bed=BedIndex(X,Y);
         for(const auto& P:Current.Plants)if(P.UID!=Ignore && !P.Container && !(P.Wild && P.Cuts>=3)) {
-            if(Profiles[P.Kind].Layer==Profiles[Kind].Layer && Distance2(X,Y,P.X,P.Y)<24*24)return Fail("That planting layer is occupied");
+            if(Profiles[P.Kind].Layer==Profiles[Kind].Layer && Distance2(X,Y,P.X,P.Y)<(Profiles[Kind].Layer==3?115*115:24*24))return Fail("That planting layer is occupied");
             if(Bed>=0 && BedIndex(P.X,P.Y)==Bed)Used+=1<<Profiles[P.Kind].Layer;
         }
         if(Bed>=0 && Used+(1<<Profiles[Kind].Layer)>48)return Fail("This bed has reached its planting capacity");
@@ -256,7 +317,7 @@ struct Garden {
     }
     bool Buy(int Kind,float X,float Y,float Yaw,float PX=99999,float PY=99999) {
         if(!CanObject(Kind,X,Y,Yaw,0,PX,PY))return false;
-        if(Current.Props.size()>=48)return Fail("The starter object limit is 48");
+        if(Current.Props.size()>=ObjectLimit)return Fail("The starter object limit is 160");
         if(Current.Coins<Objects[Kind].Price)return Fail("Gather or deliver a basket for more petals");
         Before();Current.Coins-=Objects[Kind].Price;Current.Props.push_back({Current.NextUID++,Kind,Objects[Kind].Price,X,Y,Yaw});return true;
     }
@@ -315,14 +376,31 @@ struct Garden {
     }
     bool CutBranch(int I) { if(I<0||I>3 || Current.Cut&(1u<<I))return false;Before();Current.Cut|=1u<<I;return true; }
     void InstallExhibition() {
-        if(Current.ExhibitionInstalled)return;
-        // Preserve dense existing gardens; never create an unreadable over-capacity save.
-        if(Current.Plants.size()+ExhibitCount*3>Capacity)return;
-        for(int I=0;I<ExhibitCount;++I){const auto B=Exhibit(I);for(int J=0;J<3;++J){
-            Plant P;P.UID=Current.NextUID++;P.Kind=NewSpeciesStart+I;P.X=B.X+(J-1)*(I<10?155.f:70.f);P.Y=B.Y+(J==1?60.f:-45.f);
-            P.Age=Profiles[P.Kind].Days*std::array<float,3>{.40f,.72f,1.f}[J];P.Water=2;Current.Plants.push_back(P);
-        }}
-        Current.ExhibitionInstalled=true;
+        if(Current.HomeInstalled)return;
+        const int Start=Current.ExhibitionInstalled?InnerCount:0;
+        if(Current.Plants.size()+(ExhibitCount-Start)*3>Capacity || Current.Props.size()+28>ObjectLimit)return;
+        for(int I=Start;I<ExhibitCount;++I){
+            const auto B=Exhibit(I);
+            for(int J=0;J<3;++J){
+                Plant P;P.UID=Current.NextUID++;P.Kind=ExhibitKind(I);
+                P.X=B.X+(J-1)*(I>=InnerCount?B.Width*.295f:I<10?155.f:70.f);
+                P.Y=B.Y+(I>=InnerCount?B.Depth*(J==1?.06f:-.10f)*FaceSide(I):J==1?60.f:-45.f);
+                P.Age=Profiles[P.Kind].Days*std::array<float,3>{.40f,.72f,1.f}[J];P.Water=2;
+                Current.Plants.push_back(P);
+            }
+        }
+        // Gifts can be moved or packed. Only bought items refund petals.
+        auto Gift=[this](int Kind,float X,float Y,float Yaw=0){
+            Current.Props.push_back({Current.NextUID++,Kind,0,X,Y,Yaw});
+        };
+        Gift(15,3350,0);Gift(4,2550,-100);Gift(7,4150,-100);Gift(5,2670,-195);Gift(5,4050,-195);
+        Gift(14,-4850,0);Gift(10,-4850,800);Gift(6,-4850,-800);Gift(12,-4950,-1500);
+        Gift(9,4850,-1200);Gift(8,4850,-750);Gift(11,4850,-460);Gift(13,4850,-200);
+        for(int Side:{-1,1}){
+            Gift(2,0,Side*4170);Gift(4,-650,Side*4170,90);Gift(1,530,Side*4170,180);
+            Gift(6,-3700,Side*4170);Gift(7,3800,Side*4170);Gift(5,-380,Side*4170);Gift(5,380,Side*4170);
+        }
+        Current.ExhibitionInstalled=true;Current.HomeInstalled=true;
     }
     void New(bool WithExhibition=true) {
         Current=State{};History.clear();

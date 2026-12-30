@@ -18,6 +18,7 @@ case "$mode" in
     python3 -B Tests/engine_selection.py
     python3 Tests/check_art.py
     python3 Tools/starter_catalogue.py --check
+    python3 Tools/home_index.py --check
     exit 0 ;;
   preview|gpu)
     if [[ $mode == gpu ]]; then export REQUIRE_GPU=1; fi
@@ -46,8 +47,8 @@ case "$mode" in
     fi
     echo "Desktop run: $report"
     exit "$result" ;;
-  build|import|play|editor|smoke|capture|motion|starter-test) ;;
-  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|starter-test]' >&2; exit 2 ;;
+  build|import|play|editor|smoke|capture|motion|journal-test|starter-test) ;;
+  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|journal-test|starter-test]' >&2; exit 2 ;;
 esac
 
 UE_ROOT=$(python3 Tools/engine.py)
@@ -77,18 +78,33 @@ if [[ $mode == import || ! -f $marker || ! -f Saved/import.sha256 || $(cat Saved
   python3 Tests/check_art.py --imported
   echo "$key" > Saved/import.sha256
 fi
+# Keep the camera pass independent of the botanical material cache.
+visibility=Content/Python/import_visibility.py
+pass=Content/InSeason/M_GardenVisibility.uasset
+if [[ $mode == import || ! -f $pass || $visibility -nt $pass ]]; then
+  "$editor" "$project" -run=pythonscript "-script=$here/$visibility" \
+    -unattended -nop4 -nosplash -AllowCommandletRendering -vulkan -stdout -FullStdOutLogOutput
+  [[ -s $pass ]] || { echo "Visibility material import failed." >&2; exit 1; }
+fi
 case "$mode" in
   import) exit 0 ;;
   editor) exec "$editor" "$project" "$@" ;;
   play) exec "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 "$@" ;;
+  journal-test)
+    report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
+    echo "HUD review $report"
+    timeout 6m "$editor" "$project" -game -windowed -ResX=1280 -ResY=720 -vulkan -unattended -nosplash \
+      -ZendStarterTest -ZendJournalCheck "-ModelContextProtocolPort=${GARDEN_TEST_PORT:-8012}" "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
+    python3 Tests/check_journal.py "$report"
+    python3 Tools/sweep_report.py "$report" ;;
   starter-test)
     report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
     echo "Starter test: $report"
     timeout 10m "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 -vulkan -unattended -nosplash \
-      -ZendStarterTest -ModelContextProtocolPort=8012 "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
+      -ZendStarterTest "-ModelContextProtocolPort=${GARDEN_TEST_PORT:-8012}" "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
     python3 Tests/check_starter.py "$report"
     timeout 10m "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 -vulkan -unattended -nosplash \
-      -ZendStarterTest -ZendStarterResume -ModelContextProtocolPort=8012 "-abslog=$report/resume.log" "-ZendRun=$(basename "$report")" "$@"
+      -ZendStarterTest -ZendStarterResume "-ModelContextProtocolPort=${GARDEN_TEST_PORT:-8012}" "-abslog=$report/resume.log" "-ZendRun=$(basename "$report")" "$@"
     python3 Tests/check_starter.py "$report" --resume ;;
   capture|motion)
     report=${1:?Missing verification directory}
@@ -98,7 +114,7 @@ case "$mode" in
     extra=()
     if [[ $mode == motion ]]; then size=(-ResX=1280 -ResY=720); extra=(-ZendMotion); fi
     timeout 15m "$editor" "$project" -game -windowed "${size[@]}" "${extra[@]}" -vulkan -unattended -nosplash \
-      -ZendSmoke -ZendCapture -ModelContextProtocolPort=8012 "-abslog=$log" "-ZendRun=$(basename "$report")" "$@"
+      -ZendSmoke -ZendCapture "-ModelContextProtocolPort=${GARDEN_TEST_PORT:-8012}" "-abslog=$log" "-ZendRun=$(basename "$report")" "$@"
     if [[ $mode == motion ]]; then
       python3 Tests/check_motion.py "$report"
       exit 0
@@ -117,6 +133,6 @@ case "$mode" in
     log="$here/Saved/garden-smoke.log"
     rm -f "$log"
     timeout 10m "$editor" "$project" -game -windowed -ResX=1280 -ResY=720 -unattended -nosplash \
-      -ZendSmoke -ModelContextProtocolPort=8012 "-abslog=$log" "$@"
+      -ZendSmoke "-ModelContextProtocolPort=${GARDEN_TEST_PORT:-8012}" "-abslog=$log" "$@"
     grep -F 'In Season ready' "$log" ;;
 esac

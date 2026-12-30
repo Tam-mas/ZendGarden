@@ -1,4 +1,5 @@
 #include "StarterInterface.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "StarterCharacter.h"
 #include "InterfaceCatalogue.h"
 #include "Engine/Texture2D.h"
@@ -14,11 +15,13 @@
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Widgets/Input/SButton.h"
-#include "Widgets/Input/SSearchBox.h"
+#include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Input/SComboBox.h"
 #include "Components/SpotLightComponent.h"
 using namespace Zend::Starter;
-namespace {FString Title(int K){return UTF8_TO_TCHAR(Zend::PlantNames[K]);} const TCHAR* Seasons[]={TEXT("Spring"),TEXT("Summer"),TEXT("Autumn"),TEXT("Winter")};const TCHAR* Sites[]={TEXT("Any site"),TEXT("Sun"),TEXT("Shade"),TEXT("Waterside")};}
+namespace {
+const FLinearColor Cream(.99f,.944f,.793f),Gold(.98f,.77f,.39f),Pine(.052f,.112f,.091f),Ochre(.29f,.146f,.04f);
+FString Title(int K){return UTF8_TO_TCHAR(Zend::PlantNames[K]);} const TCHAR* Seasons[]={TEXT("Spring"),TEXT("Summer"),TEXT("Autumn"),TEXT("Winter")};const TCHAR* Sites[]={TEXT("Any site"),TEXT("Sun"),TEXT("Shade"),TEXT("Waterside")};}
 FSlateFontInfo SStarterInterface::Font(int Size) const {static TSharedPtr<const FCompositeFont> Face=MakeShared<FCompositeFont>(FName(TEXT("Regular")),FPaths::ProjectContentDir()/TEXT("Interface/GardenSerif.ttf"),EFontHinting::Default,EFontLoadingPolicy::LazyLoad);return FSlateFontInfo(Face,Size);}
 const FSlateBrush* SStarterInterface::Brush(const FString& Key,bool Box) {
     if(auto* Found=Brushes.Find(Key))return Found->Get();
@@ -26,47 +29,141 @@ const FSlateBrush* SStarterInterface::Brush(const FString& Key,bool Box) {
     if(T){Textures.Emplace(T);B->SetResourceObject(T);B->ImageSize=FVector2D(T->GetSizeX(),T->GetSizeY());}
     B->DrawAs=Box?ESlateBrushDrawType::Box:ESlateBrushDrawType::Image;B->Margin=FMargin(Key==TEXT("UI_button")?.03125f:.125f);Brushes.Add(Key,B);return &B.Get();
 }
-TSharedRef<SWidget> SStarterInterface::Text(const FString& T,int Size,bool Dark){return SNew(STextBlock).Text(FText::FromString(T)).Font(Font(Size)).ColorAndOpacity(Dark?FLinearColor(.20,.12,.065):FLinearColor(.98,.91,.76)).AutoWrapText(true);}
+TSharedRef<SWidget> SStarterInterface::Text(const FString& T,int Size,bool Dark){return SNew(STextBlock).Text(FText::FromString(T)).Font(Font(Size)).ColorAndOpacity(Dark?FLinearColor(.031,.067,.049):Cream).AutoWrapText(true);}
 TSharedRef<SWidget> SStarterInterface::Photo(const FString& Key,float W,float H){return SNew(SBox).WidthOverride(W).HeightOverride(H)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit)[SNew(SImage).Image(Brush(Key))]];}
 FReply SStarterInterface::Act(FString A){
+    if(A.StartsWith(TEXT("route"))){
+        const int I=FCString::Atoi(*A.Mid(5));
+        if(I>=0&&I<ExhibitCount){Destination=Destination==I?-1:I;Detail=-1;P->OpenMenu();}
+        return FReply::Handled();
+    }
+    if(A==TEXT("quality")){
+        P->FilterSpeckles(!P->SpeckleFilter);
+        Rebuild();return FReply::Handled();
+    }
+    if(A==TEXT("layout")){Style=(Style+1)%3;Rebuild();return FReply::Handled();}
     if(A.StartsWith(TEXT("info"))){const int K=FCString::Atoi(*A.Mid(4));if(K<0||K>=Zend::PlantCount)return FReply::Unhandled();Detail=K;Rebuild();return FReply::Handled();}
     if(A==TEXT("back")){Detail=-1;Rebuild();return FReply::Handled();}
     if(A.StartsWith(TEXT("tool"))){P->SetTool(FCString::Atoi(*A.Mid(4)));if(P->Menu)P->OpenMenu();return FReply::Handled();}
     if(A==TEXT("morning")){P->Garden.Morning();P->Changed(true);P->Tell(TEXT("A new morning. Water your plants to help them grow."));return FReply::Handled();}
     if(A==TEXT("torch")){P->Torch->ToggleVisibility();return FReply::Handled();}
-    if(A.StartsWith(TEXT("tab")))Detail=-1;
+    if(A.StartsWith(TEXT("tab"))||A.StartsWith(TEXT("seed")))Detail=-1;
     P->MenuAction(FName(*A));LastPage=-1;return FReply::Handled();
 }
-TSharedRef<SWidget> SStarterInterface::Button(const FString& Label,const FString& Action,bool Selected){return SNew(SButton).ButtonStyle(&Buttons).ContentPadding(FMargin(7,7)).ButtonColorAndOpacity(Selected?FLinearColor(1,.80,.42):FLinearColor::White).OnClicked_Lambda([this,Action](){return Act(Action);})[Text(Label,13)];}
+TSharedRef<SWidget> SStarterInterface::Button(const FString& Label,const FString& Action,bool Selected){
+    return SNew(SButton).ButtonStyle(&Buttons).ContentPadding(FMargin(9,7)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+        .ButtonColorAndOpacity_Lambda([this,Action,Selected](){
+            return Selected||Action==FString::Printf(TEXT("tab%d"),P->MenuPage)?Ochre:Pine;
+        }).OnClicked_Lambda([this,Action](){return Act(Action);})[
+            SNew(STextBlock).Text(FText::FromString(Label)).Font(Font(13)).ColorAndOpacity(Cream)
+            .AutoWrapText(false).WrapTextAt(Action.StartsWith(TEXT("buy"))?184.f:395.f).Justification(ETextJustify::Center)];
+}
 void SStarterInterface::Construct(const FArguments& Args){
-    P=Args._Player;Buttons.SetNormal(*Brush(TEXT("UI_button"),true));Buttons.SetHovered(*Brush(TEXT("UI_button")));Buttons.SetPressed(*Brush(TEXT("UI_button")));
+    P=Args._Player;
+    Panel=FSlateRoundedBoxBrush(FLinearColor(.014,.039,.031,.95),14.f,FLinearColor(.52,.39,.18,.9),1.2f);
+    Paper=FSlateRoundedBoxBrush(FLinearColor(.88,.807,.634),9.f);
+    Buttons.SetNormal(FSlateRoundedBoxBrush(FLinearColor::White,7.f));
+    Buttons.SetHovered(FSlateRoundedBoxBrush(FLinearColor(1.5,1.45,1.3),7.f,Gold,1.f));
+    Buttons.SetPressed(FSlateRoundedBoxBrush(FLinearColor(.74,.72,.68),7.f,Gold,1.f));
     Categories.Add(MakeShared<FString>(TEXT("All plants")));Categories.Add(MakeShared<FString>(TEXT("Favourites")));Categories.Add(MakeShared<FString>(TEXT("Recently planted")));
     TSet<FString> Unique;for(auto* C:Zend::PlantCategories)Unique.Add(UTF8_TO_TCHAR(C));TArray<FString> Sorted=Unique.Array();Sorted.Sort();for(auto C:Sorted)Categories.Add(MakeShared<FString>(C));
     auto Root=SNew(SOverlay).Visibility_Lambda([this](){return P->Quiet?EVisibility::Collapsed:EVisibility::SelfHitTestInvisible;});
-    Root->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(16,16)[SNew(SBorder).BorderImage(Brush(TEXT("UI_parchment"),true)).Padding(16)[Text(TEXT("Zend Garden · In Season"),19,true)]];
-    Root->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(16,16)[SNew(SBorder).BorderImage(Brush(TEXT("UI_parchment"))).Padding(14)[SNew(STextBlock).Font(Font(15)).ColorAndOpacity(FLinearColor(.20,.12,.065)).Text_Lambda([this](){auto& G=P->Garden;return FText::FromString(FString::Printf(TEXT("%s  ·  Day %d     %d petals"),Seasons[G.Season()],G.Current.Day,G.Current.Coins));})]];
-    Root->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(16)[SNew(SHorizontalBox)+SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Torch · T"),TEXT("torch"))]+SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Garden · Tab"),TEXT("close"))]];
-    Root->AddSlot().HAlign(HAlign_Left).Padding(16,100,16,100)[SNew(SBox).WidthOverride(380).Visibility_Lambda([this](){return P->Menu?EVisibility::Visible:EVisibility::Collapsed;})[SNew(SBorder).BorderImage(Brush(TEXT("UI_wood"),true)).Padding(14)[SAssignNew(Sidebar,SVerticalBox)]]];
-    auto Tabs=SNew(SHorizontalBox);const TCHAR* Names[]={TEXT("Seeds"),TEXT("Shop"),TEXT("Orders"),TEXT("Guide")};for(int I=0;I<4;++I)Tabs->AddSlot().FillWidth(1)[Button(Names[I],FString::Printf(TEXT("tab%d"),I))];
-    Sidebar->AddSlot().AutoHeight()[SNew(SHorizontalBox)+SHorizontalBox::Slot().FillWidth(1)[Text(TEXT("Your garden"),20)]+SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Settings"),TEXT("tab4"))]+SHorizontalBox::Slot().AutoWidth()[Button(TEXT("×"),TEXT("close"))]];
-    Sidebar->AddSlot().AutoHeight().Padding(0,10)[Tabs];Sidebar->AddSlot().FillHeight(1)[SAssignNew(Page,SBox)];
-    Root->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(16,100,16,0)[SNew(SBox).WidthOverride(300)[SNew(SBorder).BorderImage(Brush(TEXT("UI_wood"))).Padding(16)[SNew(STextBlock).Font(Font(14)).ColorAndOpacity(FLinearColor(.98,.91,.76)).AutoWrapText(true).Text_Lambda([this](){auto& G=P->Garden;FString S=FString::Printf(TEXT("Your garden\n%d / %d plants\n20 collection beds · 3 examples each\n\nHazel's request\n%d / %d %s"),int(G.Current.Plants.size()),Garden::Capacity,G.Current.Basket[G.OrderKind()],G.OrderCount(),*Title(G.OrderKind()));const int I=P->Reach?G.Nearest(P->Target.X,P->Target.Y,P->Layer):-1;if(I>=0){const auto& F=G.Current.Plants[I];S+=FString::Printf(TEXT("\n\n%s\n%.0f%% grown · %s\nWater %.1f · Stress %.0f%%"),*Title(F.Kind),Fraction(F)*100,G.Ready(F)?TEXT("Ready to gather"):TEXT("Growing"),F.Water,F.Stress*100);}return FText::FromString(S);})]]];
-    auto Tray=SNew(SHorizontalBox);const TCHAR* Tools[]={TEXT("Walk"),TEXT("Plant"),TEXT("Water"),TEXT("Prune"),TEXT("Gather"),TEXT("Move"),TEXT("Remove"),TEXT("Rake"),TEXT("Hoe")};const TCHAR* Icons[]={TEXT(""),TEXT("trowel"),TEXT("can"),TEXT("shears"),TEXT(""),TEXT(""),TEXT(""),TEXT("rake"),TEXT("trowel")};
-    for(int I=0;I<9;++I){auto C=SNew(SVerticalBox);if(FCString::Strlen(Icons[I]))C->AddSlot().AutoHeight().HAlign(HAlign_Center)[Photo(FString(TEXT("UI_"))+Icons[I],40,27)];C->AddSlot().AutoHeight().HAlign(HAlign_Center)[Text(FString::Printf(TEXT("%d %s"),I+1,Tools[I]),12)];Tray->AddSlot().FillWidth(1).Padding(2)[SNew(SButton).ButtonStyle(&Buttons).ButtonColorAndOpacity_Lambda([this,I](){return P->Tool==I?FLinearColor(1,.77,.35):FLinearColor::White;}).OnClicked_Lambda([this,I](){return Act(FString::Printf(TEXT("tool%d"),I));})[C]];}
-    Tray->AddSlot().AutoWidth().Padding(4)[Button(TEXT("Next morning\nG"),TEXT("morning"))];
-    Root->AddSlot().VAlign(VAlign_Bottom).Padding(16,0,16,12)[SNew(SBorder).BorderImage(Brush(TEXT("UI_wood"))).Padding(8)[Tray]];
-    Root->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(410,0,320,92)[SNew(STextBlock).Font(Font(14)).ColorAndOpacity(FLinearColor(1,.95,.78)).ShadowOffset(FVector2D(1,1)).AutoWrapText(false).WrapTextAt(680).Justification(ETextJustify::Center).Text_Lambda([this](){return FText::FromString(P->MessageTime>0?P->Message:FString::Printf(TEXT("%s · Tab opens your garden"),*Title(P->Seed)));})];
-    ChildSlot[Root];Rebuild();
+    auto Header=SNew(SHorizontalBox);
+    auto Place=SNew(SVerticalBox);
+    Place->AddSlot().AutoHeight()[SNew(STextBlock).Font(Font(11)).ColorAndOpacity(Gold).Text(FText::FromString(TEXT("Z E N D   G A R D E N     /     I N   S E A S O N")))];
+    Place->AddSlot().AutoHeight()[SNew(STextBlock).Font(Font(19)).ColorAndOpacity(Cream).Text_Lambda([this](){
+        const auto At=P->GetActorLocation();
+        return FText::FromString(UTF8_TO_TCHAR(District(At.X,At.Y)));
+    })];
+    Header->AddSlot().AutoWidth().VAlign(VAlign_Center)[Place];
+    Header->AddSlot().AutoWidth().Padding(28,0,0,0).VAlign(VAlign_Center)[SNew(STextBlock).Font(Font(13)).ColorAndOpacity(Cream).Text_Lambda([this](){
+        auto& G=P->Garden;return FText::FromString(FString::Printf(TEXT("%s   /   Day %d\n%d petals"),Seasons[G.Season()],G.Current.Day,G.Current.Coins));
+    })];
+    Root->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(20,16)[SNew(SBorder).BorderImage(&Panel).Padding(FMargin(18,9))[Header]];
+    auto Commands=SNew(SHorizontalBox);
+    Commands->AddSlot().AutoWidth().Padding(2)[Button(TEXT("Torch   T"),TEXT("torch"))];
+    Commands->AddSlot().AutoWidth().Padding(2)[Button(TEXT("Garden   Tab"),TEXT("close"))];
+    Root->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(20,16)[SNew(SBorder).BorderImage(&Panel).Padding(5)[Commands]];
+    Root->AddSlot().HAlign(HAlign_Left).Padding(20,94,0,20)[SNew(SBox).WidthOverride(492).Visibility_Lambda([this](){return P->Menu?EVisibility::Visible:EVisibility::Collapsed;})[
+        SNew(SBorder).BorderImage(&Panel).Padding(16)[SAssignNew(Sidebar,SVerticalBox)]]];
+    Sidebar->AddSlot().AutoHeight()[
+        SNew(SHorizontalBox)+SHorizontalBox::Slot().VAlign(VAlign_Center).FillWidth(1)[Text(TEXT("Garden journal"),21)]
+        +SHorizontalBox::Slot().AutoWidth()[Button(TEXT("Settings"),TEXT("tab4"))]
+        +SHorizontalBox::Slot().AutoWidth().Padding(4,0,0,0)[Button(TEXT("Close"),TEXT("close"))]];
+    auto Tabs=SNew(SHorizontalBox);
+    const TCHAR* Names[]={TEXT("Seeds"),TEXT("Shop"),TEXT("Orders"),TEXT("Guide")};
+    for(int I=0;I<4;++I)Tabs->AddSlot().FillWidth(1).Padding(2,0)[Button(Names[I],FString::Printf(TEXT("tab%d"),I))];
+    Sidebar->AddSlot().AutoHeight().Padding(0,10)[Tabs];
+    Sidebar->AddSlot().FillHeight(1)[SAssignNew(Page,SBox)];
+    auto Notes=SNew(SVerticalBox);
+    Notes->AddSlot().AutoHeight()[SNew(STextBlock).Font(Font(11)).ColorAndOpacity(Gold).Text(FText::FromString(TEXT("H A Z E L ' S    B A S K E T")))];
+    Notes->AddSlot().AutoHeight().Padding(0,4,0,0)[SNew(STextBlock).Font(Font(14)).ColorAndOpacity(Cream).AutoWrapText(true).Text_Lambda([this](){
+        auto& G=P->Garden;
+        FString S=FString::Printf(TEXT("%d / %d   %s"),G.Current.Basket[G.OrderKind()],G.OrderCount(),*Title(G.OrderKind()));
+        if(Destination>=0){
+            const auto B=Exhibit(Destination);const FVector At=P->GetActorLocation();
+            const FVector Offset(B.X-At.X,B.Y-At.Y,0);
+            const float Angle=FRotator::NormalizeAxis(Offset.Rotation().Yaw-P->GetControlRotation().Yaw);
+            const TCHAR* Turn=FMath::Abs(Angle)<12?TEXT("Ahead"):FMath::Abs(Angle)>150?TEXT("Turn around"):Angle>0?TEXT("Bear right"):TEXT("Bear left");
+            S+=FString::Printf(TEXT("\n\n%03d    %s\n%s    /    %.1f m"),Destination+1,*Title(ExhibitKind(Destination)),Offset.Size2D()<340?TEXT("At the bed"):Turn,Offset.Size2D()/100.);
+        }
+        if(P->Menu)S+=FString::Printf(TEXT("\n\n%d / %d planted\n%d labelled beds"),int(G.Current.Plants.size()),Garden::Capacity,ExhibitCount);
+        const int I=P->Reach&&!P->Menu?G.Nearest(P->Target.X,P->Target.Y,P->Layer):-1;
+        if(I>=0){
+            const auto& F=G.Current.Plants[I];
+            S+=FString::Printf(TEXT("\n\n%s\n%.0f%% grown   ·   %s\nWater %.1f   ·   Stress %.0f%%"),*Title(F.Kind),Fraction(F)*100,G.Ready(F)?TEXT("Ready"):TEXT("Growing"),F.Water,F.Stress*100);
+        }
+        return FText::FromString(S);
+    })];
+    Root->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0,82,20,0)[SNew(SBox).WidthOverride(260)
+        .Visibility_Lambda([this](){return Style==2&&!P->Menu&&Destination<0&&(!P->Reach||P->Garden.Nearest(P->Target.X,P->Target.Y,P->Layer)<0)?EVisibility::Collapsed:EVisibility::Visible;})[
+        SNew(SBorder).BorderImage(&Panel).Padding(FMargin(16,13))[Notes]]];
+    auto Tray=SNew(SHorizontalBox);
+    const TCHAR* Tools[]={TEXT("Walk"),TEXT("Plant"),TEXT("Water"),TEXT("Prune"),TEXT("Gather"),TEXT("Move"),TEXT("Pack"),TEXT("Rake"),TEXT("Hoe")};
+    for(int I=0;I<9;++I){
+        auto Cell=SNew(SVerticalBox);
+        Cell->AddSlot().AutoHeight().HAlign(HAlign_Center)[SNew(STextBlock).Font(Font(11)).ColorAndOpacity(Gold).Text(FText::AsNumber(I+1))];
+        Cell->AddSlot().AutoHeight().HAlign(HAlign_Center)[Text(Tools[I],13)];
+        Tray->AddSlot().AutoWidth().Padding(2)[SNew(SBox).WidthOverride(79)
+            .Visibility_Lambda([this,I](){return Style==2&&P->Tool!=I?EVisibility::Collapsed:EVisibility::Visible;})[
+            SNew(SButton).ButtonStyle(&Buttons).ContentPadding(FMargin(3,5)).HAlign(HAlign_Center)
+            .ButtonColorAndOpacity_Lambda([this,I](){return P->Tool==I?Ochre:Pine;})
+            .OnClicked_Lambda([this,I](){return Act(FString::Printf(TEXT("tool%d"),I));})[Cell]]];
+    }
+    Tray->AddSlot().AutoWidth().Padding(5,2)[Button(TEXT("Morning   G"),TEXT("morning"))];
+    Root->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(12,0,12,16)[SNew(SBox)
+        .Visibility_Lambda([this](){return P->Menu?EVisibility::Collapsed:EVisibility::Visible;})[
+        SNew(SBorder).BorderImage(&Panel).Padding(5)[Tray]]];
+    Root->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0,0,0,94)[SNew(SBox).MaxDesiredWidth(610)
+        .Visibility_Lambda([this](){return P->Menu||(Style!=0&&P->MessageTime<=0)?EVisibility::Collapsed:EVisibility::Visible;})[
+        SNew(SBorder).BorderImage(&Panel).Padding(FMargin(16,8))[
+        SNew(STextBlock).Font(Font(13)).ColorAndOpacity(Cream).WrapTextAt(570).Justification(ETextJustify::Center).Text_Lambda([this](){
+            return FText::FromString(P->MessageTime>0?P->Message:P->Tool==1?FString::Printf(TEXT("Plant    /    %s      [  ]   change seed"),*Title(P->Seed)):TEXT("Tab   Garden journal     ·     H   Hide interface"));
+        })]]];
+    ChildSlot[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)[SNew(SBox)
+        .WidthOverride_Lambda([this](){return FOptionalSize(FMath::Max(1080.f,float(GetCachedGeometry().GetLocalSize().X)));})
+        .HeightOverride_Lambda([this](){return FOptionalSize(FMath::Max(640.f,float(GetCachedGeometry().GetLocalSize().Y)));})[Root]]];
+    Rebuild();
 }
-void SStarterInterface::Filter(const FString& T,const FString& C){Query=T;Category=C;RebuildCards();}
+void SStarterInterface::Filter(const FString& T,const FString& C){
+    Query=T;Category=C;Detail=-1;Rebuild();
+}
 TSharedRef<SWidget> SStarterInterface::PlantCard(int K){
-    const auto& R=Profiles[K];auto C=SNew(SVerticalBox);C->AddSlot().AutoHeight().HAlign(HAlign_Center)[Photo(FString::Printf(TEXT("UI_Plant%d"),K),144,108)];C->AddSlot().AutoHeight().Padding(3)[Text(Title(K),14)];C->AddSlot().AutoHeight().Padding(3)[Text(FString::Printf(TEXT("%s · %d days\n%.0f cm · %d spaces"),Sites[R.Condition],R.Days,R.Height*100,1<<R.Layer),11)];C->AddSlot().AutoHeight().Padding(3)[Text(TEXT("Ready to plant"),11)];
-    return SNew(SVerticalBox)+SVerticalBox::Slot().AutoHeight()[SNew(SButton).ButtonStyle(&Buttons).OnClicked_Lambda([this,K](){return Act(FString::Printf(TEXT("seed%d"),K));})[C]]+SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox)+SHorizontalBox::Slot().FillWidth(1)[Button(TEXT("Details"),FString::Printf(TEXT("info%d"),K))]+SHorizontalBox::Slot().AutoWidth()[Button((P->Garden.Current.Favourites&(uint64_t(1)<<K))?TEXT("Saved"):TEXT("Save"),FString::Printf(TEXT("fav%d"),K))]];
+    const auto& R=Profiles[K];auto C=SNew(SVerticalBox);
+    C->AddSlot().AutoHeight().HAlign(HAlign_Center)[Photo(FString::Printf(TEXT("UI_Plant%d"),K),178,103)];
+    C->AddSlot().AutoHeight().Padding(5,4)[SNew(SBox).HeightOverride(50)[Text(Title(K),14,true)]];
+    C->AddSlot().AutoHeight().Padding(5,0,0,5)[Text(FString::Printf(TEXT("%s    /    %d days"),Sites[R.Condition],R.Days),12,true)];
+    return SNew(SVerticalBox)
+        +SVerticalBox::Slot().AutoHeight()[SNew(SButton).ButtonStyle(&Buttons).ContentPadding(0).OnClicked_Lambda([this,K](){return Act(FString::Printf(TEXT("seed%d"),K));})[
+            SNew(SBorder).BorderImage(&Paper).Padding(7)[C]]]
+        +SVerticalBox::Slot().AutoHeight().Padding(0,3)[SNew(SHorizontalBox)
+            +SHorizontalBox::Slot().FillWidth(1)[Button(TEXT("Details"),FString::Printf(TEXT("info%d"),K))]
+            +SHorizontalBox::Slot().AutoWidth().Padding(3,0,0,0)[Button(P->Garden.Current.Favourite(K)?TEXT("Saved"):TEXT("Save"),FString::Printf(TEXT("fav%d"),K),P->Garden.Current.Favourite(K))]];
 }
 void SStarterInterface::RebuildCards(){
     if(!Cards.IsValid()||P->MenuPage!=0||Detail>=0)return;Cards->ClearChildren();auto Grid=SNew(SUniformGridPanel).SlotPadding(FMargin(3,5));VisibleCount=0;
     for(int K=0;K<Zend::PlantCount;++K){if(!Query.IsEmpty()&&!Title(K).Contains(Query))continue;
-        if(Category==TEXT("Favourites")&&!(P->Garden.Current.Favourites&(uint64_t(1)<<K)))continue;
+        if(Category==TEXT("Favourites")&&!P->Garden.Current.Favourite(K))continue;
         if(Category==TEXT("Recently planted")&&std::find(P->Garden.Current.Recent.begin(),P->Garden.Current.Recent.end(),K)==P->Garden.Current.Recent.end())continue;
         if(Category!=TEXT("All plants")&&Category!=TEXT("Favourites")&&Category!=TEXT("Recently planted")&&Category!=UTF8_TO_TCHAR(Zend::PlantCategories[K]))continue;
         Grid->AddSlot(VisibleCount%2,VisibleCount/2)[PlantCard(K)];++VisibleCount;
@@ -74,20 +171,27 @@ void SStarterInterface::RebuildCards(){
     Cards->AddSlot()[Grid];if(!VisibleCount)Cards->AddSlot().Padding(8)[Text(TEXT("No matching plants. Try another search or collection."))];
 }
 void SStarterInterface::Rebuild(){
-    LastPage=P->MenuPage;LastDay=P->Garden.Current.Day;LastCoins=P->Garden.Current.Coins;LastFavourites=P->Garden.Current.Favourites;
+    LastPage=P->MenuPage;LastDay=P->Garden.Current.Day;LastCoins=P->Garden.Current.Coins;LastFavourites=P->Garden.Current.Favourites;LastUpper=P->Garden.Current.UpperFavourites;
     auto Body=SNew(SVerticalBox);Page->SetContent(Body);Cards.Reset();
     if(P->MenuPage==0&&Detail<0){
-        Body->AddSlot().AutoHeight().Padding(0,3)[SNew(SSearchBox).HintText(FText::FromString(TEXT("Search plants…"))).InitialText(FText::FromString(Query)).OnTextChanged_Lambda([this](const FText& T){Query=T.ToString();RebuildCards();})];
-        Body->AddSlot().AutoHeight().Padding(0,5)[SNew(SComboBox<TSharedPtr<FString>>).OptionsSource(&Categories).OnGenerateWidget_Lambda([this](TSharedPtr<FString> C){return Text(*C,14,true);}).OnSelectionChanged_Lambda([this](TSharedPtr<FString> C,ESelectInfo::Type){if(C){Category=*C;RebuildCards();}})[SNew(STextBlock).Font(Font()).Text_Lambda([this](){return FText::FromString(Category);})]];
+        Body->AddSlot().AutoHeight().Padding(0,3)[SNew(SEditableTextBox).Font(Font(14)).ForegroundColor(Cream).FocusedForegroundColor(Cream).Padding(FMargin(10,7)).HintText(FText::FromString(TEXT("Search plants…"))).Text(FText::FromString(Query)).OnTextChanged_Lambda([this](const FText& T){Query=T.ToString();RebuildCards();})];
+        Body->AddSlot().AutoHeight().Padding(0,5)[SNew(SComboBox<TSharedPtr<FString>>).ContentPadding(FMargin(10,6)).OptionsSource(&Categories).OnGenerateWidget_Lambda([this](TSharedPtr<FString> C){return Text(*C,14);}).OnSelectionChanged_Lambda([this](TSharedPtr<FString> C,ESelectInfo::Type){if(C){Category=*C;RebuildCards();}})[SNew(STextBlock).Font(Font()).Text_Lambda([this](){return FText::FromString(Category);})]];
         Body->AddSlot().AutoHeight().Padding(0,4)[Button(TEXT("Stored living plants"),TEXT("tab5"))];Body->AddSlot().FillHeight(1)[SAssignNew(Cards,SScrollBox)];RebuildCards();return;
     }
     auto Scroll=SNew(SScrollBox);Body->AddSlot().FillHeight(1)[Scroll];auto Add=[&](TSharedRef<SWidget> W){Scroll->AddSlot().Padding(2,6)[W];};auto& G=P->Garden;auto& S=G.Current;
-    if(P->MenuPage==0){const int K=Detail;const auto& R=Profiles[K];Add(Button(TEXT("‹ All seeds"),TEXT("back")));Add(Photo(FString::Printf(TEXT("UI_Plant%d"),K),300,220));Add(Text(Title(K),22));Add(Text(FString::Printf(TEXT("%s\n%s · %d growing mornings\nMature height %.0f cm · %d bed spaces\n\nWater before each morning for faster growth. Pruning relieves stress; gathering lets plants regrow.\n\nWildlife: %s"),UTF8_TO_TCHAR(Zend::PlantCategories[K]),Sites[R.Condition],R.Days,R.Height*100,1<<R.Layer,UTF8_TO_TCHAR(Zend::PlantWildlife[K]))));Add(Button(TEXT("Plant this seed"),FString::Printf(TEXT("seed%d"),K)));return;}
-    if(P->MenuPage==1){Add(Text(TEXT("Decor & lighting"),20));const TCHAR* Keys[]={TEXT("pot"),TEXT("bench"),TEXT("bath"),TEXT("stone"),TEXT("bench"),TEXT("lantern")};auto Grid=SNew(SUniformGridPanel).SlotPadding(4);for(int I=0;I<ObjectCount;++I)Grid->AddSlot(I%2,I/2)[SNew(SVerticalBox)+SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Photo(FString(TEXT("UI_"))+Keys[I],140,95)]+SVerticalBox::Slot().AutoHeight()[Button(FString::Printf(TEXT("%s\n%d petals"),UTF8_TO_TCHAR(Objects[I].Name),Objects[I].Price),FString::Printf(TEXT("buy%d"),I))]];Add(Grid);Add(Text(TEXT("Tool upgrades"),20));for(int I=0;I<5;++I)Add(Button(FString::Printf(TEXT("%s · %d/2 · %d petals"),UTF8_TO_TCHAR(UpgradeNames[I]),S.Upgrades[I],45+45*S.Upgrades[I]),FString::Printf(TEXT("upgrade%d"),I)));Add(Text(TEXT("First upgrade: day 3. Second: day 18.\nObjects cost petals when placed. Packing refunds their price.")));}
+    if(P->MenuPage==0){const int K=Detail;const auto& R=Profiles[K];Add(Button(TEXT("‹ All seeds"),TEXT("back")));Add(Photo(FString::Printf(TEXT("UI_Plant%d"),K),300,220));Add(Text(Title(K),22));
+        for(int I=0;I<ExhibitCount;++I)if(ExhibitKind(I)==K){const auto B=Exhibit(I);
+            Add(Text(FString::Printf(TEXT("Bed %03d    /    %s"),I+1,UTF8_TO_TCHAR(District(B.X,B.Y))),15));
+            Add(Button(Destination==I?TEXT("Stop directions"):TEXT("Guide me to this bed"),FString::Printf(TEXT("route%d"),I)));}
+        Add(Text(FString::Printf(TEXT("%s\n%s · %d growing mornings\nMature height %.0f cm · %d bed spaces\n\nWater before each morning for faster growth. Pruning relieves stress; gathering lets plants regrow.\n\nWildlife: %s"),UTF8_TO_TCHAR(Zend::PlantCategories[K]),Sites[R.Condition],R.Days,R.Height*100,1<<R.Layer,UTF8_TO_TCHAR(Zend::PlantWildlife[K]))));Add(Button(TEXT("Plant this seed"),FString::Printf(TEXT("seed%d"),K)));return;}
+    if(P->MenuPage==1){Add(Text(TEXT("Decor & lighting"),20));const TCHAR* Keys[]={TEXT("pot"),TEXT("bench"),TEXT("bath"),TEXT("stone"),TEXT("bench"),TEXT("lantern"),TEXT("hive"),TEXT("bird_feeder"),TEXT("rain_barrel"),TEXT("compost_bays"),TEXT("insect_hotel"),TEXT("mulch_bin"),TEXT("trellis_screen"),TEXT("worm_farm"),TEXT("fountain"),TEXT("pond")};auto Grid=SNew(SUniformGridPanel).SlotPadding(4);for(int I=0;I<ObjectCount;++I)Grid->AddSlot(I%2,I/2)[SNew(SVerticalBox)+SVerticalBox::Slot().AutoHeight().Padding(0,0,0,3)[SNew(SBorder).BorderImage(&Paper).Padding(6).HAlign(HAlign_Center)[Photo(FString(TEXT("UI_"))+Keys[I],140,95)]]+SVerticalBox::Slot().AutoHeight()[Button(FString::Printf(TEXT("%s\n%d petals"),UTF8_TO_TCHAR(Objects[I].Name),Objects[I].Price),FString::Printf(TEXT("buy%d"),I))]];Add(Grid);Add(Text(TEXT("Tool upgrades"),20));for(int I=0;I<5;++I)Add(Button(FString::Printf(TEXT("%s · %d/2 · %d petals"),UTF8_TO_TCHAR(UpgradeNames[I]),S.Upgrades[I],45+45*S.Upgrades[I]),FString::Printf(TEXT("upgrade%d"),I)));Add(Text(TEXT("First upgrade: day 3. Second: day 18.\nObjects cost petals when placed. Packing refunds their price.")));}
     else if(P->MenuPage==2){Add(Text(TEXT("Hazel's request"),20));Add(Photo(FString::Printf(TEXT("UI_Plant%d"),G.OrderKind()),300,120));Add(Text(FString::Printf(TEXT("%d %s · %d petals reward"),G.OrderCount(),*Title(G.OrderKind()),G.OrderReward())));Add(Button(TEXT("Deliver basket"),TEXT("deliver")));Add(Text(TEXT("Your basket"),20));bool Any=false;for(int K=0;K<Zend::PlantCount;++K)if(S.Basket[K]){Any=true;Add(Button(FString::Printf(TEXT("%s × %d\nSell spare +%d"),*Title(K),S.Basket[K],G.SaleValue(K)),FString::Printf(TEXT("sell%d"),K)));}if(!Any)Add(Text(TEXT("Gather mature plants with 5. Items for the current request are reserved when selling spares.")));}
-    else if(P->MenuPage==3){Add(Text(TEXT("A first visit"),22));Add(Text(TEXT("Plant two cosmos in the sunny bed. Water, advance mornings, gather and deliver to Hazel.\n\nExplore 20 collection beds around the starter garden. Each new variety has three living examples at different growth stages.\n\nWASD / arrows: move\nMouse: look · Shift: sprint\nSpace: jump, then double jump\nCtrl: kneel · B: sit near a seat\n\n1–9 selects a tool. Click or hold to use it.\n[ / ] chooses seeds or pruning width. L changes target layer.\n\n6 moves a plant or object. Q / E rotates an object. Right mouse cancels.\n7 removes plants or packs objects. Stored potted plants remain alive.\n8 rakes paths. 9 shapes the earth practice patch; R lowers or raises.\nZ undoes your last action.\n\nG: next morning · T: torch\nF: prune an aimed maple bough\nH: hide interface · Tab: close menu\n\nThree cuts clear plants outside beds. Bed plants remain and recover. Wild plants can be gathered once per day.")));}
-    else if(P->MenuPage==4){Add(Text(TEXT("Garden settings"),22));Add(Button(S.Wind?TEXT("Occasional wind: on"):TEXT("Occasional wind: off"),TEXT("wind")));Add(Button(S.ReducedMotion?TEXT("Reduced motion: on"):TEXT("Reduced motion: off"),TEXT("motion")));Add(Text(TEXT("Reduced motion stops wind and makes growth changes instant.")));Add(Button(S.Rain?TEXT("Weather: rain"):TEXT("Weather: clear"),TEXT("rain")));Add(Button(S.Dusk?TEXT("Time: dusk"):TEXT("Time: daylight"),TEXT("dusk")));Add(Text(FString::Printf(TEXT("Mouse sensitivity: %.2f"),S.Sensitivity)));Add(Button(TEXT("Slower"),TEXT("slower")));Add(Button(TEXT("Faster"),TEXT("faster")));Add(Button(TEXT("Save garden now"),TEXT("save")));Add(Button(TEXT("Restore previous save"),TEXT("backup")));Add(Text(P->ProtectSave?TEXT("Unreadable save protected. Restore a valid backup."):TEXT("Your garden saves automatically. Restoring a backup retains the replaced file.")));}
+    else if(P->MenuPage==3){Add(Text(TEXT("A first visit"),22));Add(Text(TEXT("Plant two cosmos in the sunny bed. Water, advance mornings, gather and deliver to Hazel.\n\nFollow the gravel walks to all 125 beds. Sunrise Terrace has flowers, grasses and cacti. The Beginning has shrubs, orchard trees and natives. Find fungi and ferns in Fern Hollow, and vegetables beside the pond in Willow Water. Seed details give each bed number.\n\nWASD / arrows: move\nMouse: look · Shift: sprint\nSpace: jump, then double jump\nCtrl: kneel · B: sit near a seat\n\n1–9 selects a tool. Click or hold to use it.\n[ / ] chooses seeds or pruning width. L changes target layer.\n\n6 moves a plant or object. Q / E rotates an object. Right mouse cancels.\n7 removes plants or packs objects. Stored potted plants remain alive.\n8 rakes paths. 9 shapes the earth practice patch; R lowers or raises.\nZ undoes your last action.\n\nG: next morning · T: torch\nF: prune an aimed maple bough\nH: hide interface · Tab: close menu\n\nThree cuts clear plants outside beds. Bed plants remain and recover. Wild plants can be gathered once per day.")));}
+    else if(P->MenuPage==4){Add(Text(TEXT("Garden settings"),22));
+        Add(Button(Style==0?TEXT("HUD    /    Field journal"):Style==1?TEXT("HUD    /    Compact"):TEXT("HUD    /    Focus"),TEXT("layout")));
+        Add(Text(TEXT("Click to cycle layouts for this session. Compact hides reminders. Focus keeps the active tool."),12));Add(Button(P->SpeckleFilter?TEXT("Dark speckle filter    /    On"):TEXT("Dark speckle filter    /    Off"),TEXT("quality")));
+        Add(Text(TEXT("Smooth isolated dark dots in the garden. Text and photos stay sharp."),12));Add(Button(S.Wind?TEXT("Occasional wind: on"):TEXT("Occasional wind: off"),TEXT("wind")));Add(Button(S.ReducedMotion?TEXT("Reduced motion: on"):TEXT("Reduced motion: off"),TEXT("motion")));Add(Text(TEXT("Reduced motion stops wind and makes growth changes instant.")));Add(Button(S.Rain?TEXT("Weather: rain"):TEXT("Weather: clear"),TEXT("rain")));Add(Button(S.Dusk?TEXT("Time: dusk"):TEXT("Time: daylight"),TEXT("dusk")));Add(Text(FString::Printf(TEXT("Mouse sensitivity: %.2f"),S.Sensitivity)));Add(Button(TEXT("Slower"),TEXT("slower")));Add(Button(TEXT("Faster"),TEXT("faster")));Add(Button(TEXT("Save garden now"),TEXT("save")));Add(Button(TEXT("Restore previous save"),TEXT("backup")));Add(Text(P->ProtectSave?TEXT("Unreadable save protected. Restore a valid backup."):TEXT("Your garden saves automatically. Restoring a backup retains the replaced file.")));}
     else {Add(Text(TEXT("Stored living plants"),22));if(S.Stored.empty())Add(Text(TEXT("Pack a planted pot to keep its living plant here.")));for(int I=0;I<int(S.Stored.size());++I)Add(Button(Title(S.Stored[I].Kind),FString::Printf(TEXT("stored%d"),I)));Add(Button(TEXT("‹ Seeds"),TEXT("tab0")));}
 }
-void SStarterInterface::Tick(const FGeometry& G,double T,float D){SCompoundWidget::Tick(G,T,D);if(P->Menu&&(LastPage!=P->MenuPage||!WasMenu||LastDay!=P->Garden.Current.Day||LastCoins!=P->Garden.Current.Coins||LastFavourites!=P->Garden.Current.Favourites))Rebuild();WasMenu=P->Menu;}
+void SStarterInterface::Tick(const FGeometry& G,double T,float D){SCompoundWidget::Tick(G,T,D);if(P->Menu&&(LastPage!=P->MenuPage||!WasMenu||LastDay!=P->Garden.Current.Day||LastCoins!=P->Garden.Current.Coins||LastFavourites!=P->Garden.Current.Favourites||LastUpper!=P->Garden.Current.UpperFavourites))Rebuild();WasMenu=P->Menu;}
 FReply SStarterInterface::OnPreviewKeyDown(const FGeometry&,const FKeyEvent& E){if(P->Menu&&(E.GetKey()==EKeys::Tab||E.GetKey()==EKeys::Escape)){P->OpenMenu();return FReply::Handled();}return FReply::Unhandled();}

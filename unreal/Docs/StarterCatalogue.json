@@ -718,5 +718,1285 @@
     "seasons": 15,
     "height": 0.4300000071525574,
     "mapping": "original care profile"
+  },
+  {
+    "id": "Campion",
+    "spread_cm": [
+      12,
+      17,
+      17
+    ],
+    "godot_id": 160,
+    "godot_name": "Red campion",
+    "days": 9,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.5360167026519775,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Yarrow",
+    "spread_cm": [
+      24,
+      25,
+      25
+    ],
+    "godot_id": 164,
+    "godot_name": "Yarrow",
+    "days": 10,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.6118720173835754,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Flannel",
+    "spread_cm": [
+      17,
+      26,
+      26
+    ],
+    "godot_id": 168,
+    "godot_name": "Flannel flower",
+    "days": 11,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.4974892735481262,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "ChocolateLily",
+    "spread_cm": [
+      15,
+      27,
+      27
+    ],
+    "godot_id": 171,
+    "godot_name": "Chocolate lily",
+    "days": 10,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.6017617583274841,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Daffodil",
+    "spread_cm": [
+      13,
+      17,
+      17
+    ],
+    "godot_id": 173,
+    "godot_name": "Daffodil",
+    "days": 7,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.2908354699611664,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Snowdrop",
+    "spread_cm": [
+      10,
+      10,
+      10
+    ],
+    "godot_id": 174,
+    "godot_name": "Snowdrop",
+    "days": 6,
+    "layer": 1,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.15433721244335175,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Crocus",
+    "spread_cm": [
+      8,
+      8,
+      8
+    ],
+    "godot_id": 175,
+    "godot_name": "Crocus",
+    "days": 6,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.08795223385095596,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Snapdragon",
+    "spread_cm": [
+      15,
+      15,
+      17
+    ],
+    "godot_id": 182,
+    "godot_name": "Snapdragon",
+    "days": 9,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 1.5053030252456665,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Columbine",
+    "spread_cm": [
+      22,
+      22,
+      22
+    ],
+    "godot_id": 188,
+    "godot_name": "Columbine",
+    "days": 11,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.621269941329956,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "SweetViolet",
+    "spread_cm": [
+      11,
+      11,
+      11
+    ],
+    "godot_id": 196,
+    "godot_name": "Sweet violet",
+    "days": 8,
+    "layer": 1,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.13007435202598572,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "FeatherGrass",
+    "spread_cm": [
+      57,
+      60,
+      60
+    ],
+    "godot_id": 15,
+    "godot_name": "Feather grass",
+    "days": 8,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.7195294499397278,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Chamomile",
+    "spread_cm": [
+      13,
+      13,
+      13
+    ],
+    "godot_id": 19,
+    "godot_name": "Chamomile",
+    "days": 4,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.22334177792072296,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Switchgrass",
+    "spread_cm": [
+      51,
+      51,
+      51
+    ],
+    "godot_id": 108,
+    "godot_name": "Blue switchgrass",
+    "days": 14,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 1.5972715616226196,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "BloodGrass",
+    "spread_cm": [
+      28,
+      42,
+      42
+    ],
+    "godot_id": 110,
+    "godot_name": "Japanese blood grass",
+    "days": 10,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.6240459084510803,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "MoorGrass",
+    "spread_cm": [
+      46,
+      53,
+      53
+    ],
+    "godot_id": 111,
+    "godot_name": "Purple moor grass",
+    "days": 14,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 7,
+    "height": 1.084279179573059,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "HairGrass",
+    "spread_cm": [
+      51,
+      51,
+      51
+    ],
+    "godot_id": 112,
+    "godot_name": "Tufted hair grass",
+    "days": 11,
+    "layer": 1,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.9599752426147461,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "QuakingGrass",
+    "spread_cm": [
+      29,
+      29,
+      29
+    ],
+    "godot_id": 113,
+    "godot_name": "Quaking grass",
+    "days": 9,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.5205733776092529,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "PinkMuhly",
+    "spread_cm": [
+      59,
+      59,
+      59
+    ],
+    "godot_id": 115,
+    "godot_name": "Pink muhly grass",
+    "days": 12,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.9625357389450073,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Bentgrass",
+    "spread_cm": [
+      25,
+      30,
+      30
+    ],
+    "godot_id": 140,
+    "godot_name": "Creeping bentgrass",
+    "days": 7,
+    "layer": 0,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.3668217360973358,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "SheepFescue",
+    "spread_cm": [
+      22,
+      22,
+      22
+    ],
+    "godot_id": 142,
+    "godot_name": "Sheep's fescue",
+    "days": 7,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.29379427433013916,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Azalea",
+    "spread_cm": [
+      83,
+      101,
+      101
+    ],
+    "godot_id": 21,
+    "godot_name": "Azalea",
+    "days": 12,
+    "layer": 2,
+    "condition": "shade",
+    "seasons": 1,
+    "height": 1.2436398267745972,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Lilac",
+    "spread_cm": [
+      63,
+      100,
+      115
+    ],
+    "godot_id": 24,
+    "godot_name": "Lilac",
+    "days": 15,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 3,
+    "height": 2.6683826446533203,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Boxwood",
+    "spread_cm": [
+      48,
+      66,
+      66
+    ],
+    "godot_id": 25,
+    "godot_name": "Boxwood",
+    "days": 10,
+    "layer": 2,
+    "condition": "any",
+    "seasons": 15,
+    "height": 1.4267871379852295,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Gardenia",
+    "spread_cm": [
+      71,
+      94,
+      94
+    ],
+    "godot_id": 26,
+    "godot_name": "Gardenia",
+    "days": 14,
+    "layer": 2,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 1.2559995651245117,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Pieris",
+    "spread_cm": [
+      69,
+      112,
+      135
+    ],
+    "godot_id": 200,
+    "godot_name": "Japanese pieris",
+    "days": 20,
+    "layer": 2,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 2.141282081604004,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Snowball",
+    "spread_cm": [
+      87,
+      146,
+      156
+    ],
+    "godot_id": 201,
+    "godot_name": "Snowball viburnum",
+    "days": 20,
+    "layer": 2,
+    "condition": "any",
+    "seasons": 15,
+    "height": 2.292726755142212,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "MockOrange",
+    "spread_cm": [
+      79,
+      127,
+      151
+    ],
+    "godot_id": 202,
+    "godot_name": "Mock orange",
+    "days": 20,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 2.2485098838806152,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Forsythia",
+    "spread_cm": [
+      77,
+      174,
+      174
+    ],
+    "godot_id": 205,
+    "godot_name": "Forsythia",
+    "days": 18,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 2.152661085128784,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Spirea",
+    "spread_cm": [
+      73,
+      81,
+      81
+    ],
+    "godot_id": 207,
+    "godot_name": "Spirea",
+    "days": 18,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 1.0119266510009766,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Abelia",
+    "spread_cm": [
+      60,
+      135,
+      135
+    ],
+    "godot_id": 208,
+    "godot_name": "Abelia",
+    "days": 17,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 1.948959231376648,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Sakura",
+    "spread_cm": [
+      23,
+      129,
+      312
+    ],
+    "godot_id": 28,
+    "godot_name": "Cherry blossom",
+    "days": 24,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 3,
+    "height": 3.864867925643921,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "SilverBirch",
+    "spread_cm": [
+      23,
+      108,
+      175
+    ],
+    "godot_id": 29,
+    "godot_name": "Silver birch",
+    "days": 20,
+    "layer": 3,
+    "condition": "any",
+    "seasons": 15,
+    "height": 3.878267288208008,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Acer",
+    "spread_cm": [
+      26,
+      144,
+      292
+    ],
+    "godot_id": 30,
+    "godot_name": "Japanese maple",
+    "days": 24,
+    "layer": 3,
+    "condition": "shade",
+    "seasons": 7,
+    "height": 3.6455373764038086,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Olive",
+    "spread_cm": [
+      25,
+      137,
+      406
+    ],
+    "godot_id": 31,
+    "godot_name": "Olive",
+    "days": 28,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 3.937088966369629,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "WeepingWillow",
+    "spread_cm": [
+      162,
+      413,
+      413
+    ],
+    "godot_id": 32,
+    "godot_name": "Willow",
+    "days": 18,
+    "layer": 3,
+    "condition": "water",
+    "seasons": 15,
+    "height": 3.982853889465332,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Magnolia",
+    "spread_cm": [
+      23,
+      127,
+      339
+    ],
+    "godot_id": 33,
+    "godot_name": "Magnolia",
+    "days": 26,
+    "layer": 3,
+    "condition": "any",
+    "seasons": 3,
+    "height": 4.3376030921936035,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Lemon",
+    "spread_cm": [
+      15,
+      81,
+      226
+    ],
+    "godot_id": 34,
+    "godot_name": "Lemon",
+    "days": 20,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 3.750143527984619,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Apple",
+    "spread_cm": [
+      40,
+      175,
+      365
+    ],
+    "godot_id": 35,
+    "godot_name": "Apple",
+    "days": 22,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 3.315427303314209,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Ginkgo",
+    "spread_cm": [
+      16,
+      87,
+      215
+    ],
+    "godot_id": 81,
+    "godot_name": "Ginkgo",
+    "days": 28,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 4.244547367095947,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Pear",
+    "spread_cm": [
+      15,
+      80,
+      224
+    ],
+    "godot_id": 83,
+    "godot_name": "Pear",
+    "days": 24,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 6,
+    "height": 4.022953510284424,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Wattle",
+    "spread_cm": [
+      117,
+      154,
+      173
+    ],
+    "godot_id": 38,
+    "godot_name": "Wattle",
+    "days": 18,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 9,
+    "height": 2.128891706466675,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Bottlebrush",
+    "spread_cm": [
+      87,
+      122,
+      128
+    ],
+    "godot_id": 39,
+    "godot_name": "Bottlebrush",
+    "days": 16,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 2.1496071815490723,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Grevillea",
+    "spread_cm": [
+      78,
+      117,
+      117
+    ],
+    "godot_id": 40,
+    "godot_name": "Grevillea",
+    "days": 12,
+    "layer": 2,
+    "condition": "any",
+    "seasons": 15,
+    "height": 1.4102764129638672,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Banksia",
+    "spread_cm": [
+      64,
+      66,
+      66
+    ],
+    "godot_id": 41,
+    "godot_name": "Banksia",
+    "days": 20,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.7546780705451965,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "LillyPilly",
+    "spread_cm": [
+      15,
+      85,
+      252
+    ],
+    "godot_id": 42,
+    "godot_name": "Lilly pilly",
+    "days": 16,
+    "layer": 2,
+    "condition": "any",
+    "seasons": 15,
+    "height": 3.9337639808654785,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Lomandra",
+    "spread_cm": [
+      59,
+      59,
+      59
+    ],
+    "godot_id": 44,
+    "godot_name": "Lomandra",
+    "days": 7,
+    "layer": 0,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.8366619944572449,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "RiverGum",
+    "spread_cm": [
+      35,
+      195,
+      405
+    ],
+    "godot_id": 45,
+    "godot_name": "Eucalyptus",
+    "days": 28,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 4.159167289733887,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "SnowGum",
+    "spread_cm": [
+      35,
+      199,
+      337
+    ],
+    "godot_id": 92,
+    "godot_name": "Snow gum",
+    "days": 28,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 3.192535877227783,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Correa",
+    "spread_cm": [
+      86,
+      97,
+      97
+    ],
+    "godot_id": 214,
+    "godot_name": "Correa",
+    "days": 16,
+    "layer": 2,
+    "condition": "any",
+    "seasons": 15,
+    "height": 1.0965384244918823,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "TeaTree",
+    "spread_cm": [
+      77,
+      111,
+      111
+    ],
+    "godot_id": 216,
+    "godot_name": "Flowering tea-tree",
+    "days": 18,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 2.048927068710327,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Radish",
+    "spread_cm": [
+      23,
+      23,
+      23
+    ],
+    "godot_id": 51,
+    "godot_name": "Radish",
+    "days": 2,
+    "layer": 0,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.24492934346199036,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Aubergine",
+    "spread_cm": [
+      28,
+      47,
+      47
+    ],
+    "godot_id": 53,
+    "godot_name": "Aubergine",
+    "days": 10,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 2,
+    "height": 0.8656968474388123,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Basil",
+    "spread_cm": [
+      17,
+      25,
+      25
+    ],
+    "godot_id": 54,
+    "godot_name": "Basil",
+    "days": 3,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 3,
+    "height": 0.47999998927116394,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Maize",
+    "spread_cm": [
+      92,
+      92,
+      92
+    ],
+    "godot_id": 55,
+    "godot_name": "Corn",
+    "days": 9,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 2,
+    "height": 2.190230369567871,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Cucumber",
+    "spread_cm": [
+      65,
+      70,
+      70
+    ],
+    "godot_id": 56,
+    "godot_name": "Cucumber",
+    "days": 7,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 2,
+    "height": 0.3420444428920746,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Beetroot",
+    "spread_cm": [
+      30,
+      30,
+      30
+    ],
+    "godot_id": 58,
+    "godot_name": "Beetroot",
+    "days": 5,
+    "layer": 0,
+    "condition": "any",
+    "seasons": 5,
+    "height": 0.3972066640853882,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Artichoke",
+    "spread_cm": [
+      66,
+      84,
+      84
+    ],
+    "godot_id": 97,
+    "godot_name": "Globe artichoke",
+    "days": 14,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 3,
+    "height": 1.76768159866333,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Rhubarb",
+    "spread_cm": [
+      65,
+      77,
+      77
+    ],
+    "godot_id": 98,
+    "godot_name": "Rhubarb",
+    "days": 12,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 3,
+    "height": 1.3409230709075928,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Asparagus",
+    "spread_cm": [
+      24,
+      52,
+      52
+    ],
+    "godot_id": 99,
+    "godot_name": "Asparagus",
+    "days": 14,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 1,
+    "height": 1.270161509513855,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Leek",
+    "spread_cm": [
+      32,
+      32,
+      32
+    ],
+    "godot_id": 104,
+    "godot_name": "Leek",
+    "days": 8,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 13,
+    "height": 0.7075862884521484,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "BunnyEars",
+    "spread_cm": [
+      11,
+      28,
+      28
+    ],
+    "godot_id": 117,
+    "godot_name": "Bunny ears cactus",
+    "days": 14,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.5199999809265137,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "OldMan",
+    "spread_cm": [
+      42,
+      48,
+      58
+    ],
+    "godot_id": 120,
+    "godot_name": "Old man cactus",
+    "days": 20,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 2.200000047683716,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "SnowballEcheveria",
+    "spread_cm": [
+      13,
+      13,
+      13
+    ],
+    "godot_id": 124,
+    "godot_name": "Mexican snowball",
+    "days": 10,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.11999999731779099,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Houseleek",
+    "spread_cm": [
+      15,
+      15,
+      15
+    ],
+    "godot_id": 126,
+    "godot_name": "Hens and chicks",
+    "days": 9,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.10999999940395355,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Haworthia",
+    "spread_cm": [
+      10,
+      10,
+      10
+    ],
+    "godot_id": 129,
+    "godot_name": "Zebra haworthia",
+    "days": 10,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 7,
+    "height": 0.14000000059604645,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Lithops",
+    "spread_cm": [
+      17,
+      17,
+      17
+    ],
+    "godot_id": 135,
+    "godot_name": "Living stones",
+    "days": 16,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.04600000008940697,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Saguaro",
+    "spread_cm": [
+      29,
+      44,
+      65
+    ],
+    "godot_id": 238,
+    "godot_name": "Saguaro",
+    "days": 27,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 2.200000047683716,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "OrganPipe",
+    "spread_cm": [
+      37,
+      69,
+      81
+    ],
+    "godot_id": 239,
+    "godot_name": "Organ pipe cactus",
+    "days": 20,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 2.200000047683716,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Fishhook",
+    "spread_cm": [
+      33,
+      46,
+      46
+    ],
+    "godot_id": 243,
+    "godot_name": "Fishhook barrel cactus",
+    "days": 14,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 1.100000023841858,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "PandaPlant",
+    "spread_cm": [
+      18,
+      23,
+      23
+    ],
+    "godot_id": 251,
+    "godot_name": "Panda plant",
+    "days": 14,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.37599998712539673,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "FlyAgaric",
+    "spread_cm": [
+      20,
+      20,
+      20
+    ],
+    "godot_id": 278,
+    "godot_name": "Fly agaric",
+    "days": 8,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.1899999976158142,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Porcini",
+    "spread_cm": [
+      18,
+      18,
+      18
+    ],
+    "godot_id": 279,
+    "godot_name": "Porcini",
+    "days": 9,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.18000000715255737,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Chanterelle",
+    "spread_cm": [
+      17,
+      17,
+      17
+    ],
+    "godot_id": 280,
+    "godot_name": "Golden chanterelle",
+    "days": 7,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.11999999731779099,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "PearlOyster",
+    "spread_cm": [
+      14,
+      14,
+      14
+    ],
+    "godot_id": 281,
+    "godot_name": "Pearl oyster",
+    "days": 7,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.2199999988079071,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "PinkOyster",
+    "spread_cm": [
+      8,
+      8,
+      8
+    ],
+    "godot_id": 282,
+    "godot_name": "Pink oyster",
+    "days": 7,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.1599999964237213,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Morel",
+    "spread_cm": [
+      10,
+      10,
+      10
+    ],
+    "godot_id": 284,
+    "godot_name": "Common morel",
+    "days": 10,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.15299999713897705,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Inkcap",
+    "spread_cm": [
+      12,
+      12,
+      12
+    ],
+    "godot_id": 287,
+    "godot_name": "Shaggy inkcap",
+    "days": 8,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.20999999344348907,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "TurkeyTail",
+    "spread_cm": [
+      32,
+      32,
+      32
+    ],
+    "godot_id": 288,
+    "godot_name": "Turkey tail",
+    "days": 9,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.17000000178813934,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Puffball",
+    "spread_cm": [
+      11,
+      11,
+      11
+    ],
+    "godot_id": 290,
+    "godot_name": "Common puffball",
+    "days": 8,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.08500000089406967,
+    "mapping": "original care profile"
+  },
+  {
+    "id": "Milkcap",
+    "spread_cm": [
+      25,
+      25,
+      25
+    ],
+    "godot_id": 293,
+    "godot_name": "Saffron milkcap",
+    "days": 8,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.13500000536441803,
+    "mapping": "original care profile"
   }
 ]

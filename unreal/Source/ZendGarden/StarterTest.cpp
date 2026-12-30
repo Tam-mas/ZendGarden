@@ -37,11 +37,34 @@ void AStarterCharacter::TestTick(float Delta) {
 #if WITH_EDITOR
         if(GShaderCompilingManager && GShaderCompilingManager->IsCompiling()){TestTime=0;return;}
 #endif
-        if(TestTime<(TestPendingShot.Contains(TEXT("WindFrame"))?.09f:TestPendingShot.Contains(TEXT("WrenFlight"))?.20f:2.f))return;
+        if(TestTime<(TestPendingShot.Contains(TEXT("WindFrame"))?.09f:TestPendingShot.Contains(TEXT("WrenFlight"))?.20f:TestPendingShot.Contains(TEXT("HomeBed"))?.36f:TestPendingShot.Contains(TEXT("Sweep"))?.18f:2.f))return;
         if(!TestTicks){FScreenshotRequest::RequestScreenshot(TestPendingShot,true,false);TestTicks=1;return;}
         if(IFileManager::Get().FileSize(*TestPendingShot)>1000){++TestScreens;TestPendingShot.Empty();TestTime=0;return;}
         if(TestTime>15){Check(false,TEXT("Screenshot written"));TestPendingShot.Empty();TestTime=0;}
         return;
+    }
+    // Short display-only pass for additional desktop resolutions. No save writes.
+    if(FParse::Param(FCommandLine::Get(),TEXT("ZendJournalCheck"))){
+        if(TestStep==0){
+            if(TestTime<2)return;
+            Garden.New();Sync();Environment->WindOverride=0;
+        }
+        if(TestStep<6){
+            OpenMenu(TestStep);
+            TestShot(*FString::Printf(TEXT("Page%d"),TestStep),FVector(-1050,-800,190),FVector(-120,30,40));Next();return;
+        }
+        if(TestStep==6){
+            Menu=false;Quiet=true;
+            TestShot(TEXT("Workbench"),FVector(4690,620,189),FVector(4850,660,90));Next();return;
+        }
+        if(TestStep==7){
+            TestShot(TEXT("Pond"),FVector(2920,-210,165),FVector(3360,0,36));Next();return;
+        }
+        if(TestStep==8){TestStep=302;TestTime=0;}
+        if(TestStep==326){
+            UE_LOG(LogTemp,Display,TEXT("Journal review complete. %d screenshots, %d failures."),TestScreens,TestFailures);
+            FPlatformMisc::RequestExit(false);return;
+        }
     }
     if(TestResume){
         if(TestStep==0){
@@ -140,8 +163,8 @@ void AStarterCharacter::TestTick(float Delta) {
         Do(5,500,400);Target=FVector(650,400,0);BuildYaw=45;Check(Action(),TEXT("Purchased chair can be rotated and moved"));Changed();
         Check(Do(6,650,400)&&Garden.Current.Coins==104,TEXT("Packing refunds the chair in full"));
         // Exercise every shop object through the same placement/render/packing route.
-        for(int K=0;K<ObjectCount;++K){Menu=true;MenuAction(FName(*FString::Printf(TEXT("buy%d"),K)));Target=FVector(650,400,0);Reach=true;Check(Action(),TEXT("Shop object purchases on valid lawn"));Sync();Check(PropColliders.Num()==int(Garden.Current.Props.size()),TEXT("Shop collision matches placed objects"));Check(Do(6,650,400),TEXT("Shop object packs safely"));}
-        Check(Garden.Current.Coins==104,TEXT("All six shop refunds balance"));
+        for(int K=0;K<ObjectCount;++K){Menu=true;MenuAction(FName(*FString::Printf(TEXT("buy%d"),K)));Target=FVector(4890,2800,0);BuildYaw=0;Reach=true;Check(Action(),TEXT("Shop object purchases on valid lawn"));Sync();Check(PropColliders.Num()==int(Garden.Current.Props.size()),TEXT("Shop collision matches placed objects"));Check(Do(6,4890,2800),TEXT("Shop object packs safely"));}
+        Check(Garden.Current.Coins==104,TEXT("All sixteen shop refunds balance"));
         Menu=true;MenuAction(TEXT("buy1"));Target=FVector(650,400,0);Reach=true;Check(Action(),TEXT("Chair retained for the starter garden"));Changed();
         OpenMenu(1);TestShot(TEXT("StarterShop"),FVector(420,230,190),FVector(650,400,70));Next();break;
     case 11: {
@@ -200,7 +223,7 @@ void AStarterCharacter::TestTick(float Delta) {
     case 28: {
         Check(TestScreens==8,TEXT("All eight starter screenshots captured"));
         Menu=false;Quiet=true;Garden.New();Sync();
-        Check(Garden.Current.Plants.size()==63,TEXT("Twenty new species have three living examples each"));
+        Check(Garden.Current.Plants.size()==378&&Garden.Current.Props.size()==28,TEXT("125 beds plus wild plants and moveable furnishings"));
         const auto Encoded=Encode(Garden.Current);State Restored;Check(Decode(Encoded,Restored)&&Encode(Restored)==Encoded,TEXT("Expanded garden round-trips through the save format"));
         TestShot(TEXT("CollectionOverview"),FVector(-2700,-2200,2200),FVector(0,0,20));Next();break;
     }
@@ -213,7 +236,7 @@ void AStarterCharacter::TestTick(float Delta) {
             const float H=Profiles[K].Height*100;const FVector Subject(B.X,B.Y,H*.35f);TestShot(*FString::Printf(TEXT("Collection%02d"),K),Subject+FVector(I<10?-440:-360,-400,FMath::Max(160.f,H*.65f)),Subject);Next();break;
         }
         if(TestStep>=50&&TestStep<55){Quiet=false;OpenMenu(0);auto* UI=Cast<AStarterHUD>(PC->GetHUD())->Interface.Get();Check(UI!=nullptr,TEXT("Original-style Slate interface is attached"));if(!UI){Next();break;}
-            if(TestStep==50){UI->Filter(TEXT(""));Check(UI->VisiblePlants()==45,TEXT("All 45 plant photo cards are browsable"));}
+            if(TestStep==50){UI->Activate(TEXT("info124"));UI->Activate(TEXT("route95"));Check(!Menu,TEXT("Directions close the journal and lead into the garden"));OpenMenu(0);UI->Activate(TEXT("route95"));OpenMenu(0);UI->Filter(TEXT(""));Check(UI->VisiblePlants()==125,TEXT("All 125 plant photo cards are browsable"));}
             if(TestStep==51){UI->Filter(TEXT("hydrangea"));Check(UI->VisiblePlants()==1,TEXT("Plant photo search is case insensitive"));UI->Activate(TEXT("fav26"));Check((Garden.Current.Favourites&(uint64_t(1)<<26))!=0,TEXT("Favourite photo card updates persistent preference"));}
             if(TestStep==52){UI->Filter(TEXT(""),TEXT("Favourites"));Check(UI->VisiblePlants()==1,TEXT("Favourites collection filters the seed cards"));}
             if(TestStep==53)UI->Activate(TEXT("info26"));
@@ -230,14 +253,14 @@ void AStarterCharacter::TestTick(float Delta) {
             Environment->WindOverride=0;
             Check(Garden.PlantAt(1,-500,-400),TEXT("Close-up cosmos planted in sunny soil"));
             Garden.Current.Plants.back().Age=Profiles[1].Days*.5f;Sync();
-            Check(GetBatch(TEXT("Plant:CosmosDevelopingLeaf"))->GetInstanceCount()==1&&GetBatch(TEXT("Plant:CosmosYoungLeaf"))->GetInstanceCount()==0,TEXT("Half-grown flower has one solid form"));
+            Check(GetBatch(TEXT("Plant:CosmosDevelopingLeaf"))->GetInstanceCount()==2&&GetBatch(TEXT("Plant:CosmosYoungLeaf"))->GetInstanceCount()==1,TEXT("Half-grown flower has one solid form"));
             Check(!Garden.CanPlant(1,-625,-390),TEXT("Bed sign reserves leaf clearance"));
             Check(!Garden.CanPlant(1,-1570,-400),TEXT("Living pumpkin reserves fruit clearance"));
             TestShot(TEXT("HalfGrown"),FVector(-407,-435,74),FVector(-500,-400,28));Next();break;
         }
         if(TestStep==185){
             Garden.Current.Plants.back().Age=Profiles[1].Days*.84f;Sync();
-            Check(GetBatch(TEXT("Plant:CosmosLeaf"))->GetInstanceCount()==0,TEXT("Nearly mature cosmos has no ghost adult"));
+            Check(GetBatch(TEXT("Plant:CosmosLeaf"))->GetInstanceCount()==1,TEXT("Nearly mature cosmos has no ghost adult"));
             TestShot(TEXT("Petals"),FVector(-445,-442,84),FVector(-500,-400,47));Next();break;
         }
         if(TestStep==186){TestShot(TEXT("PathStudy"),FVector(-837,78,102),FVector(-519,42,4));Next();break;}
@@ -249,9 +272,58 @@ void AStarterCharacter::TestTick(float Delta) {
             const FVector Focus=FMath::Lerp(Environment->Departure,Environment->Landing,.47)+FVector(0,0,116);
             TestShot(TEXT("WrenFlight"),Focus+FVector(40,-90,5),Focus);Next();break;
         }
-        if(TestStep!=189)break;
+        if(TestStep>=189&&TestStep<294){
+            const int I=InnerCount+TestStep-189,K=ExhibitKind(I);
+            const auto B=Exhibit(I);
+            FHitResult Ground; FCollisionQueryParams Params; Params.AddIgnoredActor(this);
+            const FVector Center(B.X,B.Y,0);
+            Check(GetWorld()->LineTraceSingleByChannel(Ground,Center+FVector(0,0,80),Center-FVector(0,0,20),ECC_Visibility,Params)&&FMath::IsNearlyEqual(float(Ground.ImpactPoint.Z),2.f,.1f),TEXT("Outer bed has walkable collision"));
+            int Mask=0;
+            for(const auto& Plant:Garden.Current.Plants)if(!Plant.Wild&&Plant.Kind==K&&BedIndex(Plant.X,Plant.Y)==I+3)Mask|=1<<Zend::GrowthStage(Fraction(Plant));
+            Check(Mask==7,TEXT("Young, developing and mature specimens in the right bed"));
+            const FString Base=TEXT("Plant:")+FString(UTF8_TO_TCHAR(Zend::PlantKeys[K]));
+            for(const TCHAR* Stage:{TEXT("Young"),TEXT("Developing"),TEXT("")}){
+                auto* Leaf=GetBatch(Base+Stage+TEXT("Leaf"));
+                Check(Leaf&&Leaf->GetInstanceCount()>0,TEXT("Living plant rendered"));
+                if(Zend::PlantHasStem[K])Check(GetBatch(Base+Stage+TEXT("Stem"))->GetInstanceCount()>0,TEXT("Woody companion rendered"));
+            }
+            const float H=Profiles[K].Height*100;
+            const FVector Focus=Center+FVector(0,0,H*.405f);
+            TestShot(*FString::Printf(TEXT("HomeBed%03d"),K),Focus+FVector(-B.Width*.16,-FaceSide(I)*FMath::Max(B.Width*.47f,H*1.18f),FMath::Max(B.Width*.36f,H*.88f)),Focus);Next();break;
+        }
+        if(TestStep==294){TestShot(TEXT("HomeAerial"),FVector(-4800,-5800,8300),FVector(0,0,80));Next();break;}
+        if(TestStep==295){TestShot(TEXT("WillowWater"),FVector(2920,-210,165),FVector(3360,0,36));Next();break;}
+        if(TestStep==296){TestShot(TEXT("WorkTable"),FVector(4690,620,189),FVector(4850,660,90));Next();break;}
+        if(TestStep==297){TestShot(TEXT("FernHollow"),FVector(-4430,-600,169),FVector(-4850,450,75));Next();break;}
+        if(TestStep>=298&&TestStep<=300){
+            Quiet=false;Menu=false;MessageTime=0;Tool=1;Seed=45;
+            if(TestStep>298)Cast<AStarterHUD>(PC->GetHUD())->Interface->Activate(TEXT("layout"));
+            TestShot(*FString::Printf(TEXT("Layout%d"),TestStep-298),FVector(-1190,-1640,169),FVector(-280,-1170,65));Next();break;
+        }
+        if(TestStep==301){
+            OpenMenu(0);auto* UI=Cast<AStarterHUD>(PC->GetHUD())->Interface.Get();
+            UI->Filter(TEXT(""),TEXT("Mushrooms"));Check(UI->VisiblePlants()==10,TEXT("All ten fungi have original portraits"));
+            UI->Activate(TEXT("fav124"));Check(Garden.Current.Favourite(124),TEXT("Final favourite is independent of lower IDs"));
+            TestShot(TEXT("FungiJournal"),FVector(-4550,-1300,167),FVector(-2850,-1160,40));Next();break;
+        }
+        if(TestStep>=302&&TestStep<326){
+            Quiet=true;Menu=false;const int N=TestStep-302;
+            // Replay matching camera pans with and without stochastic penumbra and AO.
+            if(N%12==0){
+                const bool Previous=N==0;
+                FilterSpeckles(!Previous);
+                Check(VisibilityPass!=INDEX_NONE&&SpeckleFilter!=Previous,TEXT("Starter camera switches the spatial visibility pass"));
+                for(const TCHAR* VariableName:{TEXT("r.Shadow.Virtual.SMRT.RayCountDirectional"),TEXT("r.Shadow.Virtual.SMRT.RayCountLocal"),TEXT("r.Lumen.ScreenProbeGather.ShortRangeAO")}){
+                    auto* C=IConsoleManager::Get().FindConsoleVariable(VariableName);
+                    Check(C!=nullptr,TEXT("Noise control exists in this renderer"));
+                    if(C){if(Previous)Check(C->GetInt()==0,TEXT("Spatial shadow defaults loaded"));C->Set(Previous?(FString(VariableName).Contains(TEXT("AO"))?1:8):0,ECVF_SetByConsole);}
+                }
+            }
+            TestShot(*FString::Printf(TEXT("Sweep%02d"),N),FVector(-725,-435,138),FVector(-460,-510+(N%12)*16,36));Next();break;
+        }
+        if(TestStep!=326)break;
         {
-        Check(TestScreens==169,TEXT("Core, collection, interface, wind and detail frames captured"));
+        Check(TestScreens==306,TEXT("Core, collection, interface, wind and detail frames captured"));
         const FString Report=FString::Printf(TEXT("{\"checks\":%d,\"failures\":%d,\"screenshots\":%d,\"engine\":\"5.9\"}\n"),TestChecks,TestFailures,TestScreens);
         FFileHelper::SaveStringToFile(Report,*(TestFolder/TEXT("starter-results.json")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
         UE_LOG(LogTemp,Display,TEXT("Starter ready. %d checks, %d failures, %d screenshots."),TestChecks,TestFailures,TestScreens);

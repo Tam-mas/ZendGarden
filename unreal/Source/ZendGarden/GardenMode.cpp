@@ -150,8 +150,27 @@ bool ASeasonPawn::Build()
             Lamps.Add(Light);
         }
     }
-    for(const auto& Value:Scenery->GetArrayField(TEXT("instances"))){const auto& R=Value->AsArray();Groups.FindOrAdd(R[0]->AsString()).Emplace(FRotator(0,-R[5]->AsNumber(),0),Position(R),FVector(R[4]->AsNumber()));}
+    for(const auto& Value:Scenery->GetArrayField(TEXT("instances"))){
+        const auto& R=Value->AsArray();const FString Key=R[0]->AsString();
+        FVector At=Position(R),Scale(R[4]->AsNumber());
+        // Move the foothills and their tree roots together beyond the new fence.
+        if(EnvironmentOnly&&Key==TEXT("Valley0"))Scale*=FVector(3,3,1);
+        if(EnvironmentOnly&&Key.StartsWith(TEXT("Distant")))At*=FVector(3,3,1);
+        Groups.FindOrAdd(Key).Emplace(FRotator(0,-R[5]->AsNumber(),0),At,Scale);
+    }
     if(EnvironmentOnly){
+        // Frame each walk with irregular groves beyond the boundary.
+        FRandomStream Grove(389);
+        for(int Axis:{0,1})for(int Side:{-1,1})for(int I=0;I<53;++I){
+            const float T=Grove.FRandRange(-5800,5800);
+            const float D=Side*((Axis?Zend::Starter::HalfWidth:Zend::Starter::HalfDepth)+Grove.FRandRange(260,1400));
+            const FVector At(Axis?D:T,Axis?T:D,-5);
+            const float Scale=Grove.FRandRange(.47,1.37);
+            const float Yaw=Grove.FRandRange(0,360);
+            const int Kind=Grove.RandRange(0,2);
+            for(const TCHAR* PartName:{TEXT("Bark"),TEXT("Leaf")})
+                Groups.FindOrAdd(FString::Printf(TEXT("Distant%d%s"),Kind,PartName)).Emplace(FRotator(0,Yaw,0),At,FVector(Scale));
+        }
         // Broken runs of stepping stones leave stretches of gravel between beds.
         FRandomStream Stone(139);
         for(int Axis=0;Axis<2;++Axis)for(int Side:{-1,1}){
@@ -165,9 +184,26 @@ bool ASeasonPawn::Build()
                     FVector(Stone.FRandRange(.8f,1.f),Stone.FRandRange(.69f,.91f),.7f));
             }
         }
+        // Low companion drifts soften the outer rows. These follow the same
+        // placement masks as the lawn and never become extra harvest targets.
+        FRandomStream Border(1682);
+        for(int I=Zend::Starter::InnerCount;I<Zend::Starter::ExhibitCount;++I){
+            const auto Bed=Zend::Starter::Exhibit(I);
+            const float Side=Border.FRand()>.5?1:-1;
+            const float X=Bed.X+Side*(Bed.Width*.5f+72);
+            const float Y=Bed.Y+Border.FRandRange(-60,60);
+            for(int J=0;J<9;++J){
+                const FVector At(X+Border.FRandRange(-22,22),Y+Border.FRandRange(-75,75),-.8);
+                if(!Zend::Starter::StaticClear(At.X,At.Y,30)||Zend::Starter::BedGap(At.X,At.Y).Rail<32)continue;
+                const TCHAR* Flower=I%3==0?TEXT("SweetVioletLeaf"):I%3==1?TEXT("SnowdropLeaf"):TEXT("CrocusLeaf");
+                const FString Key=J%3==0?TEXT("SheepFescueLeaf"):Flower;
+                Beds[Key]->SetCullDistances(0,2250);
+                GroundCover.FindOrAdd(Key).Emplace(FRotator(0,Border.FRandRange(0,360),0),At,FVector(Border.FRandRange(.60f,1.05f)));
+            }
+        }
         // All random choices precede masking so a moved chair only changes its own patch.
         FRandomStream R(963);
-        for(int J=-40;J<40;++J)for(int I=-50;I<50;++I){
+        for(int J=-110;J<110;++J)for(int I=-130;I<130;++I){
             const float X=I*40+R.FRandRange(3,37),Y=J*40+R.FRandRange(3,37);
             const float Lush=.5f+.23f*FMath::Sin(.015f*X+.01f*Y)+.16f*FMath::Cos(.027f*Y)+R.FRandRange(-.16f,.16f);
             const float Size=R.FRandRange(.72f,1.08f),Yaw=R.FRandRange(0,360);
@@ -189,7 +225,7 @@ bool ASeasonPawn::Build()
         Forks.Add(ID);
         Perches.Add(Groups[TEXT("MapleBark")][0].TransformPosition(Position(Row))+FVector(0,0,3));
     }
-    for (const char* Key:Zend::PlantKeys)
+    if(!EnvironmentOnly)for (const char* Key:Zend::PlantKeys)
     {
         for (const TCHAR* Stage:{TEXT("Young"),TEXT("Developing"),TEXT("")})
         {
@@ -207,6 +243,9 @@ bool ASeasonPawn::Build()
 void ASeasonPawn::DressLawn(const Zend::Starter::Garden& Plot)
 {
     using namespace Zend::Starter;
+    // A tuft never reaches into a bed. Only free plantings can clear it.
+    TArray<const Plant*> Outside;
+    for(const auto& P:Plot.Current.Plants)if(BedIndex(P.X,P.Y)<0||SolidCrop(P.Kind))Outside.Add(&P);
     for(const auto& Group:GroundCover){
         TArray<FTransform> Shown;
         const bool Lawn=Group.Key.StartsWith(TEXT("Sward"));
@@ -216,7 +255,7 @@ void ASeasonPawn::DressLawn(const Zend::Starter::Garden& Plot)
             if(Plot.OnPath(At.X,At.Y,Lawn?26:6))continue;
             bool Clear=true;
             for(const auto& O:Plot.Current.Props)if(Covers(O,At.X,At.Y,Radius)){Clear=false;break;}
-            if(Clear)for(const auto& P:Plot.Current.Plants){
+            if(Clear)for(const auto* Item:Outside){const auto& P=*Item;
                 if(P.Wild&&P.Cuts>=3)continue;
                 if(FMath::Square(Radius+(SolidCrop(P.Kind)?Crown(P.Kind):10.f))>Zend::Distance2(At.X,At.Y,P.X,P.Y)){Clear=false;break;}
             }
@@ -390,6 +429,7 @@ void ASeasonPawn::Sky()
 
 void ASeasonPawn::RenderPlants()
 {
+    if(EnvironmentOnly)return;
     TArray<TArray<FTransform>> Transforms; Transforms.SetNum(Plantings.Num());
     for (int32 I=0; I<int32(Garden.Current.Flowers.size()); ++I)
     {

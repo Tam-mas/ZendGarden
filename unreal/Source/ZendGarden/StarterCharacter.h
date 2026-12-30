@@ -44,6 +44,9 @@ private:
     int TestChecks=0,TestStep=0,TestTicks=0,TestFailures=0,TestScreens=0;
     float TestTime=0,TestStartX=0,TestPeak=0;
     FString TestPendingShot;
+    int VisibilityPass=INDEX_NONE;
+    bool SpeckleFilter=true;
+    void FilterSpeckles(bool Enabled);
     void BuildWorld();
     Batch* GetBatch(const FString& Key,const FString& Material=TEXT(""));
     UBoxComponent* Box(FVector At,FVector Extent,FRotator Rotation=FRotator::ZeroRotator,int UID=0);

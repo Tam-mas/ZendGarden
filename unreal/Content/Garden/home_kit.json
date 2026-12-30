@@ -1,0 +1,166 @@
+{
+  "surfaces": {
+    "KitHive": "HomeKit",
+    "KitBirdFeeder": "HomeKit",
+    "KitRainBarrel": "HomeKit",
+    "KitCompostBays": "HomeKit",
+    "KitInsectHotel": "HomeKit",
+    "KitMulchBin": "HomeKit",
+    "KitTrellisScreen": "HomeKit",
+    "KitWormFarm": "HomeKit",
+    "KitFountain": "HomeKit",
+    "KitPond": "HomeKit",
+    "KitCan": "HomeKit",
+    "KitTrowel": "HomeKit",
+    "KitShears": "HomeKit",
+    "KitHoe": "HomeKit",
+    "KitRake": "HomeKit",
+    "KitTorch": "HomeKit"
+  },
+  "items": [
+    {
+      "mesh": "KitHive",
+      "asset": "shop/hive.glb",
+      "size_cm": [
+        84,
+        78,
+        98
+      ]
+    },
+    {
+      "mesh": "KitBirdFeeder",
+      "asset": "shop/bird_feeder.glb",
+      "size_cm": [
+        93,
+        93,
+        171
+      ]
+    },
+    {
+      "mesh": "KitRainBarrel",
+      "asset": "shop/rain_barrel.glb",
+      "size_cm": [
+        92,
+        84,
+        108
+      ]
+    },
+    {
+      "mesh": "KitCompostBays",
+      "asset": "shop/compost_bays.glb",
+      "size_cm": [
+        121,
+        340,
+        111
+      ]
+    },
+    {
+      "mesh": "KitInsectHotel",
+      "asset": "shop/insect_hotel.glb",
+      "size_cm": [
+        56,
+        116,
+        188
+      ]
+    },
+    {
+      "mesh": "KitMulchBin",
+      "asset": "shop/mulch_bin.glb",
+      "size_cm": [
+        88,
+        103,
+        88
+      ]
+    },
+    {
+      "mesh": "KitTrellisScreen",
+      "asset": "shop/trellis_screen.glb",
+      "size_cm": [
+        31,
+        253,
+        196
+      ]
+    },
+    {
+      "mesh": "KitWormFarm",
+      "asset": "shop/worm_farm.glb",
+      "size_cm": [
+        82,
+        93,
+        89
+      ]
+    },
+    {
+      "mesh": "KitFountain",
+      "asset": "shop/fountain.glb",
+      "size_cm": [
+        185,
+        185,
+        104
+      ]
+    },
+    {
+      "mesh": "KitPond",
+      "asset": "shop/pond.glb",
+      "size_cm": [
+        383,
+        387,
+        40
+      ]
+    },
+    {
+      "mesh": "KitCan",
+      "asset": "tools/can.glb",
+      "size_cm": [
+        52,
+        45,
+        25
+      ]
+    },
+    {
+      "mesh": "KitTrowel",
+      "asset": "tools/trowel.glb",
+      "size_cm": [
+        48,
+        14,
+        6
+      ]
+    },
+    {
+      "mesh": "KitShears",
+      "asset": "tools/shears.glb",
+      "size_cm": [
+        37,
+        20,
+        4
+      ]
+    },
+    {
+      "mesh": "KitHoe",
+      "asset": "tools/hoe.glb",
+      "size_cm": [
+        76,
+        22,
+        15
+      ]
+    },
+    {
+      "mesh": "KitRake",
+      "asset": "tools/rake.glb",
+      "size_cm": [
+        73,
+        26,
+        11
+      ]
+    },
+    {
+      "mesh": "KitTorch",
+      "asset": "tools/torch.glb",
+      "size_cm": [
+        33,
+        12,
+        12
+      ]
+    }
+  ]
+}

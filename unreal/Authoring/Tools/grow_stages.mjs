@@ -21,12 +21,32 @@ function png(image){
  for(let y=0;y<height;y++)Buffer.from(data.buffer,data.byteOffset+y*width*4,width*4).copy(scan,y*(width*4+1)+1)
  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(scan)),chunk('IEND',Buffer.alloc(0))])
 }
-const stemKinds=new Set();
-const catalogue={generator:'ProcThreeTree',revision,thresholds:[.5,.85],plants:[]}
+const additions=new Map(JSON.parse(readFileSync(root+'Content/Garden/home_species.json')).map(([gid,id,source,options])=>[id,{gid,source,options}]))
+const refine=process.argv.includes('--refine-cards')
+const cache=refine||process.argv.includes('--home-only')?JSON.parse(readFileSync(root+'Content/Garden/growth.json')).plants:[]
+const prior=cache.slice(0,45)
+const stemKinds=new Set(prior.filter(p=>p.stages[2].stem_key).map(p=>p.id));
+const catalogue={generator:'ProcThreeTree',revision,thresholds:[.5,.85],plants:[...prior]}
 for(const [id,name] of Object.entries(species)){
- const adult=rules({species:name,detail:'closeup',resolution:512})
- assert.equal(adult.species,name,'Unknown species must not fall back to a tree')
- const kind=plantKind[name], existing=['Daisy','Cosmos','Grass','Fern','Lavender'].includes(id)
+ const extra=additions.get(id)
+ if(prior.length && !extra)continue
+ const source=extra?.source??name, kind=plantKind[source]
+ const old=cache.find(p=>p.id===id)
+ if(refine&&old?.stages.every(s=>s.triangles>6)){
+  if(old.stages[2].stem_key)stemKinds.add(id)
+  catalogue.plants.push(old)
+  continue
+ }
+ // Balanced non-woody species can be just three crossed planes.
+ const organs=['grass','crop','flower'].includes(kind)
+ const base=rules({species:source,detail:extra&&!organs?'balanced':'closeup',resolution:extra&&!organs?256:512})
+ assert.equal(base.species,source,'Unknown species must not fall back to a tree')
+ // Orchard stock and clipped hedging retain species-specific branching at garden scale.
+ const woody=kind==='tree'||kind==='shrub'
+ const form=woody?{height:Math.min(base.height,kind==='tree'?3.6:1.8),branches:Math.min(base.branches,22),forks:6,curveRes:.4,ringRes:.45}:
+   kind==='cactus'?{height:Math.min(base.height,2.2)}:{}
+ const adult=extra?rules({...base,...form,...extra.options}):base
+ const existing=['Daisy','Cosmos','Grass','Fern','Lavender'].includes(id)
  const stages=[]
  for(const [index,stage] of ['Young','Developing','Mature'].entries()){
   const variant=index===2?(kind==='crop'?'ripe':'natural'):
@@ -36,10 +56,11 @@ for(const [id,name] of Object.entries(species)){
    ...(adult.asset==='nature' && index<2?{spread:index===0?.68:.86}:{}),
    ...(id==='Lavender' && index<2?{tips:'#8d9d68'}:{})})
   const {foliage:g,wood:stem}=grow(recipe)
+  assert.ok(g.index.count>18,'Planar placeholder: '+name)
   const refinedBuds=index<2 && ['Daisy','Cosmos'].includes(id)?smoothBuds(g):0
   if(index<2 && ['Daisy','Cosmos'].includes(id))assert.ok(refinedBuds>0,'Expected closed buds to refine')
   let stemKey=null;
-  if(kind==='shrub'&&adult.asset!=='nature'&&stem?.index?.count){
+  if(woody&&adult.asset!=='nature'&&stem?.index?.count){
    stemKinds.add(id);stemKey=id+(index===2?'':stage)+'Stem';
    const {position:p,normal:n,uv,color:c}=stem.attributes,verts=new Float32Array(p.count*11);
    for(let i=0;i<p.count;i++)verts.set([p.getX(i),-p.getZ(i),p.getY(i),n.getX(i),-n.getZ(i),n.getY(i),uv.getX(i),uv.getY(i),c.getX(i),c.getY(i),c.getZ(i)],i*11);
