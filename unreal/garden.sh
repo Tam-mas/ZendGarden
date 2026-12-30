@@ -70,7 +70,7 @@ marker=Saved/import-complete.txt
 for audio in ../assets/audio/{day,night,rain,bath_birds}.wav; do
   [[ -s $audio ]] || { echo "Missing $audio. Use the full GitHub checkout." >&2; exit 1; }
 done
-key=$(find Authoring/SourceArt Authoring/Shoots Authoring/Interface Content/Interface Content/Garden Content/Python/import_garden.py Source/ZendGarden/ZendAssets.cpp \
+key=$(find Authoring/SourceArt Authoring/Shoots Authoring/Interface Content/Interface Content/Garden Content/Python/import_garden.py Source/ZendGarden/ZendAssets.cpp Source/ZendGarden/Shoots.h \
   "$editor" ../assets/audio/{day,night,rain,bath_birds}.wav \
   -type f ! -name 'Craft*.zmesh' ! -name 'hand_tools.json' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
 if [[ $mode == import || ! -f $marker || ! -f Saved/import.sha256 || $(cat Saved/import.sha256) != "$key" ]] ||
@@ -105,7 +105,7 @@ fi
 # Water has its own shader and four meshes. Shoreline edits should not
 # invalidate the unrelated bark, ground and plant material cache.
 pond=Content/Python/import_pond.py
-pond_key=$(sha256sum "$pond" Content/Garden/pond.json Authoring/SourceArt/Pond*.zmesh Source/ZendGarden/ZendAssets.cpp)
+pond_key=$(sha256sum "$pond" Content/Garden/pond.json Authoring/SourceArt/Pond*.zmesh Source/ZendGarden/ZendAssets.cpp Source/ZendGarden/Shoots.h)
 if [[ $mode == import || ! -s Saved/pond.sha256 || $(cat Saved/pond.sha256) != "$pond_key" ]] ||
    ! python3 Tests/check_art.py --pond-imported; then
   "$editor" "$project" 9>&- -run=pythonscript "-script=$here/$pond" \
@@ -114,7 +114,7 @@ if [[ $mode == import || ! -s Saved/pond.sha256 || $(cat Saved/pond.sha256) != "
   echo "$pond_key" > Saved/pond.sha256
 fi
 workshop=Content/Python/import_furniture.py
-workshop_key=$(sha256sum "$workshop" Content/Garden/furniture.json Content/Garden/hand_tools.json Authoring/SourceArt/Craft*.zmesh Authoring/Shop/Shop*.png Source/ZendGarden/ZendAssets.cpp)
+workshop_key=$(sha256sum "$workshop" Content/Garden/furniture.json Content/Garden/hand_tools.json Authoring/SourceArt/Craft*.zmesh Authoring/Shop/Shop*.png Source/ZendGarden/ZendAssets.cpp Source/ZendGarden/Shoots.h)
 if [[ $mode == import || ! -s Saved/workshop.sha256 || $(cat Saved/workshop.sha256) != "$workshop_key" ]] ||
    ! python3 Tests/check_art.py --workshop-imported; then
   "$editor" "$project" 9>&- -run=pythonscript "-script=$here/$workshop" \
@@ -123,7 +123,7 @@ if [[ $mode == import || ! -s Saved/workshop.sha256 || $(cat Saved/workshop.sha2
   echo "$workshop_key" > Saved/workshop.sha256
 fi
 botany=Content/Python/import_botany.py
-botany_key=$(sha256sum "$botany" Content/Garden/botany.json Authoring/Shoots/*.shoot Authoring/SourceArt/*Floret.zmesh Authoring/SourceArt/*Peel*.zmesh Source/ZendGarden/ZendAssets.cpp)
+botany_key=$(sha256sum "$botany" Content/Garden/botany.json Authoring/Shoots/*.shoot Authoring/SourceArt/*Floret.zmesh Authoring/SourceArt/*Peel*.zmesh Source/ZendGarden/ZendAssets.cpp Source/ZendGarden/Shoots.h)
 if [[ $mode == import || ! -s Saved/botany.sha256 || $(cat Saved/botany.sha256) != "$botany_key" ]] ||
    ! python3 Tests/check_art.py --botany-imported; then
   "$editor" "$project" 9>&- -run=pythonscript "-script=$here/$botany" \

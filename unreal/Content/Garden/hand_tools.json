@@ -14,5 +14,17 @@
   "CraftHandTrugOak": "Oak",
   "CraftWearGripCanvas": "Canvas",
   "CraftWearShearsCanvas": "Canvas",
-  "CraftWearSleeveCanvas": "Canvas"
+  "CraftWearSleeveCanvas": "Canvas",
+  "CraftWearBareGripCanvas": "Canvas",
+  "CraftWearBareShearsCanvas": "Canvas",
+  "CraftWearBareSleeveCanvas": "Canvas",
+  "CraftPortraitCanvas": "Canvas",
+  "CraftApronCanvas": "Canvas",
+  "CraftThighCanvas": "Canvas",
+  "CraftCalfCanvas": "Canvas",
+  "CraftArmCanvas": "Canvas",
+  "CraftBootCanvas": "Canvas",
+  "CraftKoi0Canvas": "Canvas",
+  "CraftKoi1Canvas": "Canvas",
+  "CraftKoi2Canvas": "Canvas"
 }

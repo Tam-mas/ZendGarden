@@ -88,24 +88,46 @@ float ripple = Flutter*Enabled*Pin*(.27+gust)*sin(Clock*8.4+L.y*.12+angle+L.z*.0
 return scale*(offset + float3(.3*ripple,ripple,.82*ripple) + Strength*float3(lean,(.35+.16*sin(t*2+P.x*.003))*lean,-.18*lean*lean));
 """,dict(L=local,P=pos,Clock=clock,Enabled=enabled,Id=seed,Size=size,Pin=(vc,'A'),Strength=strength,Flutter=flutter,UV=uv)),'WORLD_POSITION_OFFSET')
 
-    # A shoot ID is constant on all three vertices of a triangle. Decode
-    # two exactly representable 14-bit words just once per vertex.
-    shoot = code(2110,"""
-int id = (int)round(Tag.x);
-if(id<1 || id>28) return 0.;
-int word = (int)round(id<=14?Low:High);
-if ((word & (1 << ((id-1)%14))) != 0) return -1.;
-return abs(Aim-id)<.25 ? 1. : 0.;
+    # Three 8-bit distances fit exactly in one 32-bit instance float.
+    # Carry signed distances to the pixel shader so a long triangle can
+    # be cut between its endpoints without retessellating the plant.
+    data=lambda i:node('PerInstanceCustomData',-1670,1880+i*110,data_index=i)
+    packed={f'Word{i}':data(i+5) for i in range(10)}
+    shoot=code(2110,"""
+int id=(int)round(Tag.x);
+if(id<1 || id>28) return float3(1.,-1.,0.);
+int word=(int)round(id<=14?Low:High);
+if((word & (1 << ((id-1)%14))) != 0) return float3(-1.,-1.,0.);
+int block=(id-1)/3;
+float bits=0.;
+"""+''.join(f'if(block=={i}) bits=Word{i};\n' for i in range(10))+"""
+int stop=((int)round(bits) >> (((id-1)%3)*8)) & 255;
+int choice=(int)round(Aim);
+float keep=stop>0 ? stop/255.-Tag.y : 1.;
+float glow=(choice&31)==id ? (choice<32 ? 1. : Tag.y-(choice>>5)/255.) : -1.;
+return float3(keep,glow,0.);
 """,dict(Tag=node('TextureCoordinate',-1380,2020,coordinate_index=1),
-         Low=node('PerInstanceCustomData',-1380,2160,data_index=2),
-         High=node('PerInstanceCustomData',-1380,2290,data_index=3),
-         Aim=node('PerInstanceCustomData',-1380,2420,data_index=4)),True)
+         Low=data(2),High=data(3),Aim=data(4),**packed))
     flag=node('VertexInterpolator',-140,2140)
     assert graph.connect_material_expressions(shoot,'',flag,'')
-    output(code(2340,'return max(0.,Mark)*float3(.26,.122,.018);',dict(Mark=flag)),'EMISSIVE_COLOR')
+    output(code(2340,'return step(0.,Mark.y)*float3(.26,.122,.018);',dict(Mark=flag)),'EMISSIVE_COLOR')
     if not default:
-        output(code(2480,'return 1.+Mark;',dict(Mark=flag),True),'OPACITY_MASK')
+        output(code(2480,'return step(0.,Mark.x);',dict(Mark=flag),True),'OPACITY_MASK')
 
+    def variety(base,foliage=False):
+        pigment=code(3730,'return float3(R,G,B);',dict(R=data(15),G=data(16),B=data(17)))
+        dye=node('VertexInterpolator',-135,3700)
+        assert graph.connect_material_expressions(pigment,'',dye,'')
+        apply="""
+if(Dye.r==0.) return Base;
+float v=max(Base.r,max(Base.g,Base.b));
+float green=saturate(18.*(Base.g-max(Base.r,Base.b)*.96));
+float3 tint=abs(Dye)*(.035+.91*v);
+""" + ("""
+if(Dye.r<0.)return lerp(Base,tint,.71);
+return lerp(Base,tint,(1.-green)*.91);
+""" if foliage else """return lerp(Base,tint,.94);""")
+        return code(-305,apply,dict(Base=base,Dye=dye))
     if default:
         def texture(suffix,sampler,y):
             return node('TextureSampleParameter2D',-1610,y,parameter_name=suffix,
@@ -164,7 +186,7 @@ return float3(dotMask,wear,wave)*focus;
             output(code(-740,"""
 
 float factor = Heads*(1-step(.5,UV.x))*step(.5,UV.y);
-return saturate(1.+Mark)*Cut*(1.-factor*(1.-smoothstep(620.,845.,Range)));
+return step(0.,Mark.x)*Cut*(1.-factor*(1.-smoothstep(620.,845.,Range)));
 """,dict(Mark=flag,Cut=(albedo,'A'),UV=uv,Heads=heads,Range=node('PixelDepth',-1150,-1700)),True),'OPACITY_MASK')
             out = code(-390,"""
 float3 c = max(.0001,Paint*LeafMap);
@@ -189,7 +211,7 @@ tint*=1.+(1.-green)*(.24*Vein.r+.052*Age.z);
 tint=lerp(tint,tint*float3(1.17,1.08,.89),Age.y*(1.-green));
 return lerp(tint,fruit,skin);
 """,dict(Paint=vc,LeafMap=albedo,Vein=anatomy,Age=patina,SurfacePos=pos,UV=uv,Tomato=tomato,Broad=broad,Noise=node('PerInstanceRandom',-1140,-835)))
-            output(out,'BASE_COLOR')
+            output(variety(out,True),'BASE_COLOR')
             output(code(38,"""
 float3 n = float3(Bump.xy*lerp(.43,.74,Vein.b),1.);
 n.x += Vein.g*.29+sign(Vein.g)*Vein.r*.104;
@@ -207,7 +229,7 @@ return transmitted*thickness*(1.-.98*Tomato*step(.75,UV.x)*step(.75,UV.y));
             output(code(437,"return .573+.21*Vein.r+.13*(1.-Vein.b)-.356*Tomato*step(.75,UV.x)*step(.75,UV.y)-.23*Wax+.07*Age.z;",dict(Vein=anatomy,Tomato=tomato,UV=uv,Wax=wax,Age=patina),True),'ROUGHNESS')
         else:
             output(code(-90,"return Paint*Bark;",dict(Paint=vc,Bark=albedo)),'BASE_COLOR')
-            output(code(420,'return Cut*saturate(1.+Mark);',dict(Mark=flag,Cut=(albedo,'A')),True),'OPACITY_MASK')
+            output(code(420,'return Cut*step(0.,Mark.x);',dict(Mark=flag,Cut=(albedo,'A')),True),'OPACITY_MASK')
             output(bump,'NORMAL')
             output(node('Constant',-350,225,r=.78),'ROUGHNESS')
     elif flower:
@@ -218,7 +240,7 @@ float3 pigment = lerp(Petal,Petal*float3(.51,.72,1.22),blue);
 float fluting=sin(UV.x*87.+sin(13.*UV.y))*saturate(1.-34.*fwidth(UV.x));
 return pigment*(.26+.22*UV.y+.062*vein+.013*fluting);
 """,dict(Petal=vc,UV=uv))
-        output(out,'BASE_COLOR')
+        output(variety(out),'BASE_COLOR')
         output(code(120,"return Petal*.34;",dict(Petal=out)),'SUBSURFACE_COLOR')
         output(node('Constant',-380,310,r=.47),'ROUGHNESS')
     elif fruit:
@@ -249,7 +271,7 @@ return float3(blush,pore,spot);
             base += 'return lerp(c,float3(.16,.06,.009),.69*N.z+.31*smoothstep(.78,.995,N.x));'
         else:
             base += 'return c*(1.-.23*N.y)+.032*N.z;'
-        output(code(-196,base,dict(Paint=vc,Tone=pigment,N=texture_data)),'BASE_COLOR')
+        output(variety(code(-196,base,dict(Paint=vc,Tone=pigment,N=texture_data))),'BASE_COLOR')
         output(code(55,'return normalize(float3((frac((UV-.764)/.222*float2(117,63))-.5)*N.y*Depth*2.,1.));',
                     dict(UV=uv,N=texture_data,Depth=weight)),'NORMAL')
         output(code(347,'return R+.109*N.y+.13*N.z;',dict(R=node('Constant',-1145,250,r=rough),N=texture_data),True),'ROUGHNESS')
@@ -261,7 +283,7 @@ return float3(blush,pore,spot);
 materials = {k:surface(k) for k in ['Silk','LemonSkin','AppleSkin','PearSkin']}
 surface('LivingLeaf','HydrangeaLeaf')
 surface('LivingWood','AppleStem')
-builder = (root/'Source/ZendGarden/ZendAssets.cpp').read_bytes()
+builder = (root/'Source/ZendGarden/ZendAssets.cpp').read_bytes()+(root/'Source/ZendGarden/Shoots.h').read_bytes()
 for key,material in catalogue.items():
     tags=root/'Authoring/Shoots'/(key+'.shoot')
     digest = hashlib.sha256((tags.read_bytes() if tags.exists() else b'')+(art/(key+'.zmesh')).read_bytes()+material.encode()+builder).hexdigest()

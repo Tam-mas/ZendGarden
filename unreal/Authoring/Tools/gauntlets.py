@@ -40,7 +40,10 @@ def export(name,wide=False,sleeve=False):
     return save('Wear'+name)
 
 
-def digit(ctrl,thumb=False):
+skin=np.array([.83,.564,.415])
+
+
+def digit(ctrl,thumb=False,bare=False):
     # Sweep an elliptical section along the three phalanges. Transport
     # its transverse axis so the stitched gusset stays on one side.
     p=path(ctrl,49)
@@ -55,6 +58,17 @@ def digit(ctrl,thumb=False):
     xyz=p[:,None,:3]+rad*radius
     color=(honey if thumb else suede)*(1-.15*fold+.042*cos(angle*2))
     color=color*(.84+.16*np.clip((xyz[:,:,2:]+2.5)/4,0,1))
+    if bare:
+        # Narrow fingertips, warm flexion lines and a convex nail plate.
+        xyz=p[:,None,:3]+rad*radius*.915
+        tint=skin*(1-.137*fold+.04*cos(2*angle))
+        tint=tint*(.92+.08*np.clip((xyz[:,:,2:]+1.6)/3,0,1))
+        tint[:,:,0]+=.057*t[:,:,0]
+        surface(fabric,xyz,tint,wrap=True)
+        j=37 if thumb else 39
+        nail=p[j,:3]-X*radius[j,0,0]*.89
+        bead(fabric,nail,[.104,.61,.56],[.93,.696,.606],18)
+        return
     surface(fabric,xyz,color,wrap=True)
     side=0 if thumb else 5
     edge=xyz[4:-3,side]
@@ -62,7 +76,7 @@ def digit(ctrl,thumb=False):
     stitches(edge+.059*rad[4:-3,side])
 
 
-def glove(name,wide=False):
+def glove(name,wide=False,bare=False):
     # Dorsum and the thenar pad taper into the cuff behind the little finger.
     p=path([[-7.1,3.85,1.85,2.49,2.28],[-5,3.05,1.94,3.13,2.35],
             [-2.7,2.11,2.06,2.83,2.17],[.3,1.76,2.38,2.66,1.85],
@@ -75,8 +89,11 @@ def glove(name,wide=False):
     off=.13*np.cos((y-.5)*3.)*np.exp(-((a-5.32)/.8)**2)
     grid=np.stack([x+(r+creases)*cos(a),y+0*a,z-(h+creases+off)*sin(a)-.68*cos(a)],-1)
     shade=(.93+.07*np.cos(a*2)+.04*sin(7*y+3*a))[...,None]
-    surface(fabric,grid,honey*shade,wrap=True)
-    for i in (29,43):
+    if bare:
+        grid[:,:,2]-=.19
+        shade=(.96+.037*cos(3*a)+.028*sin(3*y+4*a))[...,None]
+    surface(fabric,grid,(skin if bare else honey)*shade,wrap=True)
+    for i in (() if bare else (29,43)):
         seam=grid[2:43,i]
         tube(fabric,seam,.086,welt,7)
         stitches(seam+.078*Z)
@@ -86,12 +103,18 @@ def glove(name,wide=False):
                [2.62,y,-1.15,1.03*r],[1.64,y,-2.04,.925*r],[.28,y+dy,-2.41,.93*r],
                [-1.02,y+dy,-2.09,.88*r],[-1.87,y+dy,-1.23,.89*r],
                [-2.13,y+dy,-.34+lenpad,.79*r],[-2.09,y+dy,.13+lenpad,.57*r],
-               [-2.01,y+dy,.37+lenpad,.018]])
+               [-2.01,y+dy,.37+lenpad,.018]],bare=bare)
     digit([[2.72,-4.94,2.36,1.28],[1.11,-3.57,2.82,1.58],[-.24,-2.12,2.98,1.48],
            [-1.52,-.58,2.48,1.32],[-2.17,1,1.85,1.26],[-2.42,2.13,1.04,1.11],
-           [-2.46,2.66,.64,.82],[-2.44,2.96,.45,.023]],True)
+           [-2.46,2.66,.64,.82],[-2.44,2.96,.45,.023]],True,bare)
     # The wrist turns inside an enclosed cuff. A second layer of suede
     # protects the thumb crotch where it rubs against the shaft.
+    if bare:
+        bead(fabric,[3.42,-5.82,1.93],[2.78,3.08,2.32],skin,24)
+        for i in range(3):
+            section=grid[7:27,32+i*2]
+            tube(fabric,section,.083,skin*1.025,8)
+        return export(name,wide)
     bead(fabric,[3.42,-5.82,1.93],[2.93,3.16,2.46],suede,24)
     overlay=grid[7:39,30:43].copy()
     overlay[:,:,2]+=.056
@@ -102,7 +125,7 @@ def glove(name,wide=False):
     return export(name,wide)
 
 
-def sleeve():
+def sleeve(bare=False):
     # +Y runs from the wrist towards the elbow. The leather cuff overlaps
     # both the glove and the gathered canvas to hide the articulated joint.
     def roll(profile,c,folds=0):
@@ -114,6 +137,12 @@ def sleeve():
         ring=r+wrinkle
         pos=np.stack([ring*cos(a),y+folds*.32*cos(3*a+1.21*y),-ring*.87*sin(a)],-1)
         surface(fabric,pos,c*(1+wrinkle*.32)[...,None],wrap=True)
+    if bare:
+        roll([[-2,.5],[-.9,2.69],[2,2.77],[4.4,2.94],[6,3.4],[11,4.12],
+              [17,4.56],[22,4.63]],skin)
+        roll([[15,4.53],[15.6,5.5],[17.6,5.62],[18.2,5.26],[19,5.87],
+              [20.8,5.82],[21.6,5.44],[23,6],[28,6.1]],twill*1.22,.67)
+        return export('BareSleeve',sleeve=True)
     roll([[1,2.73],[4,3.3],[5.8,4],[6.8,4.65],[7.4,4.09],[9,4.91],[10.3,4.45],
           [12,5.07],[12.7,4.84],[15,5.09],[18,5.17],[22,5.75],[25,5.84],[28,5.89]],twill,1)
     roll([[-1.8,.13],[-1.5,2.38],[-1,3.35],[-.5,3.55],[1,3.65],[3.6,4.02],[4.1,4.06],[4.3,3.73]],suede)
@@ -128,4 +157,5 @@ def sleeve():
 
 
 def tailoring():
-    return {**glove('Grip'),**glove('Shears',True),**sleeve()}
+    return {**glove('Grip'),**glove('Shears',True),**sleeve(),
+            **glove('BareGrip',bare=True),**glove('BareShears',True,True),**sleeve(True)}

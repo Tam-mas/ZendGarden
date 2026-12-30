@@ -81,28 +81,39 @@ def ridge(scene,ring,start,width,height):
     rock=np.clip((.714-up)*3.21+.23*spur+.14*stone+.037*ring,0,1)
     grass=np.array([[.24,.354,.203],[.236,.326,.286],[.318,.376,.401]])[ring]
     cliffs=np.array([[.433,.447,.378],[.514,.531,.515],[.487,.536,.604]])[ring]
-    c=grass+(cliffs-grass)*rock[...,None]
+    # Contiguous heather, moss on wet shelves and shadow under the trees.
+    # A continuous canopy colour also reads when foliage falls below a pixel.
+    grove=noise(x,y,39,10)
+    wet=noise(x+.32*dy,y,14,11)
+    pockets=np.clip(.54+.57*grove+.33*folds+.24*wet,0,1)
+    forest=pockets*np.clip((177-z)/44,0,1)*np.clip((up-.32)*2.55,0,1)
+    heath=grass+[.13,.097,.009]*np.clip(.47+.55*wet-.33*spur,0,1)[...,None]
+    floor=heath+([.085,.221,.175]-heath)*forest[...,None]
+    ledge=np.clip(.44+.27*wet+.33*stone+.14*detail,0,1)
+    cliffs=cliffs*(.73+.42*ledge[...,None])
+    rock*=1-.64*forest
+    c=floor+(cliffs-floor)*rock[...,None]
     # Darker north faces and cool crevices survive the distant haze.
     flank=np.clip(.82+.46*normal[...,0]-.31*normal[...,1],.38,1.08)
     c*=(flank*(.88+.10*folds+.071*stone+.047*detail+.082*spur))[...,None]
     if ring==2:
-        snow=np.clip((z-181+18*stone+8*detail+17*spur)/29,0,1)*np.clip((up-.32)*1.95,0,1)
+        snow=np.clip((z-156+18*stone+8*detail+17*spur)/29,0,1)*np.clip((up-.32)*1.95,0,1)
         c=c*(1-snow[...,None])+np.array([.94,.959,.985])*snow[...,None]
     uv=np.stack([(x+y*.26)*.046,(y-x*.24+z*1.22)*.051],-1)
     surface('Ridge',p,c,uv,normal)
     save('Valley'+str(ring+1),'',True)
     # Draw only on the inward-facing slope. Clumps break up along streams
     # and actual cliffs. Sort by species later in the renderer.
-    j,i=np.nonzero((z>2)&(z<142)&(t<.60)&(rock<.76)&(up>.58)&(a<tau))
+    j,i=np.nonzero((z>2)&(z<171)&(t<.60)&(rock<.86)&(up>.49)&(a<tau))
     grove=noise(x[j,i],y[j,i],39,10)
     density=np.clip(.68+.41*folds[j,i]+.35*spur[j,i]+.31*stone[j,i]+.31*grove,.015,1)
-    density*=np.clip((149-z[j,i])/41,.04,1)
-    keep=rand(size=len(j))<density*[.48,.48,.35][ring]
+    density*=np.clip((177-z[j,i])/41,.04,1)
+    keep=rand(size=len(j))<density*[.39,.58,.59][ring]
     for row,col,clump in zip(j[keep],i[keep],grove[keep]):
         h=z[row,col]
         # Birch gathers in low sheltered valleys, conifers dominate windward slopes.
         kind=int(rng.integers(0,3 if h>48 or clump<-.12 else 5))
-        s=rand(.44,1.16)*(1+.145*clump)*np.clip(1.25-h/215,.49,1.1)
+        s=rand(.48,1.27)*(1+.145*clump)*np.clip(1.25-h/215,.49,1.1)
         # Interpolate within a real terrain triangle instead of placing rows.
         r,b=rand(0,1,2)
         if r+b>1:r,b=1-r,1-b
@@ -116,6 +127,17 @@ if __name__=='__main__':
     path=root/'Content/Garden/scenery.json'
     scene=json.loads(path.read_text())
     scene['instances']=[r for r in scene['instances'] if not r[0].startswith('Slope')]
+    # Young mixed woodland covers the transition between the lawn and
+    # the first ridge. Low clearings follow the same drainage as the heath.
+    forest=np.random.default_rng(4508)
+    for x,y in forest.uniform(-117,117,(6500,2)):
+        r=np.hypot(x,y)
+        if 70<r<115 and max(abs(x)/67,abs(y)/60)>1:
+            group=np.sin(x*.24+.6*np.sin(y*.38))+.8*np.cos(.28*y+.14*x)
+            if group<-.42:continue
+            k=forest.integers(0,5)
+            scene['instances'].append([f'Slope{k}Plumage',round(x,3),round(y,3),-.45,
+                round(forest.uniform(.34,.84)+.13*group,3),round(-np.degrees(np.arctan2(x,y))+forest.uniform(-17,17),2)])
     texture()
     crowns()
     for i,profile in enumerate(((91,171,37),(198,298,109),(380,540,258))):

@@ -17,6 +17,7 @@ class AStarterCharacter:public ACharacter {
     GENERATED_BODY()
 public:
     AStarterCharacter();
+    virtual void CalcCamera(float Delta,FMinimalViewInfo& Out) override;
     virtual void BeginPlay() override;
     virtual void Tick(float Seconds) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -64,8 +65,9 @@ private:
     void Cube(const FString& Key,FVector At,FVector Size,const FString& Material,FRotator Rotation=FRotator::ZeroRotator);
     void Label(const FString& Text,FVector At,float Size=18,float Yaw=180);
     void Sync(bool Animate=false);
-    static constexpr int PlantData=5;
-    bool Precision=false;
+    static constexpr int PlantData=18;
+    bool Precision=false,AlongBranch=false;
+    int AimKeep=0;
     int AimUID=0,AimShoot=-1;
     TMap<int,int> ShootSlots;
     struct FPickStem { FVector Start,Tip; double Radius; };
@@ -83,6 +85,15 @@ private:
     void ReadInput(float Delta);
     void Aim();
     void Carry(float Delta);
+    void PoseBody(float Delta);
+    FVector ViewOrigin(FVector At,FRotator Rotation) const;
+    void Swim(float Delta);
+    TArray<FTransform> Ponds;
+    TArray<Batch*> Carp;
+    TMap<FString,UStaticMeshComponent*> Outfit;
+    float Gait=0,SwimTime=0,SwimDelay=0;
+    bool BareGrip=false,BodyShown=false;
+    void GardenTour();
     void Equip(int Next);
     int HeldTool=0;
     float Raise=0,Stride=0,Pace=0,UseTime=0;

@@ -236,8 +236,21 @@ rectangles = [[float(n) for n in r] for r in re.findall(r'Inside\(X,Y,(-?\d+),(-
 assert rectangles == starter_lawn['areas_cm'], 'Regenerate starter_lawn.py after changing the work areas'
 
 # Original-photo provenance, shrub stems, and continuous surroundings are part of the build.
-assert len(interface['plants'])==125 and len(interface['textures'])==148
+assert len(interface['plants'])==225 and len(interface['textures'])==248
 assert sum(p['godot_id']<0 for p in interface['plants'])==4
+profiles=json.loads((root/'Docs/StarterCatalogue.json').read_text())
+assert len(profiles)==len(interface['plants'])
+assert len({p['godot_id'] for p in profiles if p['godot_id']>=0})==220
+assert len({p['category'] for p in interface['plants'][125:]})==8
+for k,(p,care) in enumerate(zip(interface['plants'],profiles)):
+    assert p['id']==k and care['godot_id']==p['godot_id'] and care['id']==p['key']
+    if k>=125:
+        assert p['name']==care['godot_name'] and (root.parent/p['source']).is_file()
+        assert care['height']>0 and care['days']>0 and care['seasons'] in range(1,16)
+for name in ('WearBareGrip','WearBareShears','WearBareSleeve','Portrait','Apron','Arm','Calf','Boot',
+             'Thigh','Koi0','Koi1','Koi2'):
+    assert workshop['surfaces']['Craft'+name+'Canvas']=='Canvas'
+print('Passed the 100 new bed profiles, eight categories, character wardrobe and koi.')
 for key in interface['textures']:
     assert (root/'Authoring/Interface'/(key+'.png')).read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
 for plant in growth['plants']:

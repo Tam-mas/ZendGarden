@@ -14,7 +14,7 @@ void AStarterCharacter::Equip(int Next)
     for(auto* Part:Sleeves)Part->SetVisibility(false);
     Implements.Reset();Gloves.Reset();Sleeves.Reset();
     if(Spray)Spray->SetVisibility(false);
-    HeldTool=Next;
+    HeldTool=Next;BareGrip=Garden.Current.Bare;
     UseTime=0;
     if(!Next)return;
     auto Mount=[this](UStaticMeshComponent* Part,const FString& Name){
@@ -35,15 +35,18 @@ void AStarterCharacter::Equip(int Next)
         if(!Part){
             Part=NewObject<UStaticMeshComponent>(this);
             Mount(Part,Name);
-            if(Name.StartsWith(TEXT("CraftWear"))&&!Name.Contains(TEXT("Sleeve")))
-                Part->CreateDynamicMaterialInstance(0);
+            if(Name.StartsWith(TEXT("CraftWear"))){
+                if(auto* Material=Part->CreateDynamicMaterialInstance(0))
+                    if(Name.Contains(TEXT("Bare")))Material->SetVectorParameterValue(TEXT("Bare"),FLinearColor::White);
+            }
         }
         Part->SetVisibility(true);
         return Part;
     };
     for(int Side=0;Side<(Next>=7?2:1);++Side){
-        Gloves.Add(Wear(Next==3?TEXT("CraftWearShearsCanvas"):TEXT("CraftWearGripCanvas"),Side));
-        Sleeves.Add(Wear(TEXT("CraftWearSleeveCanvas"),Side));
+        const FString Style=BareGrip?TEXT("CraftWearBare"):TEXT("CraftWear");
+        Gloves.Add(Wear(Style+(Next==3?TEXT("ShearsCanvas"):TEXT("GripCanvas")),Side));
+        Sleeves.Add(Wear(Style+TEXT("SleeveCanvas"),Side));
     }
     const TCHAR* Tools[]={TEXT(""),TEXT("Trowel"),TEXT("Can"),TEXT("Jaw"),
         TEXT("Trug"),TEXT("Fork"),TEXT("Trowel"),TEXT("Rake"),TEXT("Hoe")};
@@ -118,11 +121,12 @@ void AStarterCharacter::Carry(float Delta)
     const int Want=(Menu||Quiet||Seated||BuildKind>=0||MovingProp||MovingPlant)?0:Tool;
     const bool Still=Garden.Current.ReducedMotion;
     const float Step=Still?1.f:Delta*6.7f;
+    if(BareGrip!=Garden.Current.Bare)Equip(HeldTool);
     if(Want!=HeldTool){
         Raise=FMath::Max(0.f,Raise-Step);
         if(Raise<=0)Equip(Want);
     }
-    if(!HeldTool)return;
+    if(!HeldTool){PoseBody(Delta);return;}
     if(Want==HeldTool)Raise=FMath::Min(1.f,Raise+Step);
     UseTime=FMath::Max(0.f,UseTime-Delta);
     Pace=FMath::FInterpTo(Pace,float(GetVelocity().Size2D()/320.),Delta,9.f);
@@ -166,5 +170,6 @@ void AStarterCharacter::Carry(float Delta)
         Implements[I]->SetRelativeTransform(FTransform(Q,At,FVector(Scale)));
     }
     PoseArms(FTransform(R,At,FVector(Scale)),Use,Lower,Sway*FMath::Cos(Stride));
+    PoseBody(Delta);
     Pour(Still?0.f:FMath::Min(1.f,Use*1.8f));
 }

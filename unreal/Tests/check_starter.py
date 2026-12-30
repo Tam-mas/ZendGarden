@@ -15,7 +15,7 @@ def main():
         return
     results = json.loads((report / 'starter-results.json').read_text())
     assert results['checks'] >= 700 and results['failures'] == 0, results
-    assert results['screenshots'] == 306, results
+    assert results['screenshots'] == 406, results
     log = (report / 'engine.log').read_text()
     check_engine(log)
     assert 'Starter ready.' in log and 'Starter FAIL' not in log
@@ -24,9 +24,9 @@ def main():
         read_frame(report / f'Starter{name}.png')
     for name in ['CollectionOverview','CollectionWalk']+[f'Collection{k:02d}' for k in range(25,45)]+[f'Interface{k}' for k in range(5)]+[f'WindFrame{k:03d}' for k in range(129)]+['HalfGrown','Petals','PathStudy','FruitStudy','WrenFlight']:
         read_frame(report / f'{name}.png',verbose=False)
-    for name in ['HomeAerial','WillowWater','WorkTable','FernHollow','Layout0','Layout1','Layout2','FungiJournal']+[f'HomeBed{k:03d}' for k in [*range(25),*range(45,125)]]+[f'Sweep{i:02d}' for i in range(24)]:
+    for name in ['HomeAerial','WillowWater','WorkTable','FernHollow','Layout0','Layout1','Layout2','FungiJournal']+[f'HomeBed{k:03d}' for k in [*range(25),*range(45,225)]]+[f'Sweep{i:02d}' for i in range(24)]:
         read_frame(report / f'{name}.png',verbose=False)
-    print(f"Starter runtime passed: {results['checks']} checks and 306 GPU screenshots. {report}")
+    print(f"Starter runtime passed: {results['checks']} checks and 406 GPU screenshots. {report}")
 
 if __name__ == '__main__':
     main()

@@ -21,7 +21,7 @@
 using namespace Zend::Starter;
 namespace {
 const FLinearColor Cream(.99f,.944f,.793f),Gold(.98f,.77f,.39f),Pine(.052f,.112f,.091f),Ochre(.29f,.146f,.04f);
-FString Title(int K){return UTF8_TO_TCHAR(Zend::PlantNames[K]);} const TCHAR* Seasons[]={TEXT("Spring"),TEXT("Summer"),TEXT("Autumn"),TEXT("Winter")};const TCHAR* Sites[]={TEXT("Any site"),TEXT("Sun"),TEXT("Shade"),TEXT("Waterside")};}
+FString Title(int K){return UTF8_TO_TCHAR(Titles[K]);} const TCHAR* Seasons[]={TEXT("Spring"),TEXT("Summer"),TEXT("Autumn"),TEXT("Winter")};const TCHAR* Sites[]={TEXT("Any site"),TEXT("Sun"),TEXT("Shade"),TEXT("Waterside")};}
 FSlateFontInfo SStarterInterface::Font(int Size) const {static TSharedPtr<const FCompositeFont> Face=MakeShared<FCompositeFont>(FName(TEXT("Regular")),FPaths::ProjectContentDir()/TEXT("Interface/GardenSerif.ttf"),EFontHinting::Default,EFontLoadingPolicy::LazyLoad);return FSlateFontInfo(Face,Size);}
 const FSlateBrush* SStarterInterface::Brush(const FString& Key,bool Box) {
     if(auto* Found=Brushes.Find(Key))return Found->Get();
@@ -49,7 +49,7 @@ FReply SStarterInterface::Act(FString A){
         Rebuild();return FReply::Handled();
     }
     if(A==TEXT("layout")){Style=(Style+1)%3;Rebuild();return FReply::Handled();}
-    if(A.StartsWith(TEXT("info"))){const int K=FCString::Atoi(*A.Mid(4));if(K<0||K>=Zend::PlantCount)return FReply::Unhandled();Detail=K;Rebuild();return FReply::Handled();}
+    if(A.StartsWith(TEXT("info"))){const int K=FCString::Atoi(*A.Mid(4));if(K<0||K>=VarietyCount)return FReply::Unhandled();Detail=K;Rebuild();return FReply::Handled();}
     if(A==TEXT("back")){Detail=-1;Rebuild();return FReply::Handled();}
     if(A.StartsWith(TEXT("tool"))){P->SetTool(FCString::Atoi(*A.Mid(4)));if(P->Menu)P->OpenMenu();return FReply::Handled();}
     if(A==TEXT("morning")){P->Garden.Morning();P->Changed(true);P->Tell(TEXT("A new morning. Water your plants to help them grow."));return FReply::Handled();}
@@ -119,7 +119,7 @@ void SStarterInterface::Construct(const FArguments& Args){
         if(I>=0){
             const auto& F=G.Current.Plants[I];
             if(P->Tool==3&&P->Precision&&ShootCount(F))
-                S+=FString::Printf(TEXT("\n\nShoot %d of %d"),P->AimShoot+1,ShootCount(F));
+                S+=FString::Printf(TEXT("\n\nShoot %d of %d    ·    Keep %d%%"),P->AimShoot+1,ShootCount(F),P->AimKeep*100/255);
             S+=FString::Printf(TEXT("\n\n%s\n%.0f%% grown   ·   %s\nWater %.1f   ·   Stress %.0f%%"),*Title(F.Kind),Fraction(F)*100,G.Ready(F)?TEXT("Ready"):TEXT("Growing"),F.Water,F.Stress*100);
         }
         return FText::FromString(S);
@@ -148,7 +148,9 @@ void SStarterInterface::Construct(const FArguments& Args){
         SNew(SBorder).BorderImage(&Panel).Padding(FMargin(16,8))[
         SNew(STextBlock).Font(Font(13)).ColorAndOpacity(Cream).WrapTextAt(570).Justification(ETextJustify::Center).Text_Lambda([this](){
             return FText::FromString(P->MessageTime>0?P->Message:P->Tool==3?(P->Precision?
-                (P->AimUID?FString::Printf(TEXT("Snip shoot %d   ·   R area   ·   Z undo"),P->AimShoot+1):FString(TEXT("Aim at a mature shoot   ·   R area"))):
+                (P->AimUID?(P->AlongBranch?
+                    FString::Printf(TEXT("Keep %d%%   ·   Click to cut gold   ·   Z undo"),P->AimKeep*100/255):
+                    FString::Printf(TEXT("Snip %d   ·   Alt to shorten   ·   R area"),P->AimShoot+1)):FString(TEXT("Aim at a mature shoot   ·   R area"))):
                 FString::Printf(TEXT("Pruning area  %.0f cm   ·   [ ] width   ·   R single shoot"),P->PruneWidth)):P->Tool==1?FString::Printf(TEXT("Plant    /    %s      [  ]   change seed"),*Title(P->Seed)):TEXT("Tab   Garden journal     ·     H   Hide interface"));
         })]]];
     ChildSlot[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)[SNew(SBox)
@@ -173,7 +175,7 @@ TSharedRef<SWidget> SStarterInterface::PlantCard(int K){
 }
 void SStarterInterface::RebuildCards(){
     if(!Cards.IsValid()||P->MenuPage!=0||Detail>=0)return;Cards->ClearChildren();auto Grid=SNew(SUniformGridPanel).SlotPadding(FMargin(3,5));VisibleCount=0;
-    for(int K=0;K<Zend::PlantCount;++K){if(!Query.IsEmpty()&&!Title(K).Contains(Query))continue;
+    for(int K=0;K<VarietyCount;++K){if(!Query.IsEmpty()&&!Title(K).Contains(Query))continue;
         if(Category==TEXT("Favourites")&&!P->Garden.Current.Favourite(K))continue;
         if(Category==TEXT("Recently planted")&&std::find(P->Garden.Current.Recent.begin(),P->Garden.Current.Recent.end(),K)==P->Garden.Current.Recent.end())continue;
         if(Category!=TEXT("All plants")&&Category!=TEXT("Favourites")&&Category!=TEXT("Recently planted")&&Category!=UTF8_TO_TCHAR(Zend::PlantCategories[K]))continue;
@@ -183,6 +185,7 @@ void SStarterInterface::RebuildCards(){
 }
 void SStarterInterface::Rebuild(){
     LastPage=P->MenuPage;LastDay=P->Garden.Current.Day;LastCoins=P->Garden.Current.Coins;LastFavourites=P->Garden.Current.Favourites;LastUpper=P->Garden.Current.UpperFavourites;
+    LastThird=P->Garden.Current.ThirdFavourites;LastFourth=P->Garden.Current.FourthFavourites;
     auto Body=SNew(SVerticalBox);Page->SetContent(Body);Cards.Reset();
     if(P->MenuPage==0&&Detail<0){
         Body->AddSlot().AutoHeight().Padding(0,3)[SNew(SEditableTextBox).Font(Font(14)).ForegroundColor(Cream).FocusedForegroundColor(Cream).Padding(FMargin(10,7)).HintText(FText::FromString(TEXT("Search plants…"))).Text(FText::FromString(Query)).OnTextChanged_Lambda([this](const FText& T){Query=T.ToString();RebuildCards();})];
@@ -216,13 +219,15 @@ void SStarterInterface::Rebuild(){
                 45+45*S.Upgrades[I]),FString::Printf(TEXT("upgrade%d"),I)));
         Add(Text(TEXT("First upgrade: day 3. Second: day 18.\nObjects cost petals when placed. Packing refunds their price.")));
     }
-    else if(P->MenuPage==2){Add(Text(TEXT("Hazel's request"),20));Add(Photo(FString::Printf(TEXT("UI_Plant%d"),G.OrderKind()),300,120));Add(Text(FString::Printf(TEXT("%d %s · %d petals reward"),G.OrderCount(),*Title(G.OrderKind()),G.OrderReward())));Add(Button(TEXT("Deliver basket"),TEXT("deliver")));Add(Text(TEXT("Your basket"),20));bool Any=false;for(int K=0;K<Zend::PlantCount;++K)if(S.Basket[K]){Any=true;Add(Button(FString::Printf(TEXT("%s × %d\nSell spare +%d"),*Title(K),S.Basket[K],G.SaleValue(K)),FString::Printf(TEXT("sell%d"),K)));}if(!Any)Add(Text(TEXT("Gather mature plants with 5. Items for the current request are reserved when selling spares.")));}
+    else if(P->MenuPage==2){Add(Text(TEXT("Hazel's request"),20));Add(Photo(FString::Printf(TEXT("UI_Plant%d"),G.OrderKind()),300,120));Add(Text(FString::Printf(TEXT("%d %s · %d petals reward"),G.OrderCount(),*Title(G.OrderKind()),G.OrderReward())));Add(Button(TEXT("Deliver basket"),TEXT("deliver")));Add(Text(TEXT("Your basket"),20));bool Any=false;for(int K=0;K<VarietyCount;++K)if(S.Basket[K]){Any=true;Add(Button(FString::Printf(TEXT("%s × %d\nSell spare +%d"),*Title(K),S.Basket[K],G.SaleValue(K)),FString::Printf(TEXT("sell%d"),K)));}if(!Any)Add(Text(TEXT("Gather mature plants with 5. Items for the current request are reserved when selling spares.")));}
     else if(P->MenuPage==3){Add(Text(TEXT("A first visit"),22));Add(Text(TEXT("Plant two cosmos in the sunny bed. Water, advance mornings, gather and deliver to Hazel.\n\nFollow the gravel walks to all 125 beds. Sunrise Terrace has flowers, grasses and cacti. The Beginning has shrubs, orchard trees and natives. Find fungi and ferns in Fern Hollow, and vegetables beside the pond in Willow Water. Seed details give each bed number.\n\nWASD / arrows: move\nMouse: look · Shift: sprint\nSpace: jump, then double jump\nCtrl: kneel · B: sit near a seat\n\n1–9 selects a tool. Click or hold to use it.\n[ / ] chooses seeds or pruning width. L changes target layer.\n4 equips pruners. R switches between an area cut and one highlighted shoot on a mature plant. Z undoes the last cut.\n\n6 moves a plant or object. Q / E rotates an object. Right mouse cancels.\n7 removes plants or packs objects. Stored potted plants remain alive.\n8 rakes paths. 9 shapes the earth practice patch; R lowers or raises.\nZ undoes your last action.\n\nG: next morning · T: torch\nF: prune an aimed maple bough\nH: hide interface · Tab: close menu\n\nThree cuts clear plants outside beds. Bed plants remain and recover. Wild plants can be gathered once per day.")));}
     else if(P->MenuPage==4){Add(Text(TEXT("Garden settings"),22));
+        Add(Button(S.ThirdPerson?TEXT("V    /    Third person"):TEXT("V    /    First person"),TEXT("view")));
+        Add(Button(S.Bare?TEXT("N    /    Bare hands"):TEXT("N    /    Gardening gloves"),TEXT("hands")));
         Add(Button(Style==0?TEXT("HUD    /    Field journal"):Style==1?TEXT("HUD    /    Compact"):TEXT("HUD    /    Focus"),TEXT("layout")));
         Add(Text(TEXT("Click to cycle layouts for this session. Compact hides reminders. Focus keeps the active tool."),12));Add(Button(P->SpeckleFilter?TEXT("Dark speckle filter    /    On"):TEXT("Dark speckle filter    /    Off"),TEXT("quality")));
         Add(Text(TEXT("Smooth isolated dark dots in the garden. Text and photos stay sharp."),12));Add(Button(S.Wind?TEXT("Occasional wind: on"):TEXT("Occasional wind: off"),TEXT("wind")));Add(Button(S.ReducedMotion?TEXT("Reduced motion: on"):TEXT("Reduced motion: off"),TEXT("motion")));Add(Text(TEXT("Reduced motion stills the wind and sky, steadies tools and makes growth changes instant.")));Add(Button(S.Rain?TEXT("Weather: rain"):TEXT("Weather: clear"),TEXT("rain")));Add(Button(S.Dusk?TEXT("Time: dusk"):TEXT("Time: daylight"),TEXT("dusk")));Add(Text(FString::Printf(TEXT("Mouse sensitivity: %.2f"),S.Sensitivity)));Add(Button(TEXT("Slower"),TEXT("slower")));Add(Button(TEXT("Faster"),TEXT("faster")));Add(Button(TEXT("Save garden now"),TEXT("save")));Add(Button(TEXT("Restore previous save"),TEXT("backup")));Add(Text(P->ProtectSave?TEXT("Unreadable save protected. Restore a valid backup."):TEXT("Your garden saves automatically. Restoring a backup retains the replaced file.")));}
     else {Add(Text(TEXT("Stored living plants"),22));if(S.Stored.empty())Add(Text(TEXT("Pack a planted pot to keep its living plant here.")));for(int I=0;I<int(S.Stored.size());++I)Add(Button(Title(S.Stored[I].Kind),FString::Printf(TEXT("stored%d"),I)));Add(Button(TEXT("‹ Seeds"),TEXT("tab0")));}
 }
-void SStarterInterface::Tick(const FGeometry& G,double T,float D){SCompoundWidget::Tick(G,T,D);if(P->Menu&&(LastPage!=P->MenuPage||!WasMenu||LastDay!=P->Garden.Current.Day||LastCoins!=P->Garden.Current.Coins||LastFavourites!=P->Garden.Current.Favourites||LastUpper!=P->Garden.Current.UpperFavourites))Rebuild();WasMenu=P->Menu;}
+void SStarterInterface::Tick(const FGeometry& G,double T,float D){SCompoundWidget::Tick(G,T,D);if(P->Menu&&(LastPage!=P->MenuPage||!WasMenu||LastDay!=P->Garden.Current.Day||LastCoins!=P->Garden.Current.Coins||LastFavourites!=P->Garden.Current.Favourites||LastUpper!=P->Garden.Current.UpperFavourites||LastThird!=P->Garden.Current.ThirdFavourites||LastFourth!=P->Garden.Current.FourthFavourites))Rebuild();WasMenu=P->Menu;}
 FReply SStarterInterface::OnPreviewKeyDown(const FGeometry&,const FKeyEvent& E){if(P->Menu&&(E.GetKey()==EKeys::Tab||E.GetKey()==EKeys::Escape)){P->OpenMenu();return FReply::Handled();}return FReply::Unhandled();}

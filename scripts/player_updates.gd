@@ -5,6 +5,7 @@ extends RefCounted
 # Keep technical work in CHANGELOG.md. Never renumber previously shipped entries.
 # Notice 73 was folded into 72 by request; reserve 73 for saved dismissal state.
 const RELEASES=[
+ {"version":92,"date":"30 December 2026","title":"A stroll through the terraces","note":"In the Unreal garden, press V to see your gardener and N to switch between bare hands and gloves. Try 100 new varieties, spot the koi in Willow Water and look for wooded ridges beyond the fence. Press 4 then R and hold Alt to choose where to shorten a branch."},
  {"version":91,"date":"30 December 2026","title":"A gardener’s hands","note":"Watch your gloves close around the pruners and both arms guide the rake. In the Unreal garden, press 4 then R to trim a single frond, bloom or cluster on any of the 125 mature varieties. Z restores your last cut."},
  {"version":90,"date":"30 December 2026","title":"A closer cut","note":"In the Unreal garden, press 4 for pruners and R to switch between a broad cut and a single golden shoot. Try it on a mature dahlia, hydrangea or maple. Watch your tools move as you walk and sunlight travel across the garden beneath the clouds."},
  {"version":89,"date":"30 December 2026","title":"Under an alpine sky","note":"Walk through the Unreal garden under drifting clouds. Look for softer tulips, peonies and bluebells, fresh earth around the roots and wooded ridges beyond the fence. Visit Willow Water at sunset to see the lanterns and the last light on the peaks."},

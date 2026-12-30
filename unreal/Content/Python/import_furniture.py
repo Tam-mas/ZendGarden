@@ -58,9 +58,15 @@ float weave=sin(q.x*33.)*sin(q.y*37.);
 float fade=1.-smoothstep(.035,.105,max(fwidth(q.x),fwidth(q.y)));
 float stain=sin(q.x*1.4+sin(q.y*2.1))*cos(q.y*1.8);
 float grain=sin(11.*q.x+2.*cos(q.y*17.))*cos(15.*q.y+sin(q.x*23.));
-return Paint.rgb*(.84+.085*stain+fade*(.115*weave+.095*grain));
-""",P=pos,Paint=color)
-        shader('ROUGHNESS',1,'return .76+.07*sin(P.y*13.4+sin(P.x*15.3));',P=pos)
+// The uncovered wrist has a warmer diffuse response and much finer
+// pores. Preserve the rolled green shirt above the forearm.
+float skin=Bare.r*step(Paint.g*.94,Paint.r);
+float3 flesh=Paint.rgb*float3(.59,.385,.32)*(.91+.051*stain+.024*grain);
+float3 fabric=Paint.rgb*(.84+.085*stain+fade*(.115*weave+.095*grain));
+return lerp(fabric,flesh,skin);
+""",P=pos,Paint=color,Bare=parameter('Bare',990))
+        shader('ROUGHNESS',1,'return .76-.18*Bare.r+.055*sin(P.y*13.4+sin(P.x*15.3));',
+               P=pos,Bare=parameter('Bare',1100))
     elif glass:
         mat.set_editor_property('blend_mode',u.BlendMode.BLEND_TRANSLUCENT)
         enum = u.TranslucencyLightingMode

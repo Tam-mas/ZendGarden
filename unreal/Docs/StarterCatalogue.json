@@ -2123,5 +2123,1705 @@
     "seasons": 15,
     "height": 0.13500000536441803,
     "mapping": "original care profile"
+  },
+  {
+    "id": "Terrace65",
+    "spread_cm": [
+      16,
+      29,
+      29,
+      29
+    ],
+    "godot_id": 65,
+    "godot_name": "Blue delphinium",
+    "days": 10,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 3,
+    "height": 1.271025550365448,
+    "mapping": "ProcThreeTree variant of Lupine"
+  },
+  {
+    "id": "Terrace67",
+    "spread_cm": [
+      38,
+      51,
+      51,
+      51
+    ],
+    "godot_id": 67,
+    "godot_name": "Burgundy hollyhock",
+    "days": 12,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 2,
+    "height": 1.9313224697113038,
+    "mapping": "ProcThreeTree variant of Foxglove"
+  },
+  {
+    "id": "Terrace149",
+    "spread_cm": [
+      17,
+      25,
+      25,
+      25
+    ],
+    "godot_id": 149,
+    "godot_name": "Slipper orchid",
+    "days": 14,
+    "layer": 1,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.3529403328248724,
+    "mapping": "ProcThreeTree variant of Cattleya"
+  },
+  {
+    "id": "Terrace150",
+    "spread_cm": [
+      15,
+      22,
+      22,
+      22
+    ],
+    "godot_id": 150,
+    "godot_name": "Dancing-lady orchid",
+    "days": 14,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.49067314563457876,
+    "mapping": "ProcThreeTree variant of Cattleya"
+  },
+  {
+    "id": "Terrace151",
+    "spread_cm": [
+      22,
+      32,
+      32,
+      32
+    ],
+    "godot_id": 151,
+    "godot_name": "Pansy orchid",
+    "days": 14,
+    "layer": 1,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.39167768642760237,
+    "mapping": "ProcThreeTree variant of Cattleya"
+  },
+  {
+    "id": "Terrace152",
+    "spread_cm": [
+      20,
+      29,
+      29,
+      29
+    ],
+    "godot_id": 152,
+    "godot_name": "Blue Vanda orchid",
+    "days": 14,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.5208021984367021,
+    "mapping": "ProcThreeTree variant of Cattleya"
+  },
+  {
+    "id": "Terrace155",
+    "spread_cm": [
+      17,
+      24,
+      24,
+      24
+    ],
+    "godot_id": 155,
+    "godot_name": "Australian rock orchid",
+    "days": 14,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.3142029792221425,
+    "mapping": "ProcThreeTree variant of Cattleya"
+  },
+  {
+    "id": "Terrace157",
+    "spread_cm": [
+      23,
+      23,
+      23,
+      23
+    ],
+    "godot_id": 157,
+    "godot_name": "Early purple orchid",
+    "days": 14,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.5730033218860626,
+    "mapping": "ProcThreeTree variant of Lupine"
+  },
+  {
+    "id": "Terrace159",
+    "spread_cm": [
+      11,
+      16,
+      16,
+      16
+    ],
+    "godot_id": 159,
+    "godot_name": "Corncockle",
+    "days": 8,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.6547812764265076,
+    "mapping": "ProcThreeTree variant of Campion"
+  },
+  {
+    "id": "Terrace161",
+    "spread_cm": [
+      15,
+      20,
+      20,
+      20
+    ],
+    "godot_id": 161,
+    "godot_name": "Ragged robin",
+    "days": 9,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.5957436203552652,
+    "mapping": "ProcThreeTree variant of Campion"
+  },
+  {
+    "id": "Terrace162",
+    "spread_cm": [
+      17,
+      17,
+      17,
+      17
+    ],
+    "godot_id": 162,
+    "godot_name": "Meadow cranesbill",
+    "days": 11,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.20978952745579874,
+    "mapping": "ProcThreeTree variant of SweetViolet"
+  },
+  {
+    "id": "Terrace163",
+    "spread_cm": [
+      22,
+      34,
+      34,
+      34
+    ],
+    "godot_id": 163,
+    "godot_name": "Field scabious",
+    "days": 10,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.6943812690387509,
+    "mapping": "ProcThreeTree variant of Cornflower"
+  },
+  {
+    "id": "Terrace167",
+    "spread_cm": [
+      20,
+      26,
+      26,
+      26
+    ],
+    "godot_id": 167,
+    "godot_name": "Blanket flower",
+    "days": 9,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.5109806304612603,
+    "mapping": "ProcThreeTree variant of BlackEyedSusan"
+  },
+  {
+    "id": "Terrace169",
+    "spread_cm": [
+      15,
+      20,
+      20,
+      20
+    ],
+    "godot_id": 169,
+    "godot_name": "Strawflower",
+    "days": 8,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.6311983724548911,
+    "mapping": "ProcThreeTree variant of Zinnia"
+  },
+  {
+    "id": "Terrace170",
+    "spread_cm": [
+      17,
+      23,
+      23,
+      23
+    ],
+    "godot_id": 170,
+    "godot_name": "Australian blue pincushion",
+    "days": 9,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.4607576645023487,
+    "mapping": "ProcThreeTree variant of Cornflower"
+  },
+  {
+    "id": "Terrace172",
+    "spread_cm": [
+      19,
+      30,
+      30,
+      30
+    ],
+    "godot_id": 172,
+    "godot_name": "Fringed lily",
+    "days": 10,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.5355679649114609,
+    "mapping": "ProcThreeTree variant of ChocolateLily"
+  },
+  {
+    "id": "Terrace176",
+    "spread_cm": [
+      24,
+      24,
+      24,
+      24
+    ],
+    "godot_id": 176,
+    "godot_name": "Hyacinth",
+    "days": 7,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.33338375091552735,
+    "mapping": "ProcThreeTree variant of Lupine"
+  },
+  {
+    "id": "Terrace180",
+    "spread_cm": [
+      24,
+      32,
+      32,
+      32
+    ],
+    "godot_id": 180,
+    "godot_name": "Ranunculus",
+    "days": 9,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.4532792109793318,
+    "mapping": "ProcThreeTree variant of Dahlia"
+  },
+  {
+    "id": "Terrace181",
+    "spread_cm": [
+      22,
+      22,
+      22,
+      22
+    ],
+    "godot_id": 181,
+    "godot_name": "Windflower",
+    "days": 8,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.28854717229307403,
+    "mapping": "ProcThreeTree variant of Poppy"
+  },
+  {
+    "id": "Terrace186",
+    "spread_cm": [
+      13,
+      16,
+      16,
+      16
+    ],
+    "godot_id": 186,
+    "godot_name": "Calendula",
+    "days": 7,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.3550490845058762,
+    "mapping": "ProcThreeTree variant of Zinnia"
+  },
+  {
+    "id": "Terrace190",
+    "spread_cm": [
+      27,
+      27,
+      27,
+      27
+    ],
+    "godot_id": 190,
+    "godot_name": "Hellebore",
+    "days": 12,
+    "layer": 1,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.42245785458441826,
+    "mapping": "ProcThreeTree variant of Columbine"
+  },
+  {
+    "id": "Terrace192",
+    "spread_cm": [
+      13,
+      13,
+      14,
+      14
+    ],
+    "godot_id": 192,
+    "godot_name": "Penstemon",
+    "days": 11,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 1.7762575697898864,
+    "mapping": "ProcThreeTree variant of Snapdragon"
+  },
+  {
+    "id": "Terrace194",
+    "spread_cm": [
+      14,
+      32,
+      32,
+      32
+    ],
+    "godot_id": 194,
+    "godot_name": "Canterbury bells",
+    "days": 10,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.5132543981075287,
+    "mapping": "ProcThreeTree variant of Bluebell"
+  },
+  {
+    "id": "Terrace195",
+    "spread_cm": [
+      14,
+      38,
+      38,
+      38
+    ],
+    "godot_id": 195,
+    "godot_name": "Oriental lily",
+    "days": 11,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.9748540484905244,
+    "mapping": "ProcThreeTree variant of ChocolateLily"
+  },
+  {
+    "id": "Terrace106",
+    "spread_cm": [
+      60,
+      60,
+      60,
+      60
+    ],
+    "godot_id": 106,
+    "godot_name": "Zebra grass",
+    "days": 14,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 2.0604803144931796,
+    "mapping": "ProcThreeTree variant of Switchgrass"
+  },
+  {
+    "id": "Terrace107",
+    "spread_cm": [
+      52,
+      52,
+      52,
+      52
+    ],
+    "godot_id": 107,
+    "godot_name": "Feather reed grass",
+    "days": 12,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 7,
+    "height": 1.385892191529274,
+    "mapping": "ProcThreeTree variant of FountainGrass"
+  },
+  {
+    "id": "Terrace114",
+    "spread_cm": [
+      48,
+      48,
+      48,
+      48
+    ],
+    "godot_id": 114,
+    "godot_name": "Autumn moor grass",
+    "days": 9,
+    "layer": 0,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.7806810092926025,
+    "mapping": "ProcThreeTree variant of MoorGrass"
+  },
+  {
+    "id": "Terrace136",
+    "spread_cm": [
+      21,
+      21,
+      21,
+      21
+    ],
+    "godot_id": 136,
+    "godot_name": "Dwarf mondo grass",
+    "days": 7,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.16688534170389177,
+    "mapping": "ProcThreeTree variant of Sedge"
+  },
+  {
+    "id": "Terrace137",
+    "spread_cm": [
+      29,
+      29,
+      29,
+      29
+    ],
+    "godot_id": 137,
+    "godot_name": "Black mondo grass",
+    "days": 7,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.2610257908701897,
+    "mapping": "ProcThreeTree variant of Sedge"
+  },
+  {
+    "id": "Terrace138",
+    "spread_cm": [
+      40,
+      40,
+      40,
+      40
+    ],
+    "godot_id": 138,
+    "godot_name": "Velvet zoysia",
+    "days": 7,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.16506978124380112,
+    "mapping": "ProcThreeTree variant of Bentgrass"
+  },
+  {
+    "id": "Terrace139",
+    "spread_cm": [
+      46,
+      46,
+      46,
+      46
+    ],
+    "godot_id": 139,
+    "godot_name": "Buffalo grass",
+    "days": 7,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.2054201722145081,
+    "mapping": "ProcThreeTree variant of Bentgrass"
+  },
+  {
+    "id": "Terrace141",
+    "spread_cm": [
+      26,
+      26,
+      26,
+      26
+    ],
+    "godot_id": 141,
+    "godot_name": "Creeping red fescue",
+    "days": 7,
+    "layer": 0,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.2526630759239197,
+    "mapping": "ProcThreeTree variant of SheepFescue"
+  },
+  {
+    "id": "Terrace143",
+    "spread_cm": [
+      19,
+      19,
+      19,
+      19
+    ],
+    "godot_id": 143,
+    "godot_name": "Bearskin fescue",
+    "days": 7,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.19390422105789185,
+    "mapping": "ProcThreeTree variant of SheepFescue"
+  },
+  {
+    "id": "Terrace144",
+    "spread_cm": [
+      23,
+      23,
+      23,
+      23
+    ],
+    "godot_id": 144,
+    "godot_name": "Blue moor grass",
+    "days": 7,
+    "layer": 0,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.4644689905643463,
+    "mapping": "ProcThreeTree variant of BlueFescue"
+  },
+  {
+    "id": "Terrace145",
+    "spread_cm": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "godot_id": 145,
+    "godot_name": "Evergold sedge",
+    "days": 7,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.33377068340778354,
+    "mapping": "ProcThreeTree variant of Sedge"
+  },
+  {
+    "id": "Terrace146",
+    "spread_cm": [
+      26,
+      26,
+      26,
+      26
+    ],
+    "godot_id": 146,
+    "godot_name": "Snowline sedge",
+    "days": 7,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.3594453513622284,
+    "mapping": "ProcThreeTree variant of Sedge"
+  },
+  {
+    "id": "Terrace147",
+    "spread_cm": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "godot_id": 147,
+    "godot_name": "Dwarf golden sweet flag",
+    "days": 7,
+    "layer": 0,
+    "condition": "water",
+    "seasons": 15,
+    "height": 0.22557186126708983,
+    "mapping": "ProcThreeTree variant of Grass"
+  },
+  {
+    "id": "Terrace73",
+    "spread_cm": [
+      30,
+      45,
+      45,
+      45
+    ],
+    "godot_id": 73,
+    "godot_name": "Rose 'Mister Lincoln'",
+    "days": 14,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 1.0973180511095335,
+    "mapping": "ProcThreeTree variant of Rose"
+  },
+  {
+    "id": "Terrace74",
+    "spread_cm": [
+      38,
+      53,
+      53,
+      53
+    ],
+    "godot_id": 74,
+    "godot_name": "Rose 'Iceberg'",
+    "days": 14,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.8206832483088109,
+    "mapping": "ProcThreeTree variant of Rose"
+  },
+  {
+    "id": "Terrace75",
+    "spread_cm": [
+      40,
+      56,
+      56,
+      56
+    ],
+    "godot_id": 75,
+    "godot_name": "Rose 'Golden Celebration'",
+    "days": 16,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.9682218098025297,
+    "mapping": "ProcThreeTree variant of Rose"
+  },
+  {
+    "id": "Terrace76",
+    "spread_cm": [
+      30,
+      42,
+      42,
+      42
+    ],
+    "godot_id": 76,
+    "godot_name": "Rose 'Just Joey'",
+    "days": 14,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.7653562877486663,
+    "mapping": "ProcThreeTree variant of Rose"
+  },
+  {
+    "id": "Terrace77",
+    "spread_cm": [
+      33,
+      46,
+      46,
+      46
+    ],
+    "godot_id": 77,
+    "godot_name": "Rose 'Scentimental'",
+    "days": 14,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.8944525290556703,
+    "mapping": "ProcThreeTree variant of Rose"
+  },
+  {
+    "id": "Terrace199",
+    "spread_cm": [
+      63,
+      96,
+      112,
+      112
+    ],
+    "godot_id": 199,
+    "godot_name": "Daphne",
+    "days": 18,
+    "layer": 2,
+    "condition": "any",
+    "seasons": 15,
+    "height": 1.7986769485473633,
+    "mapping": "ProcThreeTree variant of Pieris"
+  },
+  {
+    "id": "Terrace203",
+    "spread_cm": [
+      73,
+      160,
+      164,
+      164
+    ],
+    "godot_id": 203,
+    "godot_name": "Weigela",
+    "days": 18,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 2.280282300710678,
+    "mapping": "ProcThreeTree variant of Abelia"
+  },
+  {
+    "id": "Terrace204",
+    "spread_cm": [
+      69,
+      77,
+      77,
+      77
+    ],
+    "godot_id": 204,
+    "godot_name": "Deutzia",
+    "days": 16,
+    "layer": 2,
+    "condition": "any",
+    "seasons": 15,
+    "height": 1.1946664094924926,
+    "mapping": "ProcThreeTree variant of Spirea"
+  },
+  {
+    "id": "Terrace206",
+    "spread_cm": [
+      94,
+      114,
+      114,
+      114
+    ],
+    "godot_id": 206,
+    "godot_name": "Flowering quince",
+    "days": 20,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 1.1068394458293915,
+    "mapping": "ProcThreeTree variant of Azalea"
+  },
+  {
+    "id": "Terrace209",
+    "spread_cm": [
+      52,
+      116,
+      116,
+      116
+    ],
+    "godot_id": 209,
+    "godot_name": "Escallonia",
+    "days": 18,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 1.832021677494049,
+    "mapping": "ProcThreeTree variant of Abelia"
+  },
+  {
+    "id": "Terrace210",
+    "spread_cm": [
+      66,
+      88,
+      92,
+      92
+    ],
+    "godot_id": 210,
+    "godot_name": "Hebe",
+    "days": 16,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 1.1991179656982422,
+    "mapping": "ProcThreeTree variant of Pieris"
+  },
+  {
+    "id": "Terrace211",
+    "spread_cm": [
+      55,
+      99,
+      106,
+      106
+    ],
+    "godot_id": 211,
+    "godot_name": "Ceanothus",
+    "days": 19,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 1.9601871061325074,
+    "mapping": "ProcThreeTree variant of Lilac"
+  },
+  {
+    "id": "Terrace213",
+    "spread_cm": [
+      68,
+      119,
+      130,
+      130
+    ],
+    "godot_id": 213,
+    "godot_name": "Mexican orange blossom",
+    "days": 18,
+    "layer": 2,
+    "condition": "any",
+    "seasons": 15,
+    "height": 2.0011737966537475,
+    "mapping": "ProcThreeTree variant of MockOrange"
+  },
+  {
+    "id": "Terrace84",
+    "spread_cm": [
+      15,
+      62,
+      210,
+      167
+    ],
+    "godot_id": 84,
+    "godot_name": "Peach",
+    "days": 22,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 2,
+    "height": 4.026066284179687,
+    "mapping": "ProcThreeTree variant of Apple"
+  },
+  {
+    "id": "Terrace85",
+    "spread_cm": [
+      16,
+      56,
+      221,
+      164
+    ],
+    "godot_id": 85,
+    "godot_name": "Plum",
+    "days": 24,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 2,
+    "height": 4.697077331542969,
+    "mapping": "ProcThreeTree variant of Apple"
+  },
+  {
+    "id": "Terrace86",
+    "spread_cm": [
+      18,
+      77,
+      245,
+      209
+    ],
+    "godot_id": 86,
+    "godot_name": "Apricot",
+    "days": 22,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 2,
+    "height": 3.774437141418457,
+    "mapping": "ProcThreeTree variant of Apple"
+  },
+  {
+    "id": "Terrace87",
+    "spread_cm": [
+      14,
+      64,
+      188,
+      168
+    ],
+    "godot_id": 87,
+    "godot_name": "Nectarine",
+    "days": 22,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 2,
+    "height": 3.5228079986572265,
+    "mapping": "ProcThreeTree variant of Apple"
+  },
+  {
+    "id": "Terrace88",
+    "spread_cm": [
+      14,
+      46,
+      186,
+      137
+    ],
+    "godot_id": 88,
+    "godot_name": "Orange",
+    "days": 24,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 5.35329906463623,
+    "mapping": "ProcThreeTree variant of Lemon"
+  },
+  {
+    "id": "Terrace89",
+    "spread_cm": [
+      11,
+      55,
+      148,
+      133
+    ],
+    "godot_id": 89,
+    "godot_name": "Mandarin",
+    "days": 22,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 3.553482999801636,
+    "mapping": "ProcThreeTree variant of Lemon"
+  },
+  {
+    "id": "Terrace90",
+    "spread_cm": [
+      11,
+      45,
+      143,
+      119
+    ],
+    "godot_id": 90,
+    "godot_name": "Lime",
+    "days": 22,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 4.199570817947388,
+    "mapping": "ProcThreeTree variant of Lemon"
+  },
+  {
+    "id": "Terrace91",
+    "spread_cm": [
+      20,
+      43,
+      256,
+      128
+    ],
+    "godot_id": 91,
+    "godot_name": "Avocado",
+    "days": 28,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 7.38670756816864,
+    "mapping": "ProcThreeTree variant of Pear"
+  },
+  {
+    "id": "Terrace227",
+    "spread_cm": [
+      12,
+      64,
+      160,
+      155
+    ],
+    "godot_id": 227,
+    "godot_name": "Pomegranate",
+    "days": 22,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 2.9776115226745605,
+    "mapping": "ProcThreeTree variant of Apple"
+  },
+  {
+    "id": "Terrace228",
+    "spread_cm": [
+      20,
+      70,
+      267,
+      199
+    ],
+    "godot_id": 228,
+    "godot_name": "Persimmon",
+    "days": 23,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 4.5293245697021485,
+    "mapping": "ProcThreeTree variant of Apple"
+  },
+  {
+    "id": "Terrace233",
+    "spread_cm": [
+      15,
+      44,
+      195,
+      133
+    ],
+    "godot_id": 233,
+    "godot_name": "Grapefruit",
+    "days": 23,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 5.768641233444214,
+    "mapping": "ProcThreeTree variant of Lemon"
+  },
+  {
+    "id": "Terrace234",
+    "spread_cm": [
+      15,
+      54,
+      205,
+      160
+    ],
+    "godot_id": 234,
+    "godot_name": "Pomelo",
+    "days": 24,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 5.030255155563355,
+    "mapping": "ProcThreeTree variant of Lemon"
+  },
+  {
+    "id": "Terrace235",
+    "spread_cm": [
+      9,
+      50,
+      106,
+      106
+    ],
+    "godot_id": 235,
+    "godot_name": "Kumquat",
+    "days": 21,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 2.7689477920532224,
+    "mapping": "ProcThreeTree variant of Lemon"
+  },
+  {
+    "id": "Terrace236",
+    "spread_cm": [
+      10,
+      44,
+      133,
+      117
+    ],
+    "godot_id": 236,
+    "godot_name": "Yuzu",
+    "days": 22,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 3.968825168609619,
+    "mapping": "ProcThreeTree variant of Lemon"
+  },
+  {
+    "id": "Terrace273",
+    "spread_cm": [
+      17,
+      63,
+      277,
+      190
+    ],
+    "godot_id": 273,
+    "godot_name": "Queensland maple",
+    "days": 30,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 6.504654350280762,
+    "mapping": "ProcThreeTree variant of Acer"
+  },
+  {
+    "id": "Terrace43",
+    "spread_cm": [
+      64,
+      83,
+      83,
+      83
+    ],
+    "godot_id": 43,
+    "godot_name": "Waxflower",
+    "days": 9,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 1.4137596774101255,
+    "mapping": "ProcThreeTree variant of TeaTree"
+  },
+  {
+    "id": "Terrace93",
+    "spread_cm": [
+      28,
+      89,
+      291,
+      247
+    ],
+    "godot_id": 93,
+    "godot_name": "Alpine snow gum",
+    "days": 26,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 5.689610652923584,
+    "mapping": "ProcThreeTree variant of SnowGum"
+  },
+  {
+    "id": "Terrace94",
+    "spread_cm": [
+      42,
+      66,
+      492,
+      198
+    ],
+    "godot_id": 94,
+    "godot_name": "Red flowering gum",
+    "days": 28,
+    "layer": 3,
+    "condition": "sun",
+    "seasons": 2,
+    "height": 9.227208251953124,
+    "mapping": "ProcThreeTree variant of RiverGum"
+  },
+  {
+    "id": "Terrace95",
+    "spread_cm": [
+      47,
+      47,
+      47,
+      47
+    ],
+    "godot_id": 95,
+    "godot_name": "Waratah",
+    "days": 18,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 1,
+    "height": 0.49808752655982974,
+    "mapping": "ProcThreeTree variant of Banksia"
+  },
+  {
+    "id": "Terrace215",
+    "spread_cm": [
+      67,
+      74,
+      74,
+      74
+    ],
+    "godot_id": 215,
+    "godot_name": "Pink boronia",
+    "days": 17,
+    "layer": 2,
+    "condition": "any",
+    "seasons": 15,
+    "height": 0.8881961238384247,
+    "mapping": "ProcThreeTree variant of Correa"
+  },
+  {
+    "id": "Terrace217",
+    "spread_cm": [
+      96,
+      107,
+      107,
+      107
+    ],
+    "godot_id": 217,
+    "godot_name": "Spotted emu bush",
+    "days": 17,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 1.2829499566555023,
+    "mapping": "ProcThreeTree variant of Correa"
+  },
+  {
+    "id": "Terrace57",
+    "spread_cm": [
+      16,
+      29,
+      29,
+      29
+    ],
+    "godot_id": 57,
+    "godot_name": "Chilli",
+    "days": 10,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 2,
+    "height": 0.5991670022013991,
+    "mapping": "ProcThreeTree variant of Pepper"
+  },
+  {
+    "id": "Terrace59",
+    "spread_cm": [
+      79,
+      87,
+      87,
+      87
+    ],
+    "godot_id": 59,
+    "godot_name": "Melon",
+    "days": 12,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 2,
+    "height": 0.3802481770515442,
+    "mapping": "ProcThreeTree variant of Pumpkin"
+  },
+  {
+    "id": "Terrace100",
+    "spread_cm": [
+      64,
+      64,
+      64,
+      64
+    ],
+    "godot_id": 100,
+    "godot_name": "Broccoli",
+    "days": 9,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 13,
+    "height": 1.1666698551177979,
+    "mapping": "ProcThreeTree variant of Artichoke"
+  },
+  {
+    "id": "Terrace101",
+    "spread_cm": [
+      77,
+      77,
+      77,
+      77
+    ],
+    "godot_id": 101,
+    "godot_name": "Cauliflower",
+    "days": 10,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 13,
+    "height": 1.2550539350509642,
+    "mapping": "ProcThreeTree variant of Artichoke"
+  },
+  {
+    "id": "Terrace298",
+    "spread_cm": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "godot_id": 298,
+    "godot_name": "Garlic",
+    "days": 12,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.4953104019165039,
+    "mapping": "ProcThreeTree variant of Leek"
+  },
+  {
+    "id": "Terrace119",
+    "spread_cm": [
+      29,
+      53,
+      65,
+      65
+    ],
+    "godot_id": 119,
+    "godot_name": "Mexican fencepost cactus",
+    "days": 22,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 2.772000060081482,
+    "mapping": "ProcThreeTree variant of OrganPipe"
+  },
+  {
+    "id": "Terrace121",
+    "spread_cm": [
+      31,
+      46,
+      46,
+      46
+    ],
+    "godot_id": 121,
+    "godot_name": "Ladyfinger cactus",
+    "days": 12,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.7920000171661377,
+    "mapping": "ProcThreeTree variant of OrganPipe"
+  },
+  {
+    "id": "Terrace122",
+    "spread_cm": [
+      43,
+      48,
+      48,
+      48
+    ],
+    "godot_id": 122,
+    "godot_name": "Star cactus",
+    "days": 16,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.45239998340606685,
+    "mapping": "ProcThreeTree variant of BarrelCactus"
+  },
+  {
+    "id": "Terrace125",
+    "spread_cm": [
+      16,
+      16,
+      16,
+      16
+    ],
+    "godot_id": 125,
+    "godot_name": "Lipstick echeveria",
+    "days": 10,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.1230016290038107,
+    "mapping": "ProcThreeTree variant of SnowballEcheveria"
+  },
+  {
+    "id": "Terrace128",
+    "spread_cm": [
+      35,
+      39,
+      39,
+      39
+    ],
+    "godot_id": 128,
+    "godot_name": "Century plant",
+    "days": 22,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 7,
+    "height": 0.8174000191688539,
+    "mapping": "ProcThreeTree variant of Aloe"
+  },
+  {
+    "id": "Terrace130",
+    "spread_cm": [
+      8,
+      8,
+      8,
+      8
+    ],
+    "godot_id": 130,
+    "godot_name": "Window haworthia",
+    "days": 10,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 7,
+    "height": 0.10360000044107437,
+    "mapping": "ProcThreeTree variant of Haworthia"
+  },
+  {
+    "id": "Terrace132",
+    "spread_cm": [
+      9,
+      39,
+      39,
+      39
+    ],
+    "godot_id": 132,
+    "godot_name": "Gollum jade",
+    "days": 16,
+    "layer": 1,
+    "condition": "any",
+    "seasons": 7,
+    "height": 0.929836929593414,
+    "mapping": "ProcThreeTree variant of Jade"
+  },
+  {
+    "id": "Terrace133",
+    "spread_cm": [
+      11,
+      11,
+      11,
+      11
+    ],
+    "godot_id": 133,
+    "godot_name": "Black rose aeonium",
+    "days": 16,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 13,
+    "height": 0.17141716382445962,
+    "mapping": "ProcThreeTree variant of SnowballEcheveria"
+  },
+  {
+    "id": "Terrace240",
+    "spread_cm": [
+      25,
+      46,
+      56,
+      56
+    ],
+    "godot_id": 240,
+    "godot_name": "Blue torch cactus",
+    "days": 19,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 2.4860000538825986,
+    "mapping": "ProcThreeTree variant of OrganPipe"
+  },
+  {
+    "id": "Terrace241",
+    "spread_cm": [
+      25,
+      32,
+      54,
+      54
+    ],
+    "godot_id": 241,
+    "godot_name": "Totem pole cactus",
+    "days": 17,
+    "layer": 2,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 2.530000054836273,
+    "mapping": "ProcThreeTree variant of Saguaro"
+  },
+  {
+    "id": "Terrace242",
+    "spread_cm": [
+      28,
+      37,
+      37,
+      37
+    ],
+    "godot_id": 242,
+    "godot_name": "Bishop's cap",
+    "days": 13,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.8891999673843383,
+    "mapping": "ProcThreeTree variant of BarrelCactus"
+  },
+  {
+    "id": "Terrace244",
+    "spread_cm": [
+      28,
+      36,
+      36,
+      36
+    ],
+    "godot_id": 244,
+    "godot_name": "Pincushion cactus",
+    "days": 13,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.7590000164508819,
+    "mapping": "ProcThreeTree variant of Fishhook"
+  },
+  {
+    "id": "Terrace245",
+    "spread_cm": [
+      26,
+      38,
+      38,
+      38
+    ],
+    "godot_id": 245,
+    "godot_name": "Rainbow hedgehog cactus",
+    "days": 13,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 1.4850000321865082,
+    "mapping": "ProcThreeTree variant of Fishhook"
+  },
+  {
+    "id": "Terrace249",
+    "spread_cm": [
+      30,
+      30,
+      30,
+      30
+    ],
+    "godot_id": 249,
+    "godot_name": "Spiral aloe",
+    "days": 13,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.37210000872612,
+    "mapping": "ProcThreeTree variant of Aloe"
+  },
+  {
+    "id": "Terrace250",
+    "spread_cm": [
+      34,
+      38,
+      38,
+      38
+    ],
+    "godot_id": 250,
+    "godot_name": "Foxtail agave",
+    "days": 16,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.6649000155925752,
+    "mapping": "ProcThreeTree variant of Aloe"
+  },
+  {
+    "id": "Terrace252",
+    "spread_cm": [
+      17,
+      18,
+      18,
+      18
+    ],
+    "godot_id": 252,
+    "godot_name": "Bear's paw",
+    "days": 13,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.2744799906015396,
+    "mapping": "ProcThreeTree variant of PandaPlant"
+  },
+  {
+    "id": "Terrace255",
+    "spread_cm": [
+      21,
+      29,
+      29,
+      29
+    ],
+    "godot_id": 255,
+    "godot_name": "Paddle plant",
+    "days": 14,
+    "layer": 1,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.42487998545169825,
+    "mapping": "ProcThreeTree variant of PandaPlant"
+  },
+  {
+    "id": "Terrace256",
+    "spread_cm": [
+      20,
+      20,
+      20,
+      20
+    ],
+    "godot_id": 256,
+    "godot_name": "Split rock",
+    "days": 12,
+    "layer": 0,
+    "condition": "sun",
+    "seasons": 15,
+    "height": 0.05520000010728836,
+    "mapping": "ProcThreeTree variant of Lithops"
+  },
+  {
+    "id": "Terrace283",
+    "spread_cm": [
+      16,
+      16,
+      16,
+      16
+    ],
+    "godot_id": 283,
+    "godot_name": "Shiitake",
+    "days": 9,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.13500000536441803,
+    "mapping": "ProcThreeTree variant of Porcini"
+  },
+  {
+    "id": "Terrace286",
+    "spread_cm": [
+      9,
+      9,
+      9,
+      9
+    ],
+    "godot_id": 286,
+    "godot_name": "Amethyst deceiver",
+    "days": 7,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.17429999455809592,
+    "mapping": "ProcThreeTree variant of Inkcap"
+  },
+  {
+    "id": "Terrace289",
+    "spread_cm": [
+      13,
+      13,
+      13,
+      13
+    ],
+    "godot_id": 289,
+    "godot_name": "Scarlet elf cup",
+    "days": 7,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.05759999871253967,
+    "mapping": "ProcThreeTree variant of Chanterelle"
+  },
+  {
+    "id": "Terrace292",
+    "spread_cm": [
+      14,
+      14,
+      14,
+      14
+    ],
+    "godot_id": 292,
+    "godot_name": "Shaggy parasol",
+    "days": 9,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.30449999049305915,
+    "mapping": "ProcThreeTree variant of Inkcap"
+  },
+  {
+    "id": "Terrace294",
+    "spread_cm": [
+      15,
+      15,
+      15,
+      15
+    ],
+    "godot_id": 294,
+    "godot_name": "Verdigris agaric",
+    "days": 8,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.15959999799728394,
+    "mapping": "ProcThreeTree variant of FlyAgaric"
+  },
+  {
+    "id": "Terrace295",
+    "spread_cm": [
+      17,
+      17,
+      17,
+      17
+    ],
+    "godot_id": 295,
+    "godot_name": "Wood blewit",
+    "days": 9,
+    "layer": 0,
+    "condition": "shade",
+    "seasons": 15,
+    "height": 0.15480000615119935,
+    "mapping": "ProcThreeTree variant of Porcini"
   }
 ]

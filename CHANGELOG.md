@@ -1,3 +1,13 @@
+### [2026-12-30 18:39] Added
+
+**Tech:** Expand the Unreal starter to 225 varieties and 675 cultivated specimens. Import shoot coordinates into UV1, pack repeatable cuts in instance data, and migrate starter saves from versions 1–4 to version 5. Index bed queries, batch instance uploads and limit fine detail at distance.
+
+**Dev:** Add fitted bare hands, a jointed gardener with a collision-aware camera, animated koi and planted alpine shelves. Derive 100 additions from 56 shared botanical forms with individual dimensions and pigments. Reuse original Godot portraits and care rules. Add a scripted 696-frame replay, grid benchmark, save fixtures and 100 new bed checks.
+
+**Plain:** Press V to follow the gardener or N to change gloves. Hold Alt while pruning a single branch to place the cut. Visit the two new planting rows on each side of the garden and look for koi under the lilies.
+
+**Why:** Give the player more control over shaping a plant and a closer look at the garden as they walk through it.
+
 ### [2026-12-30 17:15] Added
 
 **Tech:** Fit moving gardening gloves and sleeves to every first-person implement. Extend individual pruning to all 125 mature varieties and the wild starter specimens.

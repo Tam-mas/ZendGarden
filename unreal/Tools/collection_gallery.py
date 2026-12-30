@@ -10,7 +10,7 @@ items=[('Petals','Cosmos at 84% maturity'),('HalfGrown','Half-grown cosmos and c
 home=[('HomeAerial','All four walks'),('WillowWater','Willow Water and its lily pond'),('WorkTable','Tools by the water'),('FernHollow','Fern Hollow'),('Layout0','Field journal'),('Layout1','Compact'),('Layout2','Focus'),('FungiJournal','Mushrooms in the seed book')]
 items=home+items+[(f'HomeBed{i:03d}',plants[i][1]) for i in [*range(45,125),*range(25)]]
 categories={p['name']:p['category'] for p in json.loads((root/'Content/Garden/interface.json').read_text())['plants']}
-assert len(categories)==125
+assert len(categories)==225
 figures=[]
 for key,name in items:
  with Image.open(report/(key+'.png')) as im:im.convert('RGB').resize((1280,720),Image.Resampling.LANCZOS).save(out/(key+'.jpg'),quality=94)

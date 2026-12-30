@@ -117,5 +117,7 @@ tube(oak,np.stack([.134*cos(a),.171*sin(a),a*0+.027],-1),.006,.9)
 tube(oak,np.stack([.134*cos(a[:121]),a[:121]*0,.02+.165*sin(a[:121])],-1),.008)
 finish('Trug')
 from gauntlets import tailoring
+from gardener import workshop
 tools.update(tailoring())
+tools.update(workshop())
 (root/'Content/Garden/hand_tools.json').write_text(json.dumps(tools,indent=2)+'\n')

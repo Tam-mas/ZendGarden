@@ -4,6 +4,8 @@
 #if WITH_EDITOR
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "MeshDescription.h"
+#include "Shoots.h"
+#include "PlantCatalogue.h"
 #include "StaticMeshAttributes.h"
 #include "Misc/Compression.h"
 #include "Misc/FileHelper.h"
@@ -45,6 +47,34 @@ UStaticMesh* UZendAssets::ImportGardenMesh(const FString& Key, UMaterialInterfac
         if (!FFileHelper::LoadFileToArray(Encoded,*Groups) ||
             !FCompression::UncompressMemory(NAME_Zlib,Tags.GetData(),N,Encoded.GetData(),Encoded.Num())) return nullptr;
     }
+    // Bake the coordinate along each independently removable shoot once.
+    // This keeps pruning independent of wind, world rotation and plant scale.
+    TArray<float> Along;
+    if (!Tags.IsEmpty())
+    {
+        using namespace Zend::Starter;
+        FString Form=Key;
+        for (const TCHAR* Layer:{TEXT("PeelFar"),TEXT("Peel"),TEXT("Floret"),TEXT("Stem"),TEXT("Leaf")})
+            if (Form.RemoveFromEnd(Layer)) break;
+        const int Forms=(UE_ARRAY_COUNT(ShootOffset)-1)/2;
+        const bool Alternate=Form.RemoveFromEnd(TEXT("Crown"));
+        int Kind=0;
+        while (Kind<Forms && Form!=UTF8_TO_TCHAR(Zend::PlantKeys[Kind])) ++Kind;
+        if (Kind==Forms) return nullptr;
+        Kind+=Alternate?Forms:0;
+        Along.SetNumZeroed(N);
+        for (int I=0; I<N; ++I) if (Tags[I])
+        {
+            const int Slot=ShootOffset[Kind]+Tags[I]-1;
+            if (Slot>=ShootOffset[Kind+1]) return nullptr;
+            const Shoot& ShootLine=Shoots[Slot];
+            auto Point=[](const float* A0){ return FVector3f(A0[0],A0[1],A0[2]); };
+            const FVector3f Base=Point(ShootLine.Base), Axis=Point(ShootLine.Tip)-Base;
+            const float* B=V+I*11;
+            const FVector3f Local=FVector3f(B[1],B[0],B[2])*100.f;
+            Along[I]=FVector3f::DotProduct(Local-Base,Axis)/FMath::Max(.00001f,Axis.SizeSquared());
+        }
+    }
     UV.SetNumChannels(Tags.IsEmpty()?1:2);
     const FPolygonGroupID Group=Desc.CreatePolygonGroup();
     A.GetPolygonGroupMaterialSlotNames()[Group]=FName(TEXT("Garden"));
@@ -68,7 +98,7 @@ UStaticMesh* UZendAssets::ImportGardenMesh(const FString& Key, UMaterialInterfac
             FVertexInstanceID C=Desc.CreateVertexInstance(FVertexID(int32(I)));
             Normal[C]=FVector3f(B[4],B[3],B[5]).GetSafeNormal();
             UV.Set(C,0,FVector2f(B[6],B[7]));
-            if (!Tags.IsEmpty()) UV.Set(C,1,FVector2f(Tags[I],0));
+            if (!Tags.IsEmpty()) UV.Set(C,1,FVector2f(Tags[I],Along[I]));
             Color[C]=FVector4f(B[8],B[9],B[10],FMath::Clamp(B[2]*2.5f,0.f,1.f));
             Corners.Add(C);
         }
