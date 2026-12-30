@@ -8,9 +8,42 @@ The 307 playable varieties cover the original 302 entries. Two sunflowers use th
 
 ## Plant construction
 
-Each new variety has three separate growth meshes. The broadleaf tree generator reads the bough directions of existing ProcThreeTree models and builds a fresh trunk, forks, foliage and attached fruit. Separate surface generators form canes with nodes, segmented fronds, fan leaves, ruffled flowers, succulent stems, trumpet caps and coral branches. A single material uses vertex pigments, vein detail and thinner leaf transmission. The original journal photographs remain the reference for identification. The meshes are garden interpretations, and closely related varieties can still resemble one another.
+Each new variety has three separate growth meshes. The broadleaf tree generator reads the bough directions of existing ProcThreeTree models and builds a fresh trunk, forks, foliage and attached fruit. Separate surface generators form canes with nodes, segmented fronds, fan leaves, ruffled flowers, succulent stems, trumpet caps and coral branches. The foliage uses vertex pigments, vein detail and thinner leaf transmission. See the [trunk studies](../Previews/Trunks/index.html) for the later bark and root update. The original journal photographs remain the reference for identification. The meshes are garden interpretations, and closely related varieties can still resemble one another.
 
 On the earlier 100 terraces the depth of the crown and the rise of the branches vary within a parent model. Fruit length varies down from the attachment. The shoot picker applies the same still-air arch when projecting a cut. The same parent topology and saved shoot indices are retained. Leaves crossing the clipping plane can still be sliced.
+
+## At the roots
+
+The 35 broadleaf, conifer, palm, banana, pawpaw and tree fern varieties in the new rows use a continuous trunk at each age. Kapok, Moreton Bay fig and red lauan have flared root ridges built into the trunk. The walking palm keeps separate arching prop roots. Look for the leaf scars on palm stems and the rougher bases of old fronds on tree ferns.
+
+The generator in `Authoring/Tools/tree_bark.py` wraps five existing ProcThreeTree colour and normal pairs around the wood. The first UV channel distinguishes bark from fruit and leaf tissue. The second still records shoot identity and distance for pruning. Each tree remains one instanced mesh per stage. Branches overlap the trunk so that they can be removed individually. The tree bark maps are shared interpretations and the joins are visible up close. Earlier planted trees, bamboo and distant woodland keep their existing models.
+
+After regenerating the plants as described below, run the following from the Unreal directory. Omit `-ZendBarkFilm` for just the nine stills. The gallery uses the same views from a previous run and the current film run.
+
+```sh
+./garden.sh tools-test -ZendTrunks -ZendBarkFilm -RenderOffScreen
+./garden.sh tools-test -ZendGroveBeds -RenderOffScreen
+python3 Tools/trunk_gallery.py BEFORE_RUN FILM_RUN GROVE_BEDS_RUN
+```
+
+### Verification of the trunk update
+
+The 105 rebuilt stage meshes contain 3,968,116 source triangles, up from 3,384,996. Across the entire project the increase is 1.38%. Reducing the ring density of the palms and ferns saved 133,464 triangles compared with the first pass. These are source counts before culling and distant detail reduction.
+
+The native checks include a partial cut, save, reload and undo for every shoot of each new tree variety on two specimens. Address, leak and undefined behaviour checks passed. Both shoot headers are byte-identical to the previous release. The catalogue retains all 307 IDs and care profiles. Only the measured heights and clearances changed. The art checks cover the bottom ring, wrap positions, normals, continuous bark coordinates, triangle membership and separation of bark and leaf UVs.
+
+The Unreal tool replay passed 1,374 checks with 744 captures, including a cut on each of the 307 varieties. It used the first trunk pass, before the final changes to the walking palm and ring density. The final build passed all three ages in each of the last 82 beds. Its [nine comparisons](../Previews/Trunks/index.html) and [216 film frames](../Previews/Trunks/Roots.mp4) show the planted rows. The gallery and video were tested at 390 and 1280 pixels wide. The existing Vulkan bindless warnings and two buffer warnings at exit remain.
+
+The RTX 5070 Ti rendered 180 timed frames per camera in Vulkan at 1920 × 1080, 100% scale, uncapped with VSync off. The previous run used the [Summits build](Summits.md). The four poses and fields of view match. Run `./garden.sh botany-test -RenderOffScreen` to repeat the current measurements.
+
+| View | Previous mean, ms | Updated mean, ms | Updated p95, ms |
+| --- | ---: | ---: | ---: |
+| Entrance | 13.628 | 13.689 | 16.018 |
+| Willow | 11.763 | 12.239 | 14.145 |
+| Orchard Walk | 14.396 | 14.773 | 17.144 |
+| Borders | 13.195 | 13.293 | 15.305 |
+
+Mean frame time rose from 13.25 to 13.50 ms across the four views. Orchard Walk exceeded 16.67 ms at the 95th percentile. Each build had one timing run. The test excludes shader warm-up and screenshot writes and does not measure a walk through the new rows.
 
 ## The cliffs
 

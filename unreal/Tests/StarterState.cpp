@@ -48,6 +48,13 @@ int main() {
             Shape.Current.NextUID=Id+1;
             const auto Original=Encode(Shape.Current);
             for(int Index=0;Index<ShootCount(Tree);++Index){
+                // A partial cut still refers to the same shoot after reload.
+                if(K>=GroveStart&&Profiles[K].Layer==3){
+                    assert(Shape.Snip(Id,Index,137));
+                    assert(Decode(Encode(Shape.Current),Reload));
+                    assert(Reload.Plants.back().Stops[Index]==137&&!Reload.Plants.back().Trim);
+                    assert(Shape.Undo()&&Encode(Shape.Current)==Original);
+                }
                 assert(Shape.Snip(Id,Index));
                 assert(!Shape.Snip(Id,Index));
                 assert(Shape.Current.Basket[K]==0&&Shape.Ready(Shape.Current.Plants.back()));

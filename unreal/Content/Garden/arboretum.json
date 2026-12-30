@@ -279,10 +279,11 @@
       "Grove78DevelopingLeaf",
       "Grove78Leaf"
     ],
-    "height": 10.503517,
+    "bark": "WillowBark",
+    "height": 10.5,
     "spread_cm": [
-      36,
-      105,
+      41,
+      108,
       225,
       225
     ]
@@ -297,10 +298,11 @@
       "Grove79DevelopingLeaf",
       "Grove79Leaf"
     ],
-    "height": 8.702884,
+    "bark": "WillowBark",
+    "height": 8.7,
     "spread_cm": [
-      30,
-      119,
+      35,
+      122,
       186,
       186
     ]
@@ -333,9 +335,10 @@
       "Grove82DevelopingLeaf",
       "Grove82Leaf"
     ],
-    "height": 3.948037,
+    "bark": "MapleBark",
+    "height": 3.963058,
     "spread_cm": [
-      17,
+      19,
       69,
       205,
       194
@@ -657,12 +660,13 @@
       "Grove218DevelopingLeaf",
       "Grove218Leaf"
     ],
+    "bark": "AppleStem",
     "height": 4.849315,
     "spread_cm": [
-      19,
+      22,
       43,
       190,
-      129
+      128
     ]
   },
   {
@@ -675,6 +679,7 @@
       "Grove219DevelopingLeaf",
       "Grove219Leaf"
     ],
+    "bark": "MapleBark",
     "height": 3.135972,
     "spread_cm": [
       23,
@@ -693,6 +698,7 @@
       "Grove220DevelopingLeaf",
       "Grove220Leaf"
     ],
+    "bark": "MapleBark",
     "height": 3.879896,
     "spread_cm": [
       12,
@@ -729,10 +735,11 @@
       "Grove222DevelopingLeaf",
       "Grove222Leaf"
     ],
-    "height": 3.376809,
+    "bark": "CherryBark",
+    "height": 3.392334,
     "spread_cm": [
-      14,
-      40,
+      16,
+      39,
       120,
       114
     ]
@@ -747,10 +754,11 @@
       "Grove223DevelopingLeaf",
       "Grove223Leaf"
     ],
+    "bark": "AppleStem",
     "height": 4.394289,
     "spread_cm": [
-      18,
-      28,
+      20,
+      27,
       125,
       82
     ]
@@ -765,12 +773,13 @@
       "Grove224DevelopingLeaf",
       "Grove224Leaf"
     ],
-    "height": 4.523051,
+    "bark": "OliveStem",
+    "height": 4.544595,
     "spread_cm": [
-      19,
-      36,
+      23,
+      35,
       150,
-      107
+      106
     ]
   },
   {
@@ -783,9 +792,10 @@
       "Grove225DevelopingLeaf",
       "Grove225Leaf"
     ],
+    "bark": "WillowBark",
     "height": 5.725004,
     "spread_cm": [
-      23,
+      25,
       55,
       268,
       166
@@ -801,12 +811,13 @@
       "Grove226DevelopingLeaf",
       "Grove226Leaf"
     ],
-    "height": 3.618645,
+    "bark": "CherryBark",
+    "height": 3.639917,
     "spread_cm": [
-      15,
-      61,
+      17,
+      60,
       202,
-      184
+      181
     ]
   },
   {
@@ -819,12 +830,13 @@
       "Grove229DevelopingLeaf",
       "Grove229Leaf"
     ],
+    "bark": "AppleStem",
     "height": 4.010273,
     "spread_cm": [
-      16,
+      18,
       36,
       124,
-      109
+      107
     ]
   },
   {
@@ -837,9 +849,10 @@
       "Grove230DevelopingLeaf",
       "Grove230Leaf"
     ],
+    "bark": "WillowBark",
     "height": 3.632117,
     "spread_cm": [
-      15,
+      17,
       34,
       110,
       101
@@ -855,10 +868,11 @@
       "Grove231DevelopingLeaf",
       "Grove231Leaf"
     ],
+    "bark": "CherryBark",
     "height": 2.757909,
     "spread_cm": [
-      11,
-      41,
+      13,
+      40,
       110,
       110
     ]
@@ -873,11 +887,12 @@
       "Grove232DevelopingLeaf",
       "Grove232Leaf"
     ],
-    "height": 4.901954,
+    "bark": "OliveStem",
+    "height": 4.945303,
     "spread_cm": [
-      20,
+      23,
       67,
-      257,
+      256,
       200
     ]
   },
@@ -891,12 +906,13 @@
       "Grove237DevelopingLeaf",
       "Grove237Leaf"
     ],
-    "height": 3.352477,
+    "bark": "AppleStem",
+    "height": 3.362022,
     "spread_cm": [
-      14,
+      16,
       44,
       126,
-      123
+      122
     ]
   },
   {
@@ -1017,6 +1033,7 @@
       "Grove258DevelopingLeaf",
       "Grove258Leaf"
     ],
+    "bark": "WillowBark",
     "height": 2.74472,
     "spread_cm": [
       18,
@@ -1035,6 +1052,7 @@
       "Grove259DevelopingLeaf",
       "Grove259Leaf"
     ],
+    "bark": "WillowBark",
     "height": 3.148021,
     "spread_cm": [
       21,
@@ -1053,6 +1071,7 @@
       "Grove260DevelopingLeaf",
       "Grove260Leaf"
     ],
+    "bark": "WillowBark",
     "height": 3.735916,
     "spread_cm": [
       24,
@@ -1071,9 +1090,10 @@
       "Grove261DevelopingLeaf",
       "Grove261Leaf"
     ],
+    "bark": "WillowBark",
     "height": 3.312501,
     "spread_cm": [
-      22,
+      23,
       88,
       178,
       178
@@ -1089,9 +1109,10 @@
       "Grove262DevelopingLeaf",
       "Grove262Leaf"
     ],
+    "bark": "WillowBark",
     "height": 4.501693,
     "spread_cm": [
-      29,
+      30,
       99,
       248,
       239
@@ -1107,6 +1128,7 @@
       "Grove263DevelopingLeaf",
       "Grove263Leaf"
     ],
+    "bark": "WillowBark",
     "height": 1.620505,
     "spread_cm": [
       21,
@@ -1125,6 +1147,7 @@
       "Grove264DevelopingLeaf",
       "Grove264Leaf"
     ],
+    "bark": "MapleBark",
     "height": 6.954962,
     "spread_cm": [
       21,
@@ -1143,6 +1166,7 @@
       "Grove265DevelopingLeaf",
       "Grove265Leaf"
     ],
+    "bark": "MapleBark",
     "height": 6.254469,
     "spread_cm": [
       19,
@@ -1161,6 +1185,7 @@
       "Grove266DevelopingLeaf",
       "Grove266Leaf"
     ],
+    "bark": "MapleBark",
     "height": 4.734216,
     "spread_cm": [
       14,
@@ -1179,6 +1204,7 @@
       "Grove267DevelopingLeaf",
       "Grove267Leaf"
     ],
+    "bark": "MapleBark",
     "height": 5.300694,
     "spread_cm": [
       16,
@@ -1197,10 +1223,11 @@
       "Grove268DevelopingLeaf",
       "Grove268Leaf"
     ],
+    "bark": "CherryBark",
     "height": 5.908695,
     "spread_cm": [
-      54,
-      54,
+      56,
+      56,
       249,
       149
     ]
@@ -1215,12 +1242,13 @@
       "Grove269DevelopingLeaf",
       "Grove269Leaf"
     ],
-    "height": 7.272045,
+    "bark": "MapleBark",
+    "height": 7.304663,
     "spread_cm": [
-      77,
-      77,
+      75,
+      75,
       339,
-      165
+      163
     ]
   },
   {
@@ -1233,12 +1261,13 @@
       "Grove270DevelopingLeaf",
       "Grove270Leaf"
     ],
-    "height": 7.870402,
+    "bark": "OliveStem",
+    "height": 7.898416,
     "spread_cm": [
-      83,
-      83,
-      432,
-      179
+      82,
+      82,
+      431,
+      177
     ]
   },
   {
@@ -1251,10 +1280,11 @@
       "Grove271DevelopingLeaf",
       "Grove271Leaf"
     ],
-    "height": 8.502805,
+    "bark": "MapleBark",
+    "height": 8.5,
     "spread_cm": [
-      29,
-      98,
+      34,
+      99,
       182,
       182
     ]
@@ -1269,10 +1299,11 @@
       "Grove272DevelopingLeaf",
       "Grove272Leaf"
     ],
-    "height": 7.802618,
+    "bark": "WillowBark",
+    "height": 7.8,
     "spread_cm": [
-      29,
-      161,
+      31,
+      167,
       214,
       214
     ]
@@ -1287,12 +1318,13 @@
       "Grove274DevelopingLeaf",
       "Grove274Leaf"
     ],
-    "height": 5.536552,
+    "bark": "OliveStem",
+    "height": 5.539068,
     "spread_cm": [
-      23,
+      26,
       37,
-      172,
-      111
+      171,
+      110
     ]
   },
   {
@@ -1305,9 +1337,10 @@
       "Grove275DevelopingLeaf",
       "Grove275Leaf"
     ],
+    "bark": "CherryBark",
     "height": 6.734083,
     "spread_cm": [
-      26,
+      30,
       45,
       271,
       134
@@ -1323,9 +1356,10 @@
       "Grove276DevelopingLeaf",
       "Grove276Leaf"
     ],
-    "height": 5.955641,
+    "bark": "MapleBark",
+    "height": 5.975956,
     "spread_cm": [
-      24,
+      26,
       55,
       306,
       164
@@ -1341,12 +1375,13 @@
       "Grove277DevelopingLeaf",
       "Grove277Leaf"
     ],
-    "height": 7.085983,
+    "bark": "WillowBark",
+    "height": 7.123978,
     "spread_cm": [
-      75,
-      75,
+      63,
+      63,
       356,
-      184
+      182
     ]
   },
   {

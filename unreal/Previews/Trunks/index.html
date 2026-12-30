@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>At the roots · Zend Garden</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1e7;color:#23392f;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1250px;margin:auto;padding:clamp(16px,4vw,60px)}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(42px,6vw,76px);letter-spacing:-.03em}
+small{display:block;letter-spacing:.14em;text-transform:uppercase;font-weight:600;font-size:12px;color:#785334;margin-bottom:16px}
+p{max-width:64ch}header,nav{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav{margin:1em 0;gap:6px;justify-content:flex-start}
+button{cursor:pointer;border:1px solid #a3ab99;background:transparent;color:inherit;border-radius:6px;padding:9px 14px;font:inherit}
+button[aria-pressed=true]{background:#234638;color:#fff;border-color:#234638}
+button:hover{border-color:currentColor}
+figure{margin:0;min-width:0}img,video{display:block;width:100%;height:auto;border-radius:8px;aspect-ratio:16/9}
+#view{display:grid;gap:12px;grid-template-columns:1fr 1fr}#view.single{grid-template-columns:1fr}
+figcaption{font-size:.9em;color:#546653;margin-top:6px}a{color:inherit}
+aside{margin:3em 0 1em;padding-top:2em;border-top:1px solid #acb3a1}video{margin:1em auto}
+</style>
+<main>
+<small>Zend Garden &nbsp; / &nbsp; In Season &nbsp; / &nbsp; 95</small>
+<h1>At the roots</h1>
+<p>Look along Cedar Walk and Palm Walk from ground level. Choose a tree, then switch between the two Unreal captures or compare them side by side.</p>
+<nav id="trees" aria-label="Choose a view"></nav>
+<header><h2 id="name"></h2><nav id="mode" aria-label="Compare views"></nav></header>
+<div id="view"></div>
+<aside>
+<h2>Between the roots</h2>
+<p>Three short camera moves around the kapok, Moreton Bay fig and walking palm. Filmed in the planted garden at 1600 × 900.</p>
+<figure><video controls playsinline preload="none" poster="Trunk0.jpg" src="Roots.mp4"></video>
+<figcaption>9 seconds · 24 fps · Silent &nbsp; / &nbsp; <a href="Roots.mp4">Open film</a></figcaption></figure>
+</aside>
+</main>
+<script>
+const trees=['Kapok roots','Kapok branches','Moreton Bay fig','Walking palm','Giant redwood','Mango','Soft tree fern','Alexandra palm','Red lauan'];
+const modes=['Before','After','Side by side'];
+const view=document.querySelector('#view');
+let tree=0,mode=1;
+function choices(id,names,choose){
+  const nav=document.getElementById(id);
+  names.forEach((name,i)=>{
+    const b=document.createElement('button');
+    b.textContent=name;
+    b.onclick=()=>{choose(i);render()};
+    nav.append(b);
+  });
+  return current=>[...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===current));
+}
+const selectTree=choices('trees',trees,i=>tree=i);
+const selectMode=choices('mode',modes,i=>mode=i);
+function render(){
+  selectTree(tree);selectMode(mode);
+  document.querySelector('#name').textContent=trees[tree];
+  view.className=mode===2?'':'single';
+  view.innerHTML=(mode===2?[0,1]:[mode]).map(i=>{
+    const src=(i?'':'Before')+'Trunk'+tree+'.jpg';
+    return '<figure><a href="'+src+'"><img src="'+src+'" alt="'+trees[tree]+' '+modes[i]+'"></a><figcaption>'+modes[i]+' · Open full size</figcaption></figure>';
+  }).join('');
+}
+render();
+</script>
+</html>

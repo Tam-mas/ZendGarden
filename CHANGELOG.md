@@ -1,3 +1,13 @@
+### [2026-12-30 21:05] Changed
+
+**Tech** — Rebuild the trunks on 35 Unreal varieties at three ages. Wrap five existing bark colour and normal map pairs around a continuous surface. Keep the original shoot axes and save IDs, then recalculate planting clearances.
+
+**Dev** — Check trunk seams, wood and foliage boundaries, root depth and saved partial cuts. Add nine matched Unreal cameras and a short film along Palm Walk.
+
+**Plain** — Look for broad roots on the kapok, narrower forks beneath the walking palm and old leaf scars on tree ferns. Follow the grain of the bark up into the branches.
+
+**Why** — Remove the horizontal bands and straight, blunt roots that stood out at eye level on Cedar Walk and Palm Walk.
+
 ### [2026-12-30 20:25] Changed
 
 **Tech** — Adapt four USGS 3DEP elevation windows from three tiles to a continuous 360° garden backdrop. Keep the survey downloads optional and ship the generated meshes and textures.

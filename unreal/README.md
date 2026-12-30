@@ -2,6 +2,8 @@
 
 A playable starter garden with connected garden walks on 104 × 124 metres, built and tested with Unreal Engine 5.9. Grow two cosmos for Hazel, gather your first basket, then buy a chair and find somewhere peaceful to sit. Movement, planting, watering, harvesting and pruning follow the original Godot game, adapted to Unreal character collision and the new botanical models.
 
+[Compare nine trunk close-ups](Previews/Trunks/index.html) · [Watch the roots at ground level](Previews/Trunks/Roots.mp4) · [Tree construction](Docs/Arboretum.md#at-the-roots)
+
 [Compare the new mountain views](Previews/Summits/index.html) · [Watch the four panoramas](Previews/Summits/Summits.mp4) · [Terrain sources and tests](Docs/Summits.md)
 
 [Explore the final 82 beds and earlier mountain films](Previews/Arboretum/index.html) · [All 302 original catalogue plants](Docs/HomePlants.md) · [Arboretum notes and testing](Docs/Arboretum.md)

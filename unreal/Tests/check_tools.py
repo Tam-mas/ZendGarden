@@ -9,6 +9,24 @@ folder=Path(sys.argv[1])
 log=(folder/'engine.log').read_text()
 check_engine(log)
 assert not re.search('Starter FAIL|Fatal error|Ensure condition failed|Default Material will be used',log)
+if 'Trunk studies complete.' in log:
+    count=int(re.search(r'Trunk studies complete\. (\d+) screenshots, 0 failures\.',log)[1])
+    assert count in (9,225)
+    seen=set()
+    for i in range(9):
+        size,pixels=read_frame(folder/f'Trunk{i}.png',False)
+        assert size==(1600,900)
+        seen.add(sha256(pixels).digest())
+    assert len(seen)==9
+    for start in range(0,count-9,72):
+        frames=set()
+        for j in range(start,start+72):
+            size,pixels=read_frame(folder/f'BarkFilm{j:03d}.png',False)
+            assert size==(1600,900)
+            frames.add(sha256(pixels).digest())
+        assert len(frames)>=70
+    print(f'Trunk review passed with {count} frames.')
+    sys.exit()
 if 'Summit tour complete.' in log or 'Summit lookouts complete.' in log:
     stills='Summit lookouts complete.' in log
     expected='lookouts complete. 4' if stills else 'tour complete. 292'

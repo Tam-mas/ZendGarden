@@ -12,7 +12,7 @@ graph = u.MaterialEditingLibrary
 wind = editor.load_asset(target+'/GardenWind')
 catalogue = json.loads((root/'Content/Garden/botany.json').read_text())
 grove = json.loads((root/'Content/Garden/arboretum.json').read_text())
-catalogue.update({mesh:'Grove' for record in grove for mesh in record['meshes']})
+catalogue.update({mesh:'Grove'+record.get('bark','') for record in grove for mesh in record['meshes']})
 cache = root/'Saved/botany-cache.json'
 last = json.loads(cache.read_text()) if cache.exists() else {}
 built = {}
@@ -28,7 +28,7 @@ def surface(key,default=None):
         mat = u.AssetToolsHelpers.get_asset_tools().create_asset(name,target,u.Material,u.MaterialFactoryNew())
     graph.set_base_material_usage(mat,u.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES,True)
     leaf = key=='LivingLeaf'
-    flower = key in ('Silk','Grove')
+    flower = key in ('Silk','Grove','GroveTree')
     fruit = key.endswith('Skin')
     mat.set_editor_property('two_sided',leaf or flower)
     mat.set_editor_property('blend_mode',u.BlendMode.BLEND_MASKED)
@@ -138,12 +138,13 @@ float cool=saturate(abs(Dye.b)-abs(Dye.r));
 return colour*lerp(float3(1.065,1.,.91),float3(.86,1.02,1.16),cool);
 """ if foliage else """return lerp(Base,tint,.92);""")
         return code(-305,apply,dict(Base=base,Dye=dye))
-    if default:
+    if default or key=='GroveTree':
         def texture(suffix,sampler,y):
             return node('TextureSampleParameter2D',-1610,y,parameter_name=suffix,
-                        texture=editor.load_asset(target+'/'+default+suffix),sampler_type=sampler)
+                        texture=editor.load_asset(target+'/'+(default or 'MapleBark')+suffix),sampler_type=sampler)
         albedo = texture('Color',u.MaterialSamplerType.SAMPLERTYPE_COLOR,-130)
         bump = texture('Normal',u.MaterialSamplerType.SAMPLERTYPE_NORMAL,230)
+    if default:
         if leaf:
             broad = node('ScalarParameter',-1150,-1410,parameter_name='Broad',default_value=0.)
             tiles = node('ScalarParameter',-1140,-1980,parameter_name='Tiles',default_value=0.)
@@ -243,9 +244,9 @@ return transmitted*thickness*(1.-.98*Tomato*step(.75,UV.x)*step(.75,UV.y));
             output(code(420,'return Cut*step(0.,Mark.x);',dict(Mark=flag,Cut=(albedo,'A')),True),'OPACITY_MASK')
             output(bump,'NORMAL')
             output(node('Constant',-350,225,r=.78),'ROUGHNESS')
-    elif key=='Grove':
-        # UV.y > 1 marks bark and fruit. Keep veins on blades only and
-        # suppress thin features before they become subpixel noise.
+    elif key in ('Grove','GroveTree'):
+        # V 0–1 is leaf tissue, 2–3 fruit and soft stems. Bark starts
+        # above 4 and wraps continuously up the trunk, independent of UV1.
         paint=code(-120,"""
 float u=abs(UV.x-.5)*2.;
 float t=frac(UV.y);
@@ -262,9 +263,14 @@ float3 tone=lerp(tissue,blade,green);
 tone*=lerp(float3(1.1,.82,.77),float3(.95,1.,1.04),saturate(1.-u*.54+.18*blotch));
 return tone*(.64+.32*t+(relief+.062*blotch)*fade);
 """,dict(Pigment=vc,UV=uv))
+        if key=='GroveTree':
+            paint=code(-370,'return UV.y>3.5 ? Tint*Bark : Tissue;',
+                       dict(Tint=vc,Bark=albedo,Tissue=paint,UV=uv))
+            output(code(370,'return UV.y>3.5 ? normalize(float3(Bump.xy*.88,Bump.z)) : float3(0,0,1);',
+                        dict(Bump=bump,UV=uv)),'NORMAL')
         output(paint,'BASE_COLOR')
-        output(code(100,'return Colour*(UV.y<1.5?.21:.023);',dict(Colour=paint,UV=uv)),'SUBSURFACE_COLOR')
-        output(code(190,'return UV.y<1.5?.56:.69;',dict(UV=uv),True),'ROUGHNESS')
+        output(code(100,'return Colour*(UV.y<1.5?.21:(UV.y>3.5?0.:.023));',dict(Colour=paint,UV=uv)),'SUBSURFACE_COLOR')
+        output(code(190,'return UV.y<1.5?.56:(UV.y>3.5?.82:.69);',dict(UV=uv),True),'ROUGHNESS')
     elif flower:
         out = code(-140,"""
 float vein = abs(sin((UV.x-.5)*21.+1.3*sin(UV.y*3.14)));
@@ -314,13 +320,30 @@ return float3(blush,pore,spot);
 
 
 materials = {k:surface(k) for k in ['Grove','Silk','LemonSkin','AppleSkin','PearSkin']}
+# Share one tree shader across all three ages and all bark finishes.
+tree=surface('GroveTree')
+for bark in sorted({record['bark'] for record in grove if 'bark' in record}):
+    name='M_Grove'+bark
+    path=target+'/'+name
+    if editor.does_asset_exist(path):
+        instance=editor.load_asset(path)
+    else:
+        instance=u.AssetToolsHelpers.get_asset_tools().create_asset(
+            name,target,u.MaterialInstanceConstant,u.MaterialInstanceConstantFactoryNew())
+    graph.set_material_instance_parent(instance,tree)
+    for suffix in ('Color','Normal'):
+        texture=editor.load_asset(target+'/'+bark+suffix)
+        assert texture and graph.set_material_instance_texture_parameter_value(instance,suffix,texture),name
+    graph.update_material_instance(instance)
+    assert editor.save_loaded_asset(instance,False)
+    materials['Grove'+bark]=instance
 surface('LivingLeaf','HydrangeaLeaf')
 surface('LivingWood','AppleStem')
 builder = (root/'Source/ZendGarden/ZendAssets.cpp').read_bytes()+(root/'Source/ZendGarden/Shoots.h').read_bytes()
 grove_axes=(root/'Source/ZendGarden/GroveShoots.h').read_bytes()
 for key,material in catalogue.items():
     tags=root/'Authoring/Shoots'/(key+'.shoot')
-    digest = hashlib.sha256((tags.read_bytes() if tags.exists() else b'')+(art/(key+'.zmesh')).read_bytes()+material.encode()+builder+(grove_axes if material=='Grove' else b'')).hexdigest()
+    digest = hashlib.sha256((tags.read_bytes() if tags.exists() else b'')+(art/(key+'.zmesh')).read_bytes()+material.encode()+builder+(grove_axes if material.startswith('Grove') else b'')).hexdigest()
     built[key] = digest
     if last.get(key)==digest and editor.does_asset_exist(target+'/SM_'+key):
         continue

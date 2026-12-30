@@ -50,9 +50,12 @@ if '--workshop-imported' in sys.argv:
 botany=json.loads((root/'Content/Garden/botany.json').read_text())
 grove=json.loads((root/'Content/Garden/arboretum.json').read_text())
 assert len(grove)==82
+bark_maps={mesh:plant['bark'] for plant in grove if 'bark' in plant for mesh in plant['meshes']}
+assert len(bark_maps)==105
 botany.update({mesh:'Grove' for plant in grove for mesh in plant['meshes']})
 if '--botany-imported' in sys.argv:
     names=['SM_'+k for k in botany]+['M_'+m for m in set(botany.values())|{'LivingLeaf','LivingWood'}]
+    names+=['M_GroveTree']+['M_Grove'+bark for bark in set(bark_maps.values())]
     for name in names:
         assert (root/'Content/InSeason'/(name+'.uasset')).stat().st_size>0,name
     sys.exit(0)
@@ -92,6 +95,28 @@ for key,material in surfaces.items():
     if key.startswith('Grove'):
         points=np.frombuffer(raw,'<f4',n*11,8).reshape(n,11)
         assert np.isfinite(points).all() and np.allclose(np.linalg.norm(points[:,3:6],axis=1),1,atol=.001),key
+    if key in bark_maps:
+        for suffix in ['Color','Normal']:
+            assert (art/(bark_maps[key]+suffix+'.png')).is_file(),key
+        # First patch is the trunk. Its UV seam must close at every height
+        # and the texture must never restart at a ring or run onto a blade.
+        width=int(indices[0,2])
+        assert width>=25,key
+        # Each strip contains width-1 pairs of triangles. Stop at the
+        # change of grid stride instead of guessing from the next limb's Z.
+        pairs=int(np.flatnonzero(indices[::2,2]-indices[::2,0]!=width)[0])
+        assert pairs%(width-1)==0,key
+        rows=1+pairs//(width-1)
+        assert rows>=26,key
+        trunk=points[:rows*width].reshape(rows,width,11)
+        assert trunk[0,:,2].max()<0 and trunk[-1,:,2].min()>0,key
+        assert np.allclose(trunk[:,0,:6],trunk[:,-1,:6]),key
+        span=trunk[:,-1,6:8]-trunk[:,0,6:8]
+        assert np.allclose(span,[round(float(span[0,0])),0],atol=1e-5),key
+        assert np.all(np.diff(trunk[:,:,7],axis=0)>0),key
+        assert np.all(trunk[:,:,7]>4),key
+        woody=points[:,7]>3.5
+        assert np.all(woody[indices]==woody[indices[:,:1]]),key
     if key.startswith('CraftWear'):
         # A weight seam would leave stitching floating off the moving glove.
         assert material=='Canvas' and count//3<30000
@@ -107,6 +132,8 @@ for key,material in surfaces.items():
         membership=zlib.decompress(tags.read_bytes())
         assert len(membership)==n and 0<max(membership)<=28,key
         # A triangle crossing a shoot boundary would tear under a cut.
+        if key in bark_maps:
+            assert not any(membership[:rows*width]),key
         slots=np.frombuffer(membership,np.uint8)[indices]
         assert np.all(slots==slots[:,:1]),key
     total += count//3

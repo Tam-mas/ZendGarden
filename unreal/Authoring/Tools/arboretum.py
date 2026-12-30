@@ -13,6 +13,7 @@ from math import cos, sin, pi
 import numpy as np
 from joinery import root, unit, frame, X,Y,Z
 from botanical_detail import write
+import tree_bark
 
 gold=2.39996323
 data=root/'Content/Garden'
@@ -54,13 +55,18 @@ def grid(m,n):
     q=np.arange(m*n).reshape(m,n)[:-1,:-1].reshape(-1,1)
     return t[...,None],u[...,None],(q+[0,1,n,n,1,n+1]).reshape(-1,3)
 
-def patch(p,c,wood=False):
+def patch(p,c,wood=False,uv=None):
     global count
     m,n=p.shape[:2]
     t,u,f=grid(m,n)
     # Interpolate the darker base, midvein and outer rim independently.
-    uv=np.broadcast_arrays(u*.5+.5,t+int(wood)*2)
-    vertices.append(np.concatenate([p,*uv,np.broadcast_to(c,p.shape)],-1).reshape(-1,8))
+    if uv is None:
+        uv=np.concatenate([u*.5+.5,t+int(wood)*2],-1)
+    else:
+        # Split the wrap for UV interpolation but smooth the seam normals.
+        seams.append(count+np.arange(m)*n)
+        p[:,-1]=p[:,0]
+    vertices.append(np.concatenate([p,uv,np.broadcast_to(c,p.shape)],-1).reshape(-1,8))
     indices.append(f+count)
     tags.append(np.full(m*n,slot,np.uint8))
     count+=m*n
@@ -107,29 +113,22 @@ def bloom(o,r,c,n=5,d=Z,cup=.26,slender=.42):
 def stem(a,b):
     rod(a,b,max(.0014,H*.004),leaf)
 
-def trunk(height,r,colour,lean):
-    path=lambda t:height*t*Z+lean*t**1.5
-    for j in range(9):
-        t=j/9
-        radius=lambda q:r*(1-.63*q+.42*np.exp(-q*29))
-        rod(path(t),path(t+1/9),radius(t),colour,radius(t+1/9)/radius(t),10)
-    return path
+def wood(p,colour,uv):
+    patch(p,colour,uv=uv)
+
+def trunk(height,r,lean):
+    wood(*tree_bark.bole(height,r,lean,code,kind,stage))
+    return lambda t:height*t*Z+lean*t**1.5
 
 def fronds():
     banana=kind=='banana'
     fern=kind=='fern'
-    colour=tint('675036' if fern else '928068' if not banana else '93a14a')
     h=H*(.64 if fern else .745 if not banana else .58)
     r=H*(.043 if fern or banana else .021)
-    lean=radial(code)*h*.068
-    path=trunk(h,r,colour,lean)
-    for j in range(8 if stage==0 else 23):
-        f=.07+.9*j/(8 if stage==0 else 23)
-        v=path(f)
-        rod(v,v+.007*H*Z,r*(1.08-.63*f),colour*.62,.96,10)
+    path=trunk(h,r,radial(code)*h*.068)
     o=path(1)
     if code==268:
-        for j in range(7):rod(path(.19),radial(j*.9)*H*.084,H*.012,colour,.61)
+        for root in tree_bark.stilts(path,H,bark,stage):wood(*root)
     if kind in ('papaya','banana') and stage:
         for j in range(9):
             fruit(path(.83+j*.012)+radial(j*gold)*H*.037,H*.018,tint('a7b539'),Z,1.7,n=9)
@@ -181,7 +180,7 @@ def bamboo():
                       H*.0067,leaf*rand(.67,1.24),.23,rows=4)
 
 def conifer():
-    path=trunk(H,.024*H,tint('755443'),radial(code)*.026*H)
+    path=trunk(H,.024*H,radial(code)*.026*H)
     for j in range((7,12,18)[stage]):
         f=.17+.795*j/18 if stage==2 else .17+.79*j/(7,12)[stage]
         d=radial(gold*j)
@@ -191,10 +190,12 @@ def conifer():
         for k in range(4):
             e=radial(gold*j+pi*.5*k)
             b=a+l*(e+Z*rand(-.24,.26))
-            rod(a,b,l*.035,bark,.075)
+            t=np.linspace(0,1,6)[:,None]
+            points=a+t*(b-a)-Z*l*.21*t*(1-t)
+            wood(*tree_bark.limb(points,l*.035*(1-.925*t[:,0]),bark,7,gold*j+k))
             for m in range((6,11,18)[stage]):
                 t=m/(6,11,18)[stage]
-                start=a+(b-a)*t
+                start=a+(b-a)*t-Z*l*.21*t*(1-t)
                 side=radial(gold*j+pi*.5*k+(-1)**m*1.21)
                 size=l*(.34-.24*t)
                 for i in (-1,0,1):
@@ -210,9 +211,7 @@ def orchard():
     # adjusting the span, height and apical dominance to the new tree.
     lines=forks(parent)
     top=lines[:,:,2].max()
-    path=trunk(H*.92,.027*H,bark,radial(code)*H*.052)
-    if code in (269,270,277):
-        for j in range(9):rod(path(.18),radial(j*gold)*H*.089,H*.023,bark,.53,8)
+    path=trunk(H*.92,.027*H,radial(code)*H*.052)
     for j,(base,tip) in enumerate(lines[:(7,13,23)[stage]]):
         a=path(.13+.74*base[2]/top)
         d=unit((tip-base)*[1,1,0])
@@ -221,13 +220,16 @@ def orchard():
         b=a+d*l+Z*H*(.86*(tip[2]-base[2])/top+.045)
         mid=a+(b-a)*.48+Z*l*.11
         shoot(a,b)
-        rod(a,mid,H*.012,bark,.56,8)
-        rod(mid,b,H*.0067,bark,.24)
+        r=H*(.013-.007*base[2]/top)
+        points,branch=tree_bark.bough(a,mid,b,r,bark,stage,j*gold+code)
+        wood(*branch)
         for k in range((4,7,11)[stage]):
-            v=mid+(b-mid)*(k%6)/5
+            pos=(.5+.1*(k%6))*(len(points)-1)
+            i=min(int(pos),len(points)-2)
+            v=points[i]+(points[i+1]-points[i])*(pos-i)
             u=unit(radial(k*gold+j)+d*.18+Z*rand(-.36,1.41))
             w=v+u*H*rand(.058,.121)
-            rod(v,w,H*.002,bark,.24,4)
+            wood(*tree_bark.limb(np.array([v,w]),H*np.array([.0018,.00048]),bark,5,k+j))
             for q in range((6,10,16)[stage]):
                 t=q/(6,10,16)[stage]
                 e=unit(radial(q*gold+j+k)+u*.5+Z*rand(-.72,.65))
@@ -373,7 +375,7 @@ def herb():
                 bloom(v,r,c,8 if kind in ('climber','nigella') else 5,d*.58+Z,.24,.51)
 
 def export():
-    global code,kind,H,stage,vertices,indices,tags,count,slot,axes,leaf,bark,accent,rand,parent
+    global seams,code,kind,H,stage,vertices,indices,tags,count,slot,axes,leaf,bark,accent,rand,parent
     offsets=[0]
     lines=[]
     forms=[]
@@ -389,13 +391,16 @@ def export():
         spread=np.zeros(4)
         for stage,scale in enumerate((.56,.868,1.)):
             vertices,indices,tags,axes=[],[],[],[]
+            seams=[]
             count=slot=0
             rand=np.random.default_rng(12421+code).uniform
             leaf=tint(('5b893b','497549','71943b','538457','809955','749759')[code%6])
             if kind=='conifer':leaf=tint('376448' if code%2 else '396354')
             if code==261:leaf=tint('779d79')
             if build==dry:leaf=tint(('87a886','64a475','6e956c','92b896')[code%4])
-            bark=tint(('725440','694638','816955')[code%3])
+            if build in (orchard,conifer,fronds):
+                record['bark'],pigment=tree_bark.palette(code,kind)
+                bark=np.array(pigment)
             accent=tint(rows[code][2])
             build()
             v=np.concatenate(vertices)
@@ -407,6 +412,10 @@ def export():
             face=np.cross(b-a,c-a)
             ns=np.zeros_like(p)
             for idx in f.T:np.add.at(ns,idx,face)
+            if seams:
+                left=np.concatenate(seams)
+                right=np.concatenate([q+q[1]-q[0]-1 for q in seams])
+                ns[left]=ns[right]=ns[left]+ns[right]
             ns[np.linalg.norm(ns,axis=1)<1e-13]=Z
             key=name+('Young','Developing','')[stage]+'Leaf'
             write(key,np.column_stack([p,unit(ns),v[:,3:5],v[:,5:].clip(0,1)]),f)

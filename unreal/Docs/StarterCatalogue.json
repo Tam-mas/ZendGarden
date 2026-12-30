@@ -4082,8 +4082,8 @@
   {
     "id": "Grove78",
     "spread_cm": [
-      36,
-      105,
+      41,
+      108,
       225,
       225
     ],
@@ -4093,14 +4093,14 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 10.503517,
+    "height": 10.5,
     "mapping": "conifer from curved surfaces"
   },
   {
     "id": "Grove79",
     "spread_cm": [
-      30,
-      119,
+      35,
+      122,
       186,
       186
     ],
@@ -4110,7 +4110,7 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 8.702884,
+    "height": 8.7,
     "mapping": "conifer from curved surfaces"
   },
   {
@@ -4133,7 +4133,7 @@
   {
     "id": "Grove82",
     "spread_cm": [
-      17,
+      19,
       69,
       205,
       194
@@ -4144,7 +4144,7 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 6,
-    "height": 3.948037,
+    "height": 3.963058,
     "mapping": "fig from Lemon"
   },
   {
@@ -4439,10 +4439,10 @@
   {
     "id": "Grove218",
     "spread_cm": [
-      19,
+      22,
       43,
       190,
-      129
+      128
     ],
     "godot_id": 218,
     "godot_name": "Mango",
@@ -4507,8 +4507,8 @@
   {
     "id": "Grove222",
     "spread_cm": [
-      14,
-      40,
+      16,
+      39,
       120,
       114
     ],
@@ -4518,14 +4518,14 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 3.376809,
+    "height": 3.392334,
     "mapping": "guava from Lemon"
   },
   {
     "id": "Grove223",
     "spread_cm": [
-      18,
-      28,
+      20,
+      27,
       125,
       82
     ],
@@ -4541,10 +4541,10 @@
   {
     "id": "Grove224",
     "spread_cm": [
-      19,
-      36,
+      23,
+      35,
       150,
-      107
+      106
     ],
     "godot_id": 224,
     "godot_name": "Longan",
@@ -4552,13 +4552,13 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 4.523051,
+    "height": 4.544595,
     "mapping": "longan from Magnolia"
   },
   {
     "id": "Grove225",
     "spread_cm": [
-      23,
+      25,
       55,
       268,
       166
@@ -4575,10 +4575,10 @@
   {
     "id": "Grove226",
     "spread_cm": [
-      15,
-      61,
+      17,
+      60,
       202,
-      184
+      181
     ],
     "godot_id": 226,
     "godot_name": "Starfruit",
@@ -4586,16 +4586,16 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 3.618645,
+    "height": 3.639917,
     "mapping": "starfruit from Pear"
   },
   {
     "id": "Grove229",
     "spread_cm": [
-      16,
+      18,
       36,
       124,
-      109
+      107
     ],
     "godot_id": 229,
     "godot_name": "Loquat",
@@ -4609,7 +4609,7 @@
   {
     "id": "Grove230",
     "spread_cm": [
-      15,
+      17,
       34,
       110,
       101
@@ -4626,8 +4626,8 @@
   {
     "id": "Grove231",
     "spread_cm": [
-      11,
-      41,
+      13,
+      40,
       110,
       110
     ],
@@ -4643,9 +4643,9 @@
   {
     "id": "Grove232",
     "spread_cm": [
-      20,
+      23,
       67,
-      257,
+      256,
       200
     ],
     "godot_id": 232,
@@ -4654,16 +4654,16 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 4.901954,
+    "height": 4.945303,
     "mapping": "breadfruit from Lemon"
   },
   {
     "id": "Grove237",
     "spread_cm": [
-      14,
+      16,
       44,
       126,
-      123
+      122
     ],
     "godot_id": 237,
     "godot_name": "Custard apple",
@@ -4671,7 +4671,7 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 3.352477,
+    "height": 3.362022,
     "mapping": "custard from Lemon"
   },
   {
@@ -4830,7 +4830,7 @@
   {
     "id": "Grove261",
     "spread_cm": [
-      22,
+      23,
       88,
       178,
       178
@@ -4847,7 +4847,7 @@
   {
     "id": "Grove262",
     "spread_cm": [
-      29,
+      30,
       99,
       248,
       239
@@ -4949,8 +4949,8 @@
   {
     "id": "Grove268",
     "spread_cm": [
-      54,
-      54,
+      56,
+      56,
       249,
       149
     ],
@@ -4966,10 +4966,10 @@
   {
     "id": "Grove269",
     "spread_cm": [
-      77,
-      77,
+      75,
+      75,
       339,
-      165
+      163
     ],
     "godot_id": 269,
     "godot_name": "Moreton Bay fig",
@@ -4977,16 +4977,16 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 7.272045,
+    "height": 7.304663,
     "mapping": "fig from Magnolia"
   },
   {
     "id": "Grove270",
     "spread_cm": [
-      83,
-      83,
-      432,
-      179
+      82,
+      82,
+      431,
+      177
     ],
     "godot_id": 270,
     "godot_name": "Kapok tree",
@@ -4994,14 +4994,14 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 7.870402,
+    "height": 7.898416,
     "mapping": "kapok from Apple"
   },
   {
     "id": "Grove271",
     "spread_cm": [
-      29,
-      98,
+      34,
+      99,
       182,
       182
     ],
@@ -5011,14 +5011,14 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 8.502805,
+    "height": 8.5,
     "mapping": "conifer from curved surfaces"
   },
   {
     "id": "Grove272",
     "spread_cm": [
-      29,
-      161,
+      31,
+      167,
       214,
       214
     ],
@@ -5028,16 +5028,16 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 7.802618,
+    "height": 7.8,
     "mapping": "conifer from curved surfaces"
   },
   {
     "id": "Grove274",
     "spread_cm": [
-      23,
+      26,
       37,
-      172,
-      111
+      171,
+      110
     ],
     "godot_id": 274,
     "godot_name": "Black bean tree",
@@ -5045,13 +5045,13 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 5.536552,
+    "height": 5.539068,
     "mapping": "bean from Magnolia"
   },
   {
     "id": "Grove275",
     "spread_cm": [
-      26,
+      30,
       45,
       271,
       134
@@ -5068,7 +5068,7 @@
   {
     "id": "Grove276",
     "spread_cm": [
-      24,
+      26,
       55,
       306,
       164
@@ -5079,16 +5079,16 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 5.955641,
+    "height": 5.975956,
     "mapping": "candlenut from Pear"
   },
   {
     "id": "Grove277",
     "spread_cm": [
-      75,
-      75,
+      63,
+      63,
       356,
-      184
+      182
     ],
     "godot_id": 277,
     "godot_name": "Red lauan",
@@ -5096,7 +5096,7 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 7.085983,
+    "height": 7.123978,
     "mapping": "lauan from Lemon"
   },
   {

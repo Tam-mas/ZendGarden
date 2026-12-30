@@ -72,12 +72,47 @@ void AStarterCharacter::TestTick(float Delta) {
                     TestStep,ReviewTimes.Num(),Sum/ReviewTimes.Num(),ReviewTimes[89],ReviewTimes[170]);
             }
         }
-        const bool Fast=(TestPendingShot.Contains(TEXT("/Summit"))||TestPendingShot.Contains(TEXT("/Study"))||TestPendingShot.Contains(TEXT("/Walk"))||TestPendingShot.Contains(TEXT("/Stream"))||TestPendingShot.Contains(TEXT("/Harvest"))||TestPendingShot.Contains(TEXT("/Terrace"))||TestPendingShot.Contains(TEXT("/Branch"))||TestPendingShot.Contains(TEXT("/Gear"))||TestPendingShot.Contains(TEXT("/Snip")))&&TestStep>1;
+        const bool Fast=(TestPendingShot.Contains(TEXT("/BarkFilm"))||TestPendingShot.Contains(TEXT("/Summit"))||TestPendingShot.Contains(TEXT("/Study"))||TestPendingShot.Contains(TEXT("/Walk"))||TestPendingShot.Contains(TEXT("/Stream"))||TestPendingShot.Contains(TEXT("/Harvest"))||TestPendingShot.Contains(TEXT("/Terrace"))||TestPendingShot.Contains(TEXT("/Branch"))||TestPendingShot.Contains(TEXT("/Gear"))||TestPendingShot.Contains(TEXT("/Snip")))&&TestStep>1;
         if(TestTime<(Fast?.035f:TestPendingShot.Contains(TEXT("/Hands"))&&!TestPendingShot.EndsWith(TEXT("Hands000.png"))?.054f:TestPendingShot.Contains(TEXT("/Shop"))?.61f:TestPendingShot.Contains(TEXT("WindFrame"))?.09f:TestPendingShot.Contains(TEXT("WrenFlight"))?.20f:TestPendingShot.Contains(TEXT("HomeBed"))?.36f:TestPendingShot.Contains(TEXT("Sweep"))?.18f:2.f))return;
         if(!TestTicks){FScreenshotRequest::RequestScreenshot(TestPendingShot,true,false);TestTicks=1;return;}
         if(IFileManager::Get().FileSize(*TestPendingShot)>1000){++TestScreens;TestPendingShot.Empty();TestTime=0;return;}
         if(TestTime>15){Check(false,TEXT("Screenshot written"));TestPendingShot.Empty();TestTime=0;}
         return;
+    }
+    if(FParse::Param(FCommandLine::Get(),TEXT("ZendTrunks"))){
+        // Offset from the mature specimen in each planted bed, in centimetres.
+        struct View { int Kind; double Distance,EyeZ,TargetZ,Angle; };
+        constexpr View Views[]={
+            {293,248,128,79,.67},{293,156,178,220,.29},{292,218,86,63,-.23},
+            {291,184,101,55,.33},{240,192,131,65,.45},{261,120,134,125,.19},
+            {281,105,68,50,.21},{287,129,171,155,.56},{299,218,99,67,.14}
+        };
+        constexpr int Stills=UE_ARRAY_COUNT(Views),Frames=72;
+        constexpr int Cuts[]={0,2,3};
+        const bool Movie=FParse::Param(FCommandLine::Get(),TEXT("ZendBarkFilm"));
+        const int Frame=TestStep++;
+        if(!Frame){Garden.New();Quiet=true;Menu=false;Sync();}
+        if(Frame>=Stills+(Movie?Frames*int(UE_ARRAY_COUNT(Cuts)):0)){
+            Check(TestScreens==Frame,TEXT("All trunk studies saved"));
+            UE_LOG(LogTemp,Display,TEXT("Trunk studies complete. %d screenshots, %d failures."),TestScreens,TestFailures);
+            FPlatformMisc::RequestExit(false);return;
+        }
+        const bool Still=Frame<Stills;
+        const auto& V=Views[Still?Frame:Cuts[(Frame-Stills)/Frames]];
+        const double T=Still?.5:double((Frame-Stills)%Frames)/(Frames-1);
+        const double Angle=V.Angle+.84*(T-.5);
+        Environment->WindOverride=5.f+T*3;
+        for(const auto& P:Garden.Current.Plants)if(P.Kind==V.Kind&&Fraction(P)>=.99f){
+            const FVector Base(P.X,P.Y,PlantZ(P));
+            const FVector At=Base+FVector(V.Distance*FMath::Sin(Angle),-FaceSide(V.Kind)*V.Distance*FMath::Cos(Angle),V.EyeZ);
+            const FVector Focus=Base+FVector(0,0,V.TargetZ);
+            Eye->SetFieldOfView(68);
+            const FString Name=Still?FString::Printf(TEXT("Trunk%d"),Frame):FString::Printf(TEXT("BarkFilm%03d"),Frame-Stills);
+            TestShot(*Name,At,Focus);
+            Eye->SetWorldRotation((Focus-At).Rotation());
+            return;
+        }
+        Check(false,TEXT("Missing mature tree"));return;
     }
     if(FParse::Param(FCommandLine::Get(),TEXT("ZendSummits"))){
         if(!TestStep){Garden.New();Sync();}
