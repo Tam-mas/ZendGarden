@@ -30,7 +30,14 @@ const FSlateBrush* SStarterInterface::Brush(const FString& Key,bool Box) {
     B->DrawAs=Box?ESlateBrushDrawType::Box:ESlateBrushDrawType::Image;B->Margin=FMargin(Key==TEXT("UI_button")?.03125f:.125f);Brushes.Add(Key,B);return &B.Get();
 }
 TSharedRef<SWidget> SStarterInterface::Text(const FString& T,int Size,bool Dark){return SNew(STextBlock).Text(FText::FromString(T)).Font(Font(Size)).ColorAndOpacity(Dark?FLinearColor(.031,.067,.049):Cream).AutoWrapText(true);}
-TSharedRef<SWidget> SStarterInterface::Photo(const FString& Key,float W,float H){return SNew(SBox).WidthOverride(W).HeightOverride(H)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit)[SNew(SImage).Image(Brush(Key))]];}
+TSharedRef<SWidget> SStarterInterface::Photo(const FString& Key,float W,float H){
+    // Newly streamed textures can still report a square placeholder size.
+    // The workshop contact sheets are always 16:9, so fit those explicitly.
+    if(Key.StartsWith(TEXT("Shop")))
+        return SNew(SBox).WidthOverride(W).HeightOverride(H)[SNew(SImage).Image(Brush(Key))];
+    return SNew(SBox).WidthOverride(W).HeightOverride(H)
+        [SNew(SScaleBox).Stretch(EStretch::ScaleToFit)[SNew(SImage).Image(Brush(Key))]];
+}
 FReply SStarterInterface::Act(FString A){
     if(A.StartsWith(TEXT("route"))){
         const int I=FCString::Atoi(*A.Mid(5));
@@ -184,7 +191,27 @@ void SStarterInterface::Rebuild(){
             Add(Text(FString::Printf(TEXT("Bed %03d    /    %s"),I+1,UTF8_TO_TCHAR(District(B.X,B.Y))),15));
             Add(Button(Destination==I?TEXT("Stop directions"):TEXT("Guide me to this bed"),FString::Printf(TEXT("route%d"),I)));}
         Add(Text(FString::Printf(TEXT("%s\n%s · %d growing mornings\nMature height %.0f cm · %d bed spaces\n\nWater before each morning for faster growth. Pruning relieves stress; gathering lets plants regrow.\n\nWildlife: %s"),UTF8_TO_TCHAR(Zend::PlantCategories[K]),Sites[R.Condition],R.Days,R.Height*100,1<<R.Layer,UTF8_TO_TCHAR(Zend::PlantWildlife[K]))));Add(Button(TEXT("Plant this seed"),FString::Printf(TEXT("seed%d"),K)));return;}
-    if(P->MenuPage==1){Add(Text(TEXT("Decor & lighting"),20));const TCHAR* Keys[]={TEXT("pot"),TEXT("bench"),TEXT("bath"),TEXT("stone"),TEXT("bench"),TEXT("lantern"),TEXT("hive"),TEXT("bird_feeder"),TEXT("rain_barrel"),TEXT("compost_bays"),TEXT("insect_hotel"),TEXT("mulch_bin"),TEXT("trellis_screen"),TEXT("worm_farm"),TEXT("fountain"),TEXT("pond")};auto Grid=SNew(SUniformGridPanel).SlotPadding(4);for(int I=0;I<ObjectCount;++I)Grid->AddSlot(I%2,I/2)[SNew(SVerticalBox)+SVerticalBox::Slot().AutoHeight().Padding(0,0,0,3)[SNew(SBorder).BorderImage(&Paper).Padding(6).HAlign(HAlign_Center)[Photo(FString(TEXT("UI_"))+Keys[I],140,95)]]+SVerticalBox::Slot().AutoHeight()[Button(FString::Printf(TEXT("%s\n%d petals"),UTF8_TO_TCHAR(Objects[I].Name),Objects[I].Price),FString::Printf(TEXT("buy%d"),I))]];Add(Grid);Add(Text(TEXT("Tool upgrades"),20));for(int I=0;I<5;++I)Add(Button(FString::Printf(TEXT("%s · %d/2 · %d petals"),UTF8_TO_TCHAR(UpgradeNames[I]),S.Upgrades[I],45+45*S.Upgrades[I]),FString::Printf(TEXT("upgrade%d"),I)));Add(Text(TEXT("First upgrade: day 3. Second: day 18.\nObjects cost petals when placed. Packing refunds their price.")));}
+    if(P->MenuPage==1){
+        Add(Text(TEXT("Decor & lighting"),20));
+        Add(Text(TEXT("Use the terracotta pot for live planting. Other planted displays are decorative."),14));
+        auto Grid=SNew(SUniformGridPanel).SlotPadding(4);
+        for(int I=0;I<ObjectCount;++I){
+            const auto& Item=Objects[I];
+            Grid->AddSlot(I%2,I/2)[SNew(SVerticalBox)
+                +SVerticalBox::Slot().AutoHeight().Padding(0,0,0,3)
+                [SNew(SBorder).BorderImage(&Paper).Padding(5).HAlign(HAlign_Center)
+                    [Photo(FString::Printf(TEXT("Shop%02d"),I),192,108)]]
+                +SVerticalBox::Slot().AutoHeight()
+                [Button(FString::Printf(TEXT("%s\n%d petals"),UTF8_TO_TCHAR(Item.Name),Item.Price),
+                        FString::Printf(TEXT("buy%d"),I))]];
+        }
+        Add(Grid);
+        Add(Text(TEXT("Tool upgrades"),20));
+        for(int I=0;I<5;++I)
+            Add(Button(FString::Printf(TEXT("%s · %d/2 · %d petals"),UTF8_TO_TCHAR(UpgradeNames[I]),S.Upgrades[I],
+                45+45*S.Upgrades[I]),FString::Printf(TEXT("upgrade%d"),I)));
+        Add(Text(TEXT("First upgrade: day 3. Second: day 18.\nObjects cost petals when placed. Packing refunds their price.")));
+    }
     else if(P->MenuPage==2){Add(Text(TEXT("Hazel's request"),20));Add(Photo(FString::Printf(TEXT("UI_Plant%d"),G.OrderKind()),300,120));Add(Text(FString::Printf(TEXT("%d %s · %d petals reward"),G.OrderCount(),*Title(G.OrderKind()),G.OrderReward())));Add(Button(TEXT("Deliver basket"),TEXT("deliver")));Add(Text(TEXT("Your basket"),20));bool Any=false;for(int K=0;K<Zend::PlantCount;++K)if(S.Basket[K]){Any=true;Add(Button(FString::Printf(TEXT("%s × %d\nSell spare +%d"),*Title(K),S.Basket[K],G.SaleValue(K)),FString::Printf(TEXT("sell%d"),K)));}if(!Any)Add(Text(TEXT("Gather mature plants with 5. Items for the current request are reserved when selling spares.")));}
     else if(P->MenuPage==3){Add(Text(TEXT("A first visit"),22));Add(Text(TEXT("Plant two cosmos in the sunny bed. Water, advance mornings, gather and deliver to Hazel.\n\nFollow the gravel walks to all 125 beds. Sunrise Terrace has flowers, grasses and cacti. The Beginning has shrubs, orchard trees and natives. Find fungi and ferns in Fern Hollow, and vegetables beside the pond in Willow Water. Seed details give each bed number.\n\nWASD / arrows: move\nMouse: look · Shift: sprint\nSpace: jump, then double jump\nCtrl: kneel · B: sit near a seat\n\n1–9 selects a tool. Click or hold to use it.\n[ / ] chooses seeds or pruning width. L changes target layer.\n\n6 moves a plant or object. Q / E rotates an object. Right mouse cancels.\n7 removes plants or packs objects. Stored potted plants remain alive.\n8 rakes paths. 9 shapes the earth practice patch; R lowers or raises.\nZ undoes your last action.\n\nG: next morning · T: torch\nF: prune an aimed maple bough\nH: hide interface · Tab: close menu\n\nThree cuts clear plants outside beds. Bed plants remain and recover. Wild plants can be gathered once per day.")));}
     else if(P->MenuPage==4){Add(Text(TEXT("Garden settings"),22));

@@ -1,4 +1,5 @@
 #include "StarterCharacter.h"
+#include "Furniture.h"
 #include "StarterFile.h"
 #include "StarterInterface.h"
 #include "GardenMode.h"
@@ -37,11 +38,136 @@ void AStarterCharacter::TestTick(float Delta) {
 #if WITH_EDITOR
         if(GShaderCompilingManager && GShaderCompilingManager->IsCompiling()){TestTime=0;return;}
 #endif
-        if(TestTime<(TestPendingShot.Contains(TEXT("WindFrame"))?.09f:TestPendingShot.Contains(TEXT("WrenFlight"))?.20f:TestPendingShot.Contains(TEXT("HomeBed"))?.36f:TestPendingShot.Contains(TEXT("Sweep"))?.18f:2.f))return;
+        if(TestTime<(TestPendingShot.Contains(TEXT("/Shop"))?.61f:TestPendingShot.Contains(TEXT("WindFrame"))?.09f:TestPendingShot.Contains(TEXT("WrenFlight"))?.20f:TestPendingShot.Contains(TEXT("HomeBed"))?.36f:TestPendingShot.Contains(TEXT("Sweep"))?.18f:2.f))return;
         if(!TestTicks){FScreenshotRequest::RequestScreenshot(TestPendingShot,true,false);TestTicks=1;return;}
         if(IFileManager::Get().FileSize(*TestPendingShot)>1000){++TestScreens;TestPendingShot.Empty();TestTime=0;return;}
         if(TestTime>15){Check(false,TEXT("Screenshot written"));TestPendingShot.Empty();TestTime=0;}
         return;
+    }
+    if(FParse::Param(FCommandLine::Get(),TEXT("ZendDetailCheck"))){
+        // A second lens inside the garden. These transforms are confined to
+        // the disposable photo session and never added to the player's save.
+        if(!TestStep&&TestTime<2)return;
+        Quiet=true;Menu=false;Environment->WindOverride=0;
+        auto Shot=[&](const TCHAR* Name,FVector From,FVector Focus,float Fov=41){
+            Eye->SetFieldOfView(Fov);
+            auto& Lens=Eye->PostProcessSettings;
+            Lens.bOverride_DepthOfFieldFocalDistance=true;
+            Lens.DepthOfFieldFocalDistance=FVector::Distance(From,Focus);
+            Lens.bOverride_DepthOfFieldFstop=true;
+            Lens.DepthOfFieldFstop=FMath::Clamp(690./Lens.DepthOfFieldFocalDistance,2.2,12.);
+            TestShot(Name,From,Focus);Next();
+        };
+        if(!TestStep){
+            Garden.New();Sync();
+            Shot(TEXT("Shore"),FVector(3130,30,75),FVector(3249,-46,18));return;
+        }
+        if(TestStep==1){Shot(TEXT("Basin"),FVector(-101,4071,151),FVector(0,4170,93),46);return;}
+        if(TestStep==2){Shot(TEXT("Jets"),FVector(-4970,142,132),FVector(-4850,0,69),45);return;}
+        if(TestStep==3){Shot(TEXT("Reeds"),FVector(-4953,827,125),FVector(-4850,800,109),44);return;}
+        if(TestStep==4){Shot(TEXT("ChairArm"),FVector(616,4123,79),FVector(530,4170,68),49);return;}
+        if(TestStep==5){Shot(TEXT("ToolShelf"),FVector(-876,-636,127),FVector(-760,-610,98),53);return;}
+        if(TestStep==6){Shot(TEXT("Spigot"),FVector(4761,-701,49),FVector(4812,-750,32),47);return;}
+        if(TestStep==7){
+            Garden.Current.Dusk=true;Sync();
+            Shot(TEXT("Evening"),FVector(2310,-244,127),FVector(2610,-116,66),52);return;
+        }
+        if(TestStep==8){Shot(TEXT("Glow"),FVector(2604,-253,93),FVector(2670,-195,72));return;}
+        if(TestStep==9){Shot(TEXT("StillWater"),FVector(3060,122,98),FVector(3362,12,31),58);return;}
+        UE_LOG(LogTemp,Display,TEXT("Detail review complete. %d screenshots, %d failures."),TestScreens,TestFailures);
+        FPlatformMisc::RequestExit(false);return;
+    }
+    if(FParse::Param(FCommandLine::Get(),TEXT("ZendFurnitureCheck"))){
+        if(!TestStep&&TestTime<2)return;
+        Quiet=true;Menu=false;Environment->WindOverride=0;
+        const FVector Lawn(4890,2800,0);
+        if(TestStep<ObjectCount){
+            if(!TestStep){Garden.New(false);Garden.Current.Coins=500;}
+            else Check(Garden.Pack(Garden.Current.Props.back().UID)&&Garden.Current.Coins==500,TEXT("Full catalogue refund"));
+            const auto& Spec=Objects[TestStep];
+            const auto Pieces=GardenParts(UTF8_TO_TCHAR(Spec.Mesh));
+            BuildKind=TestStep;BuildYaw=45;Reach=true;Target=Lawn;Quiet=false;ShowCursor();Quiet=true;
+            Check(Previews.Num()==Pieces.Num(),TEXT("Complete preview assembly"));
+            Cancel();
+            const bool Bought=Garden.Buy(TestStep,Lawn.X,Lawn.Y,0);
+            Check(Bought,TEXT("Purchase on open lawn"));
+            if(!Bought){FPlatformMisc::RequestExit(false);return;}
+            Sync();
+            const FString Mesh=UTF8_TO_TCHAR(Spec.Mesh);
+            if(Mesh==TEXT("KitArbor")||Mesh==TEXT("Pergola")||Mesh==TEXT("KitGazebo")||
+               Mesh==TEXT("KitArchedBridge")||Mesh==TEXT("KitShadeCanopy")){
+                const bool Bridge=Mesh==TEXT("KitArchedBridge");
+                const FVector Offset=Bridge?FVector(0,230,0):FVector(230,0,0);
+                const FVector At=Lawn+FVector(0,0,105);
+                Check(!GetWorld()->LineTraceTestByChannel(At-Offset,At+Offset,ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)),
+                    TEXT("Central passage through open furniture is unobstructed"));
+            }
+            for(const auto& Key:Pieces){
+                auto* Part=GetBatch(TEXT("Prop:")+Key);
+                FTransform T;
+                Check(Part&&Part->GetInstanceTransform(Part->GetInstanceCount()-1,T)&&T.GetLocation().Equals(Lawn,1),
+                      TEXT("Every placed part shares the purchased anchor"));
+            }
+            const double H=Spec.Height,D=Spec.X*2,W=Spec.Y*2;
+            const bool Low=H<W*.46;
+            const double Pitch=Low?.535:H>W*1.5?.135:.315;
+            const double Yaw=TestStep==19?.14:.377;
+            const double Distance=FMath::Max(W*.93+D*.36,(H+Pitch*(D+W*.28))*1.72)*1.567;
+            Eye->SetFieldOfView(46);
+            auto& Lens=Eye->PostProcessSettings;
+            Lens.bOverride_DepthOfFieldFocalDistance=true;
+            Lens.DepthOfFieldFocalDistance=Distance-.18*D;
+            Lens.bOverride_DepthOfFieldFstop=true;
+            Lens.DepthOfFieldFstop=FMath::Clamp(690./Distance,1.8,11.);
+            const FVector Focus=Lawn+FVector(0,0,H*.488);
+            const FVector Offset(-cos(Yaw)*cos(Pitch),sin(Yaw)*cos(Pitch),sin(Pitch));
+            TestShot(*FString::Printf(TEXT("Shop%02d"),TestStep),Focus+Offset*Distance,Focus);Next();return;
+        }
+        const int I=TestStep-ObjectCount;
+        if(!I){
+            Check(Garden.Pack(Garden.Current.Props.back().UID)&&Garden.Current.Coins==500,TEXT("Last refund"));
+            Eye->PostProcessSettings.bOverride_DepthOfFieldFocalDistance=false;
+            Garden.New();Sync();
+            TestShot(TEXT("Workbench"),FVector(4540,721,252),FVector(4850,650,79));Next();return;
+        }
+        if(I>=1&&I<=3){
+            const FVector Focus(4850,650+(I-2)*78,95);
+            TestShot(*FString::Printf(TEXT("Tools%d"),I),Focus+FVector(-62,5,139),Focus);Next();return;
+        }
+        if(I==4){TestShot(TEXT("Shallows"),FVector(3180,-110,79),FVector(3360,-38,14));Next();return;}
+        if(I==5){TestShot(TEXT("Valley"),FVector(4530,1500,168),FVector(7950,350,968));Next();return;}
+        if(I==6){Eye->SetFieldOfView(65);TestShot(TEXT("Hills"),FVector(-850,-1420,1870),FVector(10950,4200,3160));Next();return;}
+        if(I==7){
+            Eye->SetFieldOfView(42);
+            for(const auto& Key:GardenParts(TEXT("StoneTrough")))Add(Key,FTransform(Lawn));
+            TestShot(TEXT("StoneTrough"),Lawn+FVector(-207,81,113),Lawn+FVector(0,0,41));Next();return;
+        }
+        if(I==8){
+            TestShot(TEXT("RockBank"),FVector(3490,186,83),FVector(3400,35,13));Next();return;
+        }
+        // Local mature organ coordinates from organ_detail.py. Use the actual
+        // mesh instance to include garden fit, heading and growth transforms.
+        struct Study{const TCHAR* Key; FVector Focus; float Distance;};
+        const Study Studies[]={
+            {TEXT("Hydrangea"),FVector(-73.482,46.416,143.460),132},
+            {TEXT("Lilac"),FVector(-78.749,35.670,180.413),132},
+            {TEXT("Snowball"),FVector(-87.564,-4.607,195.896),132},
+            {TEXT("Spirea"),FVector(-66.803,23.847,54.914),132},
+            {TEXT("Lemon"),FVector(-137.225,25.434,316.749),65},
+            {TEXT("Apple"),FVector(-213.990,40.727,346.931),65},
+            {TEXT("Pear"),FVector(-153.059,34.998,558.377),65},
+        };
+        if(I<9+int(UE_ARRAY_COUNT(Studies))){
+            const auto& StudyView=Studies[I-9];
+            auto* Part=GetBatch(FString(TEXT("Plant:"))+StudyView.Key+TEXT("Leaf"));
+            FTransform T;
+            Check(Part&&Part->GetInstanceTransform(0,T),TEXT("Flower or fruit study found a mature plant"));
+            const FVector Focus=T.TransformPosition(StudyView.Focus);
+            const FVector Offset=T.TransformVectorNoScale(FVector(-1,.095,.16))*StudyView.Distance;
+            TestShot(StudyView.Key,Focus+Offset,Focus);Next();return;
+        }
+        UE_LOG(LogTemp,Display,TEXT("Furniture review complete. %d checks, %d screenshots, %d failures."),TestChecks,TestScreens,TestFailures);
+        FPlatformMisc::RequestExit(false);return;
     }
     if(FParse::Param(FCommandLine::Get(),TEXT("ZendGroveCheck"))){
         if(TestStep==0){
@@ -217,8 +343,20 @@ void AStarterCharacter::TestTick(float Delta) {
         Do(5,500,400);Target=FVector(650,400,0);BuildYaw=45;Check(Action(),TEXT("Purchased chair can be rotated and moved"));Changed();
         Check(Do(6,650,400)&&Garden.Current.Coins==104,TEXT("Packing refunds the chair in full"));
         // Exercise every shop object through the same placement/render/packing route.
-        for(int K=0;K<ObjectCount;++K){Menu=true;MenuAction(FName(*FString::Printf(TEXT("buy%d"),K)));Target=FVector(4890,2800,0);BuildYaw=0;Reach=true;Check(Action(),TEXT("Shop object purchases on valid lawn"));Sync();Check(PropColliders.Num()==int(Garden.Current.Props.size()),TEXT("Shop collision matches placed objects"));Check(Do(6,4890,2800),TEXT("Shop object packs safely"));}
-        Check(Garden.Current.Coins==104,TEXT("All sixteen shop refunds balance"));
+        Garden.Current.Coins=500;
+        for(int K=0;K<ObjectCount;++K){
+            Menu=true;MenuAction(FName(*FString::Printf(TEXT("buy%d"),K)));
+            Target=FVector(4890,2800,0);BuildYaw=0;Reach=true;
+            Check(Action(),TEXT("Shop object purchases on valid lawn"));Sync();
+            for(const auto& Prop:Garden.Current.Props){
+                const FName Tag(*FString::Printf(TEXT("Prop%d"),Prop.UID));
+                Check(PropColliders.ContainsByPredicate([&](const auto* C){return C->ComponentHasTag(Tag);}),
+                    TEXT("Shop collision matches placed object"));
+            }
+            Check(Do(6,4890,2800),TEXT("Shop object packs safely"));
+        }
+        Check(Garden.Current.Coins==500,TEXT("All shop refunds balance"));
+        Garden.Current.Coins=104;
         Menu=true;MenuAction(TEXT("buy1"));Target=FVector(650,400,0);Reach=true;Check(Action(),TEXT("Chair retained for the starter garden"));Changed();
         OpenMenu(1);TestShot(TEXT("StarterShop"),FVector(420,230,190),FVector(650,400,70));Next();break;
     case 11: {

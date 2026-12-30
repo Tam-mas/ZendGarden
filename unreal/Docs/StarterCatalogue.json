@@ -446,8 +446,8 @@
     "spread_cm": [
       100,
       121,
-      122,
-      122
+      123,
+      123
     ],
     "godot_id": 5,
     "godot_name": "Hydrangea",
@@ -455,7 +455,7 @@
     "layer": 1,
     "condition": "shade",
     "seasons": 15,
-    "height": 1.8469122648239136,
+    "height": 1.8413424491882324,
     "mapping": "original care profile"
   },
   {
@@ -1126,8 +1126,8 @@
     "spread_cm": [
       63,
       100,
-      115,
-      115
+      121,
+      121
     ],
     "godot_id": 24,
     "godot_name": "Lilac",
@@ -1135,7 +1135,7 @@
     "layer": 2,
     "condition": "sun",
     "seasons": 3,
-    "height": 2.6683826446533203,
+    "height": 2.685187816619873,
     "mapping": "original care profile"
   },
   {
@@ -1203,7 +1203,7 @@
     "layer": 2,
     "condition": "any",
     "seasons": 15,
-    "height": 2.292726755142212,
+    "height": 2.2811551094055176,
     "mapping": "original care profile"
   },
   {
@@ -1254,7 +1254,7 @@
     "layer": 2,
     "condition": "sun",
     "seasons": 15,
-    "height": 1.0119266510009766,
+    "height": 1.0210824012756348,
     "mapping": "original care profile"
   },
   {

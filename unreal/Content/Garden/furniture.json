@@ -1,0 +1,640 @@
+{
+  "items": [
+    {
+      "name": "Terracotta pot",
+      "key": "TerracottaPot",
+      "id": "pot"
+    },
+    {
+      "name": "Garden chair",
+      "key": "CedarChair",
+      "id": "chair"
+    },
+    {
+      "name": "Birdbath",
+      "key": "Bath",
+      "id": "bath"
+    },
+    {
+      "name": "Slate paving",
+      "key": "PaverPanel",
+      "id": "stone"
+    },
+    {
+      "name": "Garden bench",
+      "key": "Bench",
+      "id": "bench"
+    },
+    {
+      "name": "Garden lantern",
+      "key": "Lamp",
+      "id": "lantern"
+    },
+    {
+      "name": "Bee hive",
+      "key": "KitHive",
+      "id": "hive"
+    },
+    {
+      "name": "Bird feeder",
+      "key": "KitBirdFeeder",
+      "id": "bird_feeder"
+    },
+    {
+      "name": "Rain barrel",
+      "key": "KitRainBarrel",
+      "id": "rain_barrel"
+    },
+    {
+      "name": "Compost bays",
+      "key": "KitCompostBays",
+      "id": "compost_bays"
+    },
+    {
+      "name": "Insect hotel",
+      "key": "KitInsectHotel",
+      "id": "insect_hotel"
+    },
+    {
+      "name": "Mulch bin",
+      "key": "KitMulchBin",
+      "id": "mulch_bin"
+    },
+    {
+      "name": "Trellis screen",
+      "key": "KitTrellisScreen",
+      "id": "trellis_screen"
+    },
+    {
+      "name": "Worm farm",
+      "key": "KitWormFarm",
+      "id": "worm_farm"
+    },
+    {
+      "name": "Stone fountain",
+      "key": "KitFountain",
+      "id": "fountain"
+    },
+    {
+      "name": "Lily pond",
+      "key": "PondBank",
+      "id": "pond"
+    },
+    {
+      "name": "Climbing arbor",
+      "key": "KitArbor",
+      "id": "arbor"
+    },
+    {
+      "name": "Timber pergola",
+      "key": "Pergola",
+      "id": "pergola"
+    },
+    {
+      "name": "Glass greenhouse",
+      "key": "KitGreenhouse",
+      "id": "greenhouse"
+    },
+    {
+      "name": "Custom garden sign",
+      "key": "KitSign",
+      "id": "sign"
+    },
+    {
+      "name": "Potting bench",
+      "key": "PottingBench",
+      "id": "potting_bench"
+    },
+    {
+      "name": "Raised garden bed",
+      "key": "KitRaisedBed",
+      "id": "raised_bed"
+    },
+    {
+      "name": "Hexagonal gazebo",
+      "key": "KitGazebo",
+      "id": "gazebo"
+    },
+    {
+      "name": "Arched garden bridge",
+      "key": "KitArchedBridge",
+      "id": "arched_bridge"
+    },
+    {
+      "name": "Garden swing",
+      "key": "KitGardenSwing",
+      "id": "garden_swing"
+    },
+    {
+      "name": "Shade cloth canopy",
+      "key": "KitShadeCanopy",
+      "id": "shade_canopy"
+    },
+    {
+      "name": "Glass cold frame",
+      "key": "KitColdFrame",
+      "id": "cold_frame"
+    },
+    {
+      "name": "Wide succulent bowl",
+      "key": "KitWideBowl",
+      "id": "wide_bowl"
+    },
+    {
+      "name": "Large timber planter",
+      "key": "KitLargePlanter",
+      "id": "large_planter"
+    },
+    {
+      "name": "Herb trough",
+      "key": "KitHerbTrough",
+      "id": "herb_trough"
+    },
+    {
+      "name": "Hanging basket stand",
+      "key": "KitHangingBasket",
+      "id": "hanging_basket"
+    },
+    {
+      "name": "Vertical pocket planter",
+      "key": "KitVerticalPlanter",
+      "id": "vertical_planter"
+    },
+    {
+      "name": "Orchard harvest table",
+      "key": "KitHarvestTable",
+      "id": "harvest_table"
+    },
+    {
+      "name": "Glasshouse nursery shelf",
+      "key": "KitNurseryShelf",
+      "id": "nursery_shelf"
+    },
+    {
+      "name": "Alpine wind chime",
+      "key": "KitWindChime",
+      "id": "wind_chime"
+    },
+    {
+      "name": "Tiered planting steps",
+      "key": "KitTieredPlanter",
+      "id": "tiered_planter"
+    },
+    {
+      "name": "Path lantern",
+      "key": "KitPathLantern",
+      "id": "path_lantern"
+    },
+    {
+      "name": "Garden lamppost",
+      "key": "KitGardenLamppost",
+      "id": "garden_lamppost"
+    },
+    {
+      "name": "Garden floodlight",
+      "key": "KitGardenFloodlight",
+      "id": "garden_floodlight"
+    },
+    {
+      "name": "Reserve water tank",
+      "key": "KitReserveTank",
+      "id": "reserve_tank"
+    },
+    {
+      "name": "Planter drip kit",
+      "key": "KitPlanterDrip",
+      "id": "planter_drip"
+    },
+    {
+      "name": "Bed soaker controller",
+      "key": "KitSoakerController",
+      "id": "soaker_controller"
+    }
+  ],
+  "groups": {
+    "PondBank": [
+      "PondBank",
+      "PondBed",
+      "PondLight",
+      "PondBloom",
+      "PondSurface"
+    ],
+    "TerracottaPot": [
+      "CraftTerracottaPotTerracotta",
+      "CraftTerracottaPotLoam",
+      "CraftTerracottaPotGranite"
+    ],
+    "KitWideBowl": [
+      "CraftKitWideBowlTerracotta",
+      "CraftKitWideBowlLoam",
+      "CraftKitWideBowlPlumage"
+    ],
+    "CedarChair": [
+      "CraftCedarChairCedar",
+      "CraftCedarChairOak",
+      "CraftCedarChairMetal"
+    ],
+    "Bench": [
+      "CraftBenchCedar",
+      "CraftBenchOak",
+      "CraftBenchMetal"
+    ],
+    "KitGardenSwing": [
+      "CraftKitGardenSwingCedar",
+      "CraftKitGardenSwingOak",
+      "CraftKitGardenSwingMetal"
+    ],
+    "Bath": [
+      "CraftBathGranite",
+      "CraftBathPondWater"
+    ],
+    "KitFountain": [
+      "CraftKitFountainGranite",
+      "CraftKitFountainPondWater",
+      "CraftKitFountainMetal"
+    ],
+    "PaverPanel": [
+      "CraftPaverPanelSlate"
+    ],
+    "Lamp": [
+      "CraftLampGranite",
+      "CraftLampGlow",
+      "CraftLampMetal"
+    ],
+    "KitPathLantern": [
+      "CraftKitPathLanternMetal",
+      "CraftKitPathLanternGlow"
+    ],
+    "KitGardenLamppost": [
+      "CraftKitGardenLamppostMetal",
+      "CraftKitGardenLamppostGlow"
+    ],
+    "KitGardenFloodlight": [
+      "CraftKitGardenFloodlightMetal",
+      "CraftKitGardenFloodlightGlow"
+    ],
+    "KitRaisedBed": [
+      "CraftKitRaisedBedCedar",
+      "CraftKitRaisedBedOak",
+      "CraftKitRaisedBedMetal",
+      "CraftKitRaisedBedLoam",
+      "CraftKitRaisedBedGranite"
+    ],
+    "KitLargePlanter": [
+      "CraftKitLargePlanterCedar",
+      "CraftKitLargePlanterOak",
+      "CraftKitLargePlanterMetal",
+      "CraftKitLargePlanterLoam",
+      "CraftKitLargePlanterGranite"
+    ],
+    "KitCompostBays": [
+      "CraftKitCompostBaysCedar",
+      "CraftKitCompostBaysOak",
+      "CraftKitCompostBaysMetal",
+      "CraftKitCompostBaysLoam",
+      "CraftKitCompostBaysGranite"
+    ],
+    "KitMulchBin": [
+      "CraftKitMulchBinCedar",
+      "CraftKitMulchBinOak",
+      "CraftKitMulchBinMetal",
+      "CraftKitMulchBinLoam",
+      "CraftKitMulchBinGranite"
+    ],
+    "KitWormFarm": [
+      "CraftKitWormFarmOak",
+      "CraftKitWormFarmMetal",
+      "CraftKitWormFarmCedar"
+    ],
+    "KitHive": [
+      "CraftKitHiveOak",
+      "CraftKitHiveCedar",
+      "CraftKitHiveMetal",
+      "CraftKitHiveSlate"
+    ],
+    "KitBirdFeeder": [
+      "CraftKitBirdFeederOak",
+      "CraftKitBirdFeederCedar",
+      "CraftKitBirdFeederSlate",
+      "CraftKitBirdFeederMetal",
+      "CraftKitBirdFeederPlumage"
+    ],
+    "KitInsectHotel": [
+      "CraftKitInsectHotelOak",
+      "CraftKitInsectHotelMetal",
+      "CraftKitInsectHotelCedar",
+      "CraftKitInsectHotelPlumage",
+      "CraftKitInsectHotelSlate"
+    ],
+    "KitTrellisScreen": [
+      "CraftKitTrellisScreenCedar",
+      "CraftKitTrellisScreenOak",
+      "CraftKitTrellisScreenMetal"
+    ],
+    "KitArbor": [
+      "CraftKitArborCedar",
+      "CraftKitArborOak",
+      "CraftKitArborMetal"
+    ],
+    "Pergola": [
+      "CraftPergolaOak",
+      "CraftPergolaGranite",
+      "CraftPergolaMetal",
+      "CraftPergolaCedar"
+    ],
+    "KitGazebo": [
+      "CraftKitGazeboCedar",
+      "CraftKitGazeboOak",
+      "CraftKitGazeboGranite",
+      "CraftKitGazeboSlate",
+      "CraftKitGazeboMetal"
+    ],
+    "KitArchedBridge": [
+      "CraftKitArchedBridgeCedar",
+      "CraftKitArchedBridgeOak",
+      "CraftKitArchedBridgeMetal"
+    ],
+    "KitShadeCanopy": [
+      "CraftKitShadeCanopyMetal",
+      "CraftKitShadeCanopyGranite"
+    ],
+    "KitGreenhouse": [
+      "CraftKitGreenhouseMetal",
+      "CraftKitGreenhouseGlass",
+      "CraftKitGreenhouseGranite",
+      "CraftKitGreenhouseTerracotta",
+      "CraftKitGreenhouseLoam",
+      "CraftKitGreenhousePlumage"
+    ],
+    "KitColdFrame": [
+      "CraftKitColdFrameCedar",
+      "CraftKitColdFrameOak",
+      "CraftKitColdFrameMetal",
+      "CraftKitColdFrameLoam",
+      "CraftKitColdFrameGranite",
+      "CraftKitColdFrameGlass",
+      "CraftKitColdFramePlumage"
+    ],
+    "KitSign": [
+      "CraftKitSignOak",
+      "CraftKitSignCedar",
+      "CraftKitSignMetal",
+      "CraftKitSignSlate"
+    ],
+    "StoneTrough": [
+      "CraftStoneTroughGranite",
+      "CraftStoneTroughLoam",
+      "CraftStoneTroughPlumage"
+    ],
+    "KitHerbTrough": [
+      "CraftKitHerbTroughOak",
+      "CraftKitHerbTroughMetal",
+      "CraftKitHerbTroughCedar",
+      "CraftKitHerbTroughLoam",
+      "CraftKitHerbTroughGranite",
+      "CraftKitHerbTroughPlumage"
+    ],
+    "KitTieredPlanter": [
+      "CraftKitTieredPlanterCedar",
+      "CraftKitTieredPlanterOak",
+      "CraftKitTieredPlanterMetal",
+      "CraftKitTieredPlanterLoam",
+      "CraftKitTieredPlanterGranite",
+      "CraftKitTieredPlanterPlumage"
+    ],
+    "KitVerticalPlanter": [
+      "CraftKitVerticalPlanterOak",
+      "CraftKitVerticalPlanterCedar",
+      "CraftKitVerticalPlanterTerracotta",
+      "CraftKitVerticalPlanterLoam",
+      "CraftKitVerticalPlanterGranite",
+      "CraftKitVerticalPlanterMetal",
+      "CraftKitVerticalPlanterPlumage"
+    ],
+    "KitHangingBasket": [
+      "CraftKitHangingBasketGranite",
+      "CraftKitHangingBasketMetal",
+      "CraftKitHangingBasketTerracotta",
+      "CraftKitHangingBasketLoam",
+      "CraftKitHangingBasketPlumage"
+    ],
+    "KitWindChime": [
+      "CraftKitWindChimeGranite",
+      "CraftKitWindChimeMetal",
+      "CraftKitWindChimeCedar"
+    ],
+    "PottingBench": [
+      "CraftPottingBenchOak",
+      "CraftPottingBenchMetal",
+      "CraftPottingBenchCedar",
+      "CraftPottingBenchTerracotta",
+      "CraftPottingBenchLoam",
+      "CraftPottingBenchGranite"
+    ],
+    "KitHarvestTable": [
+      "CraftKitHarvestTableOak",
+      "CraftKitHarvestTableMetal",
+      "CraftKitHarvestTableCedar",
+      "CraftKitHarvestTablePlumage"
+    ],
+    "KitNurseryShelf": [
+      "CraftKitNurseryShelfOak",
+      "CraftKitNurseryShelfMetal",
+      "CraftKitNurseryShelfCedar",
+      "CraftKitNurseryShelfTerracotta",
+      "CraftKitNurseryShelfLoam",
+      "CraftKitNurseryShelfGranite",
+      "CraftKitNurseryShelfPlumage"
+    ],
+    "KitRainBarrel": [
+      "CraftKitRainBarrelCedar",
+      "CraftKitRainBarrelMetal"
+    ],
+    "KitReserveTank": [
+      "CraftKitReserveTankMetal"
+    ],
+    "KitPlanterDrip": [
+      "CraftKitPlanterDripMetal"
+    ],
+    "KitSoakerController": [
+      "CraftKitSoakerControllerMetal",
+      "CraftKitSoakerControllerGranite"
+    ],
+    "Workbench": [
+      "CraftWorkbenchOak",
+      "CraftWorkbenchMetal",
+      "CraftWorkbenchCedar",
+      "CraftWorkbenchGlass"
+    ],
+    "RaisedBed": [
+      "CraftKitRaisedBedCedar",
+      "CraftKitRaisedBedOak",
+      "CraftKitRaisedBedMetal",
+      "CraftKitRaisedBedLoam",
+      "CraftKitRaisedBedGranite"
+    ]
+  },
+  "surfaces": {
+    "CraftTerracottaPotTerracotta": "Terracotta",
+    "CraftTerracottaPotLoam": "Loam",
+    "CraftTerracottaPotGranite": "Granite",
+    "CraftKitWideBowlTerracotta": "Terracotta",
+    "CraftKitWideBowlLoam": "Loam",
+    "CraftKitWideBowlPlumage": "Plumage",
+    "CraftCedarChairCedar": "Cedar",
+    "CraftCedarChairOak": "Oak",
+    "CraftCedarChairMetal": "Metal",
+    "CraftBenchCedar": "Cedar",
+    "CraftBenchOak": "Oak",
+    "CraftBenchMetal": "Metal",
+    "CraftKitGardenSwingCedar": "Cedar",
+    "CraftKitGardenSwingOak": "Oak",
+    "CraftKitGardenSwingMetal": "Metal",
+    "CraftBathGranite": "Granite",
+    "CraftBathPondWater": "PondWater",
+    "CraftKitFountainGranite": "Granite",
+    "CraftKitFountainPondWater": "PondWater",
+    "CraftKitFountainMetal": "Metal",
+    "CraftPaverPanelSlate": "Slate",
+    "CraftLampGranite": "Granite",
+    "CraftLampGlow": "Glow",
+    "CraftLampMetal": "Metal",
+    "CraftKitPathLanternMetal": "Metal",
+    "CraftKitPathLanternGlow": "Glow",
+    "CraftKitGardenLamppostMetal": "Metal",
+    "CraftKitGardenLamppostGlow": "Glow",
+    "CraftKitGardenFloodlightMetal": "Metal",
+    "CraftKitGardenFloodlightGlow": "Glow",
+    "CraftKitRaisedBedCedar": "Cedar",
+    "CraftKitRaisedBedOak": "Oak",
+    "CraftKitRaisedBedMetal": "Metal",
+    "CraftKitRaisedBedLoam": "Loam",
+    "CraftKitRaisedBedGranite": "Granite",
+    "CraftKitLargePlanterCedar": "Cedar",
+    "CraftKitLargePlanterOak": "Oak",
+    "CraftKitLargePlanterMetal": "Metal",
+    "CraftKitLargePlanterLoam": "Loam",
+    "CraftKitLargePlanterGranite": "Granite",
+    "CraftKitCompostBaysCedar": "Cedar",
+    "CraftKitCompostBaysOak": "Oak",
+    "CraftKitCompostBaysMetal": "Metal",
+    "CraftKitCompostBaysLoam": "Loam",
+    "CraftKitCompostBaysGranite": "Granite",
+    "CraftKitMulchBinCedar": "Cedar",
+    "CraftKitMulchBinOak": "Oak",
+    "CraftKitMulchBinMetal": "Metal",
+    "CraftKitMulchBinLoam": "Loam",
+    "CraftKitMulchBinGranite": "Granite",
+    "CraftKitWormFarmOak": "Oak",
+    "CraftKitWormFarmMetal": "Metal",
+    "CraftKitWormFarmCedar": "Cedar",
+    "CraftKitHiveOak": "Oak",
+    "CraftKitHiveCedar": "Cedar",
+    "CraftKitHiveMetal": "Metal",
+    "CraftKitHiveSlate": "Slate",
+    "CraftKitBirdFeederOak": "Oak",
+    "CraftKitBirdFeederCedar": "Cedar",
+    "CraftKitBirdFeederSlate": "Slate",
+    "CraftKitBirdFeederMetal": "Metal",
+    "CraftKitBirdFeederPlumage": "Plumage",
+    "CraftKitInsectHotelOak": "Oak",
+    "CraftKitInsectHotelMetal": "Metal",
+    "CraftKitInsectHotelCedar": "Cedar",
+    "CraftKitInsectHotelPlumage": "Plumage",
+    "CraftKitInsectHotelSlate": "Slate",
+    "CraftKitTrellisScreenCedar": "Cedar",
+    "CraftKitTrellisScreenOak": "Oak",
+    "CraftKitTrellisScreenMetal": "Metal",
+    "CraftKitArborCedar": "Cedar",
+    "CraftKitArborOak": "Oak",
+    "CraftKitArborMetal": "Metal",
+    "CraftPergolaOak": "Oak",
+    "CraftPergolaGranite": "Granite",
+    "CraftPergolaMetal": "Metal",
+    "CraftPergolaCedar": "Cedar",
+    "CraftKitGazeboCedar": "Cedar",
+    "CraftKitGazeboOak": "Oak",
+    "CraftKitGazeboGranite": "Granite",
+    "CraftKitGazeboSlate": "Slate",
+    "CraftKitGazeboMetal": "Metal",
+    "CraftKitArchedBridgeCedar": "Cedar",
+    "CraftKitArchedBridgeOak": "Oak",
+    "CraftKitArchedBridgeMetal": "Metal",
+    "CraftKitShadeCanopyMetal": "Metal",
+    "CraftKitShadeCanopyGranite": "Granite",
+    "CraftKitGreenhouseMetal": "Metal",
+    "CraftKitGreenhouseGlass": "Glass",
+    "CraftKitGreenhouseGranite": "Granite",
+    "CraftKitGreenhouseTerracotta": "Terracotta",
+    "CraftKitGreenhouseLoam": "Loam",
+    "CraftKitGreenhousePlumage": "Plumage",
+    "CraftKitColdFrameCedar": "Cedar",
+    "CraftKitColdFrameOak": "Oak",
+    "CraftKitColdFrameMetal": "Metal",
+    "CraftKitColdFrameLoam": "Loam",
+    "CraftKitColdFrameGranite": "Granite",
+    "CraftKitColdFrameGlass": "Glass",
+    "CraftKitColdFramePlumage": "Plumage",
+    "CraftKitSignOak": "Oak",
+    "CraftKitSignCedar": "Cedar",
+    "CraftKitSignMetal": "Metal",
+    "CraftKitSignSlate": "Slate",
+    "CraftStoneTroughGranite": "Granite",
+    "CraftStoneTroughLoam": "Loam",
+    "CraftStoneTroughPlumage": "Plumage",
+    "CraftKitHerbTroughOak": "Oak",
+    "CraftKitHerbTroughMetal": "Metal",
+    "CraftKitHerbTroughCedar": "Cedar",
+    "CraftKitHerbTroughLoam": "Loam",
+    "CraftKitHerbTroughGranite": "Granite",
+    "CraftKitHerbTroughPlumage": "Plumage",
+    "CraftKitTieredPlanterCedar": "Cedar",
+    "CraftKitTieredPlanterOak": "Oak",
+    "CraftKitTieredPlanterMetal": "Metal",
+    "CraftKitTieredPlanterLoam": "Loam",
+    "CraftKitTieredPlanterGranite": "Granite",
+    "CraftKitTieredPlanterPlumage": "Plumage",
+    "CraftKitVerticalPlanterOak": "Oak",
+    "CraftKitVerticalPlanterCedar": "Cedar",
+    "CraftKitVerticalPlanterTerracotta": "Terracotta",
+    "CraftKitVerticalPlanterLoam": "Loam",
+    "CraftKitVerticalPlanterGranite": "Granite",
+    "CraftKitVerticalPlanterMetal": "Metal",
+    "CraftKitVerticalPlanterPlumage": "Plumage",
+    "CraftKitHangingBasketGranite": "Granite",
+    "CraftKitHangingBasketMetal": "Metal",
+    "CraftKitHangingBasketTerracotta": "Terracotta",
+    "CraftKitHangingBasketLoam": "Loam",
+    "CraftKitHangingBasketPlumage": "Plumage",
+    "CraftKitWindChimeGranite": "Granite",
+    "CraftKitWindChimeMetal": "Metal",
+    "CraftKitWindChimeCedar": "Cedar",
+    "CraftPottingBenchOak": "Oak",
+    "CraftPottingBenchMetal": "Metal",
+    "CraftPottingBenchCedar": "Cedar",
+    "CraftPottingBenchTerracotta": "Terracotta",
+    "CraftPottingBenchLoam": "Loam",
+    "CraftPottingBenchGranite": "Granite",
+    "CraftKitHarvestTableOak": "Oak",
+    "CraftKitHarvestTableMetal": "Metal",
+    "CraftKitHarvestTableCedar": "Cedar",
+    "CraftKitHarvestTablePlumage": "Plumage",
+    "CraftKitNurseryShelfOak": "Oak",
+    "CraftKitNurseryShelfMetal": "Metal",
+    "CraftKitNurseryShelfCedar": "Cedar",
+    "CraftKitNurseryShelfTerracotta": "Terracotta",
+    "CraftKitNurseryShelfLoam": "Loam",
+    "CraftKitNurseryShelfGranite": "Granite",
+    "CraftKitNurseryShelfPlumage": "Plumage",
+    "CraftKitRainBarrelCedar": "Cedar",
+    "CraftKitRainBarrelMetal": "Metal",
+    "CraftKitReserveTankMetal": "Metal",
+    "CraftKitPlanterDripMetal": "Metal",
+    "CraftKitSoakerControllerMetal": "Metal",
+    "CraftKitSoakerControllerGranite": "Granite",
+    "CraftWorkbenchOak": "Oak",
+    "CraftWorkbenchMetal": "Metal",
+    "CraftWorkbenchCedar": "Cedar",
+    "CraftWorkbenchGlass": "Glass"
+  }
+}

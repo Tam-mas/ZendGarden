@@ -120,11 +120,12 @@ int main() {
     Collection.Current.ToggleFavourite(64);Collection.Current.ToggleFavourite(124);
     Collection.Current.Basket[124]=17;Collection.Current.PlayerX=4700;
     assert(Decode(Encode(Collection.Current),Copy)&&Copy.Favourite(64)&&Copy.Favourite(124)&&Copy.Basket[124]==17&&Copy.PlayerX==4700);
-    for(int K=6;K<ObjectCount;++K){
-        Garden Demo;Demo.Current.Coins=100;
+    for(int K=0;K<ObjectCount;++K){
+        Garden Demo;Demo.Current.Coins=500;
         assert(Demo.Buy(K,4890,2800,90));
+        assert(Decode(Encode(Demo.Current),Copy)&&Copy.Props[0].Kind==K&&Copy.Props[0].Yaw==90);
         assert(Demo.MoveObject(Demo.Current.Props[0].UID,4890,3200,0));
-        assert(Demo.Pack(Demo.Current.Props[0].UID)&&Demo.Current.Coins==100);
+        assert(Demo.Pack(Demo.Current.Props[0].UID)&&Demo.Current.Coins==500);
     }
     // A genuine v2 basket ends after slot 44, even when all slots are empty.
     std::string V2="ZENDSTARTER 2 12 55 2 0 0 0 0 0 0 .12 1000 1500 0 0 4 1 1 2 -1 -1 -1 -1\n";

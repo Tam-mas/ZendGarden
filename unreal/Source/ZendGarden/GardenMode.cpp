@@ -1,4 +1,5 @@
 #include "GardenMode.h"
+#include "Furniture.h"
 #include "StarterCharacter.h"
 #include "PlotFile.h"
 #include "Camera/CameraComponent.h"
@@ -81,6 +82,10 @@ ASeasonPawn::Batch* ASeasonPawn::MakeBatch(const FString& Key)
         return nullptr;
     }
     Batch* B=Part<Batch>();
+    if(Key.StartsWith(TEXT("Slope"))){
+        B->SetCastShadow(false);
+        B->SetWorldPositionOffsetDisableDistance(2500);
+    }
     if(Key.StartsWith(TEXT("Sward"))){
         B->SetCastShadow(false);
         B->SetCullDistances(0,1800);
@@ -139,7 +144,17 @@ bool ASeasonPawn::Build()
             }
             if((Key==TEXT("Lamp") || Key==TEXT("Glow")) && Zend::Starter::WorkArea(At.X,At.Y))continue;
         }
-        Groups.FindOrAdd(Key).Emplace(FRotator(0,-Row[5]->AsNumber(),0),Position(Row),FVector(Row[4]->AsNumber()));
+        // Bath and lantern assemblies now include their own water and glazing.
+        if(Key!=TEXT("Pool")&&Key!=TEXT("Glow")){
+            for(const auto& Piece:GardenParts(Key)){
+                if(!Beds.Contains(Piece)){
+                    auto* B=MakeBatch(Piece);
+                    if(!B)return false;
+                    Beds.Add(Piece,B);
+                }
+                Groups.FindOrAdd(Piece).Emplace(FRotator(0,-Row[5]->AsNumber(),0),Position(Row),FVector(Row[4]->AsNumber()));
+            }
+        }
         if (Key==TEXT("Glow"))
         {
             auto* Light=Part<UPointLightComponent>();
@@ -918,8 +933,10 @@ void ASeasonPawn::CaptureStudy()
                 const FVector Origin(1500,0,0);
                 auto Add=[&](FString Key,FVector At,float Scale)
                 {
-                    if (auto* B=MakeBatch(Key)) { B->AddInstance(FTransform(FRotator::ZeroRotator,Origin+At,FVector(Scale))); StudyObjects.Add(B); }
-                    else StudyChecksPassed=false;
+                    if (Key!=TEXT("Glow")){
+                        if (auto* B=MakeBatch(Key)) { B->AddInstance(FTransform(FRotator::ZeroRotator,Origin+At,FVector(Scale))); StudyObjects.Add(B); }
+                        else StudyChecksPassed=false;
+                    }
                     if (Key==TEXT("Glow"))
                     {
                         auto* Light=Part<UPointLightComponent>();
@@ -935,7 +952,10 @@ void ASeasonPawn::CaptureStudy()
                 for (const auto& Value:Spec->GetArrayField(TEXT("parts")))
                 {
                     const auto& R=Value->AsArray();
-                    Add(R[0]->AsString(),FVector(R[1]->AsNumber(),R[2]->AsNumber(),R[3]->AsNumber())*100,R[4]->AsNumber());
+                    const FString Item=R[0]->AsString();
+                    if(Item==TEXT("Pool")||Item==TEXT("RaisedSoil")||
+                       (Item==TEXT("TerracottaPot")&&Spec->GetStringField(TEXT("id"))==TEXT("PottingDetail")))continue;
+                    for(const auto& Piece:GardenParts(Item))Add(Piece,FVector(R[1]->AsNumber(),R[2]->AsNumber(),R[3]->AsNumber())*100,R[4]->AsNumber());
                 }
                 const float Span=Spec->GetNumberField(TEXT("span"))*100;
                 const FVector Subject=Origin+FVector(0,0,Span*.29f);

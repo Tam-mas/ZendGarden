@@ -37,7 +37,27 @@ if '--imported' in sys.argv:
         sys.exit('Missing imported assets including '+', '.join(missing[:4]))
     sys.exit(0)
 
+workshop=json.loads((root/'Content/Garden/furniture.json').read_text())
+items=workshop['items']
+assert len(items)==42 and len(set(i['key'] for i in items))==42
+if '--workshop-imported' in sys.argv:
+    names=['SM_'+k for k in workshop['surfaces']]+['M_'+m for m in set(workshop['surfaces'].values())]
+    names.extend(f'Shop{i:02d}' for i in range(len(items)))
+    for name in names:
+        assert (root/'Content/InSeason'/(name+'.uasset')).stat().st_size>0,name
+    sys.exit(0)
 surfaces.update(pond)
+surfaces.update(workshop['surfaces'])
+original=set(re.findall(r'"kind":"([^"]+)"',(root.parent/'scripts/catalogue.gd').read_text()))
+assert original|{'chair'}=={item['id'] for item in items}
+header=(root/'Source/ZendGarden/StarterState.h').read_text().replace('#include "ExtraObjects.inl"',(root/'Source/ZendGarden/ExtraObjects.inl').read_text())
+assert re.findall(r'\{"[^"]+","([^"]+)"',header.split('ObjectSpec Objects[]={')[1].split('};')[0])==[i['key'] for i in items]
+for i,item in enumerate(items):
+    group=workshop['groups'][item['key']]
+    assert group and set(group)<=surfaces.keys()
+    photo=root/'Authoring/Shop'/f'Shop{i:02d}.png'
+    assert struct.unpack_from('>II',photo.read_bytes(),16)==(384,216),photo
+assert len([r for r in scenery['instances'] if r[0].startswith('Slope')])>9000
 for directory in ['Content/Python','Authoring/Tools']:
     for source in (root/directory).glob('*.py'):
         ast.parse(source.read_text(), filename=str(source))
@@ -61,7 +81,7 @@ for key,material in surfaces.items():
         indices.byteswap()
     assert max(indices) < n, key
     total += count//3
-    if material not in {'Plumage','Pine','Glow','Ripple','Turf','PondWater'}:
+    if material not in {'Plumage','Pine','Glow','Ripple','Turf','PondWater','Metal','Glass'}:
         for suffix in ['Color','Normal']:
             texture=art/(material+suffix+'.png')
             assert texture.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n',texture
@@ -81,6 +101,16 @@ for plant in growth['plants']:
         raw=zlib.decompress((art/(key+'.zmesh')).read_bytes()[4:])
         n,count=struct.unpack_from('<II',raw)
         assert count//3==stage['triangles'] and count>18,key
+        if plant['id'] in ('Hydrangea','Spirea','Snowball','Lilac','Apple','Lemon','Pear'):
+            detail=stage['organDetail']
+            assert detail['count']>0 and all(map(math.isfinite,detail['focus']))
+            if plant['id'] in ('Apple','Lemon','Pear'):
+                # Periodic skins are appended last in 19 rings of 29 vertices.
+                start=8+44*(n-detail['count']*19*29)
+                assert start>8
+                for row in range(detail['count']*19):
+                    offset=start+44*row*29
+                    assert struct.unpack_from('<6f',raw,offset)==struct.unpack_from('<6f',raw,offset+44*28),key
         vertices=list(struct.iter_unpack('<11f',raw[8:8+44*n]))
         for axis in range(3):
             assert abs(min(v[axis] for v in vertices)-stage['bounds']['min'][axis])<.0001,key
@@ -201,4 +231,10 @@ for key in pond:
         assert min(v[2] for v in vertices)<level<max(v[2] for v in vertices)
     if key=='PondBank':
         assert min(v[2] for v in vertices)<0
+        # First 28 patches are the large stones. There must be a single
+        # position and normal at both poles, even under asymmetric erosion.
+        for i in range(28):
+            for row in (0,16):
+                start=(17*i+row)*33
+                assert len({v[:6] for v in vertices[start:start+33]})==1
 print('Passed planted tree proportions, pond footprint, waterline and bank checks.')

@@ -1,4 +1,5 @@
 #include "StarterCharacter.h"
+#include "Furniture.h"
 #include "StarterFile.h"
 #include "GardenMode.h"
 #include "Camera/CameraComponent.h"
@@ -26,10 +27,7 @@ using namespace Zend::Starter;
 namespace {
 // Keep all parts of a purchase in the same local space during preview and after placement.
 TArray<FString> FurnitureParts(int Kind) {
-    TArray<FString> Parts{UTF8_TO_TCHAR(Objects[Kind].Mesh)};
-    if(Kind==2)Parts.Add(TEXT("Pool"));
-    if(Kind==15)Parts.Append({TEXT("PondBed"),TEXT("PondBloom"),TEXT("PondSurface"),TEXT("PondLight")});
-    return Parts;
+    return GardenParts(UTF8_TO_TCHAR(Objects[Kind].Mesh));
 }
 const TCHAR* ToolNames[]={TEXT("Walk"),TEXT("Plant"),TEXT("Water"),TEXT("Prune"),TEXT("Gather"),TEXT("Move"),TEXT("Remove / pack"),TEXT("Rake"),TEXT("Hoe")};
 FString PlantName(int Kind) { return UTF8_TO_TCHAR(Zend::PlantNames[Kind]); }
@@ -120,14 +118,8 @@ void AStarterCharacter::BuildWorld() {
     }
     // Two workstations on the eastern service walk, each with a full tool set.
     for(int Y:{650,1450}){
-        Cube(TEXT("TableTop"),FVector(4850,Y,84),FVector(90,230,8),TEXT("Cedar"));
-        for(int A:{-1,1})for(int D:{-1,1})Cube(TEXT("Leg"),FVector(4850+35*A,Y+100*D,40),FVector(8,8,80),TEXT("Oak"));
+        for(const auto& Key:GardenParts(TEXT("Workbench")))Add(Key,FTransform(FVector(4850,Y,0)));
         Box(FVector(4850,Y,44),FVector(45,115,44));
-        int Offset=-85;
-        for(const TCHAR* Key:{TEXT("KitCan"),TEXT("KitTrowel"),TEXT("KitShears"),TEXT("KitRake"),TEXT("KitHoe"),TEXT("KitTorch")}){
-            Add(Key,FTransform(FRotator(0,Offset*.035f,0),FVector(4850,Y+Offset,88.2)));
-            Offset+=Offset==-85?42:33;
-        }
     }
     for(int Side:{-1,1}){
         for(int Y=-4250;Y<=4250;Y+=250){
@@ -139,7 +131,8 @@ void AStarterCharacter::BuildWorld() {
             for(int Z:{41,82})Rail(FVector(X,Side*4390,Z),260,false,5,11);
         }
     }
-    Add(TEXT("PottingBench"),FTransform(FVector(-760,-610,0)));Box(FVector(-760,-610,50),FVector(36,83,50));
+    for(const auto& Key:GardenParts(TEXT("PottingBench")))Add(Key,FTransform(FVector(-760,-610,0)));
+    Box(FVector(-760,-610,50),FVector(36,83,50));
     Label(TEXT("POTTING BENCH  /  E"),FVector(-760,-610,138),17);
     Label(TEXT("WILD PICKING PATCH"),FVector(-550,410,100),16);
     Label(TEXT("EARTH PRACTICE  /  9"),FVector(440,-450,90),17);
@@ -209,9 +202,9 @@ void AStarterCharacter::Sync(bool Animate) {
     for(const auto& O:Garden.Current.Props) {
         const auto& Spec=Objects[O.Kind];const float Z=Garden.Height(O.X,O.Y);const FTransform Pose(FRotator(0,O.Yaw,0),FVector(O.X,O.Y,Z));
         for(const FString& Part:FurnitureParts(O.Kind))Add(FString(TEXT("Prop:"))+Part,Pose);
-        if(O.Kind==5||O.Kind==15){
+        if(O.Kind==5||O.Kind==15||(O.Kind>=36&&O.Kind<=38)){
             const bool Pond=O.Kind==15;
-            if(!Pond)Add(TEXT("Prop:Glow"),Pose);
+            const float Bulb=O.Kind==36?36:O.Kind==37?220:O.Kind==38?125:73;
             auto* L=NewObject<UPointLightComponent>(WorldActor);
             WorldActor->AddInstanceComponent(L);
             L->SetupAttachment(WorldActor->GetRootComponent());
@@ -221,10 +214,39 @@ void AStarterCharacter::Sync(bool Animate) {
             L->SetCastShadows(false);
             L->RegisterComponent();
             // Local right/forward from pond.py become Unreal Y/X.
-            L->SetWorldLocation(Pose.TransformPosition(Pond?FVector(91.5,119,57):FVector(0,0,73)));
+            L->SetWorldLocation(Pose.TransformPosition(Pond?FVector(91.5,119,57):FVector(0,0,Bulb)));
             PropLights.Add(L);
         }
-        PropColliders.Add(Box(FVector(O.X,O.Y,Z+Spec.Height/2),FVector(Spec.X,Spec.Y,Spec.Height/2),FRotator(0,O.Yaw,0),O.UID));
+        // Reserve the full footprint for planting, but allow a walk through
+        // open frames. Local coordinates below are Unreal forward/right in cm.
+        auto Solid=[&](FVector Center,FVector Extent,double Yaw=0){
+            PropColliders.Add(Box(Pose.TransformPosition(Center),Extent,FRotator(0,O.Yaw+Yaw,0),O.UID));
+        };
+        const FString Mesh=UTF8_TO_TCHAR(Spec.Mesh);
+        if(Mesh==TEXT("KitArbor")){
+            for(int S:{-1,1})Solid(FVector(0,S*85,95),FVector(34,13,95));
+            Solid(FVector(0,0,233),FVector(40,100,16));
+        }else if(Mesh==TEXT("Pergola")||Mesh==TEXT("KitShadeCanopy")){
+            const bool Timber=Mesh==TEXT("Pergola");
+            for(int S:{-1,1})for(int D:{-1,1})
+                Solid(FVector(S*(Timber?162:137),D*(Timber?128:169),110),FVector(11,11,110));
+            Solid(FVector(0,0,Timber?249:214),FVector(Spec.X,Spec.Y,13));
+        }else if(Mesh==TEXT("KitGazebo")){
+            Solid(FVector(0,0,6),FVector(137,121,6));
+            for(int S:{-1,1})for(int D:{-1,1}){
+                Solid(FVector(S*142,D*82,117),FVector(10,10,117));
+                Solid(FVector(S*71,D*123,49),FVector(83,6,45),-S*D*30);
+            }
+            for(int S:{-1,1})Solid(FVector(0,S*164,117),FVector(10,10,117));
+            Solid(FVector(0,0,244),FVector(158,158,19));
+        }else if(Mesh==TEXT("KitArchedBridge")){
+            for(int I=-6;I<=6;++I){
+                const double Y=28.*I;
+                const double Deck=39.-36.*FMath::Square(Y/184.);
+                Solid(FVector(0,Y,Deck*.5),FVector(67,14,Deck*.5));
+                for(int S:{-1,1})Solid(FVector(S*64,Y,Deck+37),FVector(5,14,41));
+            }
+        }else Solid(FVector(0,0,Spec.Height/2),FVector(Spec.X,Spec.Y,Spec.Height/2));
     }
     for(const auto& W:Garden.Current.Wet)Add(TEXT("Wet"),FTransform(FRotator::ZeroRotator,FVector(W.X,W.Y,Garden.Height(W.X,W.Y)+.6),FVector(W.Radius/100.f)));
     for(const auto& P:Garden.Current.Paths){Cube(TEXT("Raked"),FVector(P.X,P.Y,.35),FVector(P.Width,P.Width,.5),TEXT("Soil"));for(int I=-4;I<=4;++I)Cube(TEXT("Grooves"),FVector(P.X,P.Y+I*P.Width/10,.8),FVector(P.Width,1,.5),TEXT("Soil"));}

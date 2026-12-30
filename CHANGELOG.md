@@ -1,3 +1,13 @@
+### [2026-12-30 13:34] Added
+
+**Tech:** Rebuilt the Unreal garden workshop and shop photography, refined orchard fruit and flowering shrubs, rounded the pond rocks and planted the distant hills.
+
+**Dev:** Assemble 42 placeable designs from material-specific meshes. Preserve the original 16 save IDs and prices. Add 26 display items, six bench tools, light sources and open passages through five structures. Refine seven ProcThreeTree species through all three stages. Bake far woodland from ProcThreeTree stands and distribute 9,795 instances. UE 5.9 compiled. Standalone checks, sanitizers, release 86 notice, 297 workshop checks, 68 close-ups, six journal pages, camera sweeps, five seasonal scenes and nine historical assemblies passed. The concurrent RTX 3060 spring and rain runs at 1440p averaged 15.88 and 12.66 fps. Vulkan still warned about unfreed resources at shutdown. Equipment automation and custom sign lettering remain outside this visual pass.
+
+**Plain:** Browse real garden photos in the shop, place a cedar swing, follow the lanterns or walk through a gazebo. Look for a smoother apple skin, looser sprays of blossom and woodland beyond the garden fence.
+
+**Why:** Let players judge the scale and finish of the furnishings in the same light they see in the garden.
+
 ### [2026-12-30 12:58] Fixed
 
 **Tech:** Reproportioned the thirteen planted tree species and rebuilt Willow Water in Unreal.

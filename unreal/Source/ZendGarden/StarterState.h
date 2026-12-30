@@ -129,7 +129,8 @@ inline constexpr ObjectSpec Objects[]={
     {"Trellis screen","KitTrellisScreen",35,16,127,196,false},
     {"Worm farm","KitWormFarm",25,41,47,89,false},
     {"Stone fountain","KitFountain",75,93,93,104,false},
-    {"Lily pond","PondBank",78,192,194,40,false}
+    {"Lily pond","PondBank",78,192,194,40,false},
+#include "ExtraObjects.inl"
 };
 inline constexpr int ObjectCount=sizeof(Objects)/sizeof(Objects[0]);
 inline constexpr const char* UpgradeNames[]={"Watering can","Shears","Trowel","Rake","Gather reach"};

@@ -87,7 +87,7 @@ glass.patch(x,y,waterline,np.stack(np.broadcast_arrays(t**4,1-t*t,.1),-1))
 def rock(cx,cy,cz,w,d,h,yaw,pebble=False):
     # Rounded, fractured slabs with tilted bedding planes. Never repeat a boulder.
     u,v = grid(5 if pebble else 16, 8 if pebble else 32)
-    b=(u-.5)*pi*.991
+    b=(u-.5)*pi
     a=v*2*pi
     phase=rand(0,6)
     f=rand(.54,.88) if not pebble else .9
@@ -96,7 +96,8 @@ def rock(cx,cy,cz,w,d,h,yaw,pebble=False):
     erosion=1+.081*sin(3*a+phase+2*b)+.055*sin(5*a-3*b)+.032*cos(9*a+phase+b*4)
     dx=w*bevel(cos(b)*cos(a))*erosion
     dy=d*bevel(cos(b)*sin(a))*erosion
-    dz=h*bevel(sin(b))*erosion+dx*rand(-.22,.22)+dy*rand(-.18,.18)
+    # Bedding stays tilted, but each pole converges to a single plane.
+    dz=h*bevel(sin(b))*(1+(erosion-1)*cos(b)**2)+dx*rand(-.22,.22)+dy*rand(-.18,.18)
     x=cx+dx*cos(yaw)-dy*sin(yaw)
     y=cy+dx*sin(yaw)+dy*cos(yaw)
     z=cz+dz
@@ -110,6 +111,14 @@ def rock(cx,cy,cz,w,d,h,yaw,pebble=False):
     if not pebble:
         rgb=rgb*(1-moss[...,None]*.79)+np.array([.21,.33,.05])*moss[...,None]*.8
     bank.patch(x,y,z,rgb)
+    patch=bank.vertices[-1].reshape(*x.shape,11)
+    for row in (0,-1):
+        patch[row,:,:3]=patch[row,:,:3].mean(0)
+        # Average the adjacent ring, since there is no tangent at the pole.
+        n=patch[1 if row==0 else -2,:-1,3:6].mean(0)
+        patch[row,:,3:6]=n/np.linalg.norm(n)
+    seam=patch[:,0,3:6]+patch[:,-1,3:6]
+    patch[:,0,3:6]=patch[:,-1,3:6]=seam/np.linalg.norm(seam,axis=1,keepdims=True)
 
 
 # A rock outcrop on the far bank, two low beaches and smaller broken stone groups.

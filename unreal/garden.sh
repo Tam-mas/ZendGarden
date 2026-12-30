@@ -47,8 +47,8 @@ case "$mode" in
     fi
     echo "Desktop run: $report"
     exit "$result" ;;
-  build|import|play|editor|smoke|capture|motion|grove-test|journal-test|starter-test) ;;
-  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|grove-test|journal-test|starter-test]' >&2; exit 2 ;;
+  build|import|play|editor|smoke|capture|motion|detail-test|furniture-test|grove-test|journal-test|starter-test) ;;
+  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|detail-test|furniture-test|grove-test|journal-test|starter-test]' >&2; exit 2 ;;
 esac
 
 UE_ROOT=$(python3 Tools/engine.py)
@@ -97,10 +97,31 @@ if [[ $mode == import || ! -s Saved/pond.sha256 || $(cat Saved/pond.sha256) != "
   python3 Tests/check_art.py --pond-imported
   echo "$pond_key" > Saved/pond.sha256
 fi
+workshop=Content/Python/import_furniture.py
+workshop_key=$(sha256sum "$workshop" Content/Garden/furniture.json Authoring/SourceArt/Craft*.zmesh Authoring/Shop/Shop*.png Source/ZendGarden/ZendAssets.cpp)
+if [[ $mode == import || ! -s Saved/workshop.sha256 || $(cat Saved/workshop.sha256) != "$workshop_key" ]] ||
+   ! python3 Tests/check_art.py --workshop-imported; then
+  "$editor" "$project" -run=pythonscript "-script=$here/$workshop" \
+    -unattended -nop4 -nosplash -AllowCommandletRendering -vulkan -stdout -FullStdOutLogOutput
+  python3 Tests/check_art.py --workshop-imported
+  echo "$workshop_key" > Saved/workshop.sha256
+fi
 case "$mode" in
   import) exit 0 ;;
   editor) exec "$editor" "$project" "$@" ;;
   play) exec "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 "$@" ;;
+  detail-test)
+    report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
+    echo "Detail review $report"
+    timeout 6m "$editor" "$project" -game -windowed -ResX=1920 -ResY=1080 -vulkan -unattended -nosplash \
+      -ZendStarterTest -ZendDetailCheck "-ModelContextProtocolPort=${GARDEN_TEST_PORT:-8012}" "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
+    python3 Tests/check_furniture.py "$report" --details ;;
+  furniture-test)
+    report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
+    echo "Workshop review $report"
+    timeout 6m "$editor" "$project" -game -windowed -ResX=1920 -ResY=1080 -vulkan -unattended -nosplash \
+      -ZendStarterTest -ZendFurnitureCheck "-ModelContextProtocolPort=${GARDEN_TEST_PORT:-8012}" "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
+    python3 Tests/check_furniture.py "$report" ;;
   grove-test)
     report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
     echo "Orchard and pond review $report"

@@ -100,8 +100,12 @@ def check(directory):
             raise ValueError('Expected all requested plants to progress through three real watered mornings and mesh forms')
     if '--objects' in sys.argv:
         objects=re.findall(r'In Season object (\w+) \| parts (\d+)',log)
-        if objects != [(obj['id'],str(len(obj['parts']))) for obj in OBJECTS]:
-            raise ValueError('Missing object assembly assertions')
+        # The workshop builds each historical study from one root assembly.
+        # Its water, lights and accessories are already in the group.
+        groups=json.loads((ROOT/'Content/Garden/furniture.json').read_text())['groups']
+        expected=[(obj['id'],str(len(groups[obj['parts'][0][0]]))) for obj in OBJECTS]
+        if objects != expected:
+            raise ValueError(f'Object assembly mismatch. Expected {expected}, got {objects}')
     if '--performance' in sys.argv: check_performance(directory,resolution)
 
 
