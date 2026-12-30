@@ -47,8 +47,8 @@ case "$mode" in
     fi
     echo "Desktop run: $report"
     exit "$result" ;;
-  build|import|play|editor|smoke|capture|motion|journal-test|starter-test) ;;
-  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|journal-test|starter-test]' >&2; exit 2 ;;
+  build|import|play|editor|smoke|capture|motion|grove-test|journal-test|starter-test) ;;
+  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|grove-test|journal-test|starter-test]' >&2; exit 2 ;;
 esac
 
 UE_ROOT=$(python3 Tools/engine.py)
@@ -86,10 +86,27 @@ if [[ $mode == import || ! -f $pass || $visibility -nt $pass ]]; then
     -unattended -nop4 -nosplash -AllowCommandletRendering -vulkan -stdout -FullStdOutLogOutput
   [[ -s $pass ]] || { echo "Visibility material import failed." >&2; exit 1; }
 fi
+# Water has its own shader and four meshes. Shoreline edits should not
+# invalidate the unrelated bark, ground and plant material cache.
+pond=Content/Python/import_pond.py
+pond_key=$(sha256sum "$pond" Content/Garden/pond.json Authoring/SourceArt/Pond*.zmesh Source/ZendGarden/ZendAssets.cpp)
+if [[ $mode == import || ! -s Saved/pond.sha256 || $(cat Saved/pond.sha256) != "$pond_key" ]] ||
+   ! python3 Tests/check_art.py --pond-imported; then
+  "$editor" "$project" -run=pythonscript "-script=$here/$pond" \
+    -unattended -nop4 -nosplash -AllowCommandletRendering -vulkan -stdout -FullStdOutLogOutput
+  python3 Tests/check_art.py --pond-imported
+  echo "$pond_key" > Saved/pond.sha256
+fi
 case "$mode" in
   import) exit 0 ;;
   editor) exec "$editor" "$project" "$@" ;;
   play) exec "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 "$@" ;;
+  grove-test)
+    report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
+    echo "Orchard and pond review $report"
+    timeout 6m "$editor" "$project" -game -windowed -ResX=1920 -ResY=1080 -vulkan -unattended -nosplash \
+      -ZendStarterTest -ZendGroveCheck "-ModelContextProtocolPort=${GARDEN_TEST_PORT:-8012}" "-abslog=$report/engine.log" "-ZendRun=$(basename "$report")" "$@"
+    python3 Tests/check_grove.py "$report" ;;
   journal-test)
     report=$(mktemp -d "$here/Saved/verify-XXXXXXXX")
     echo "HUD review $report"

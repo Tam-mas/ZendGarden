@@ -156,6 +156,23 @@ int main() {
         assert(Fit*Profiles[P.Kind].Sign+WindRoom(P.Kind)<=Gap.Sign+.001f);
         assert(Fit*Profiles[P.Kind].Base+WindRoom(P.Kind)*.32f<=Gap.Rail+.001f);
     }
+    // A crown can overhang a low object. Mature trunk clearance must survive
+    // a round trip without squeezing any specimen in the original layout.
+    Garden Grove;Grove.New();
+    int TreeForms=0;
+    for(const auto& P:Grove.Current.Plants){
+        const auto& Spec=Profiles[P.Kind];
+        assert(Spec.Clearance>0 && Spec.Clearance<=Spec.Crown);
+        if(Spec.Layer!=3 && P.Kind!=89)continue;
+        assert(Grove.Fit(P.Kind,P.X,P.Y,P.Container,P.UID)==1.f);
+        assert(Spec.Height>4 && Spec.Height<12 && Spec.Base<50);
+        ++TreeForms;
+    }
+    assert(TreeForms==39);
+    const int Pond=Grove.ObjectAt(3350,0);
+    assert(Pond>=0 && Grove.Current.Props[Pond].Kind==15);
+    assert(Decode(Encode(Grove.Current),Copy));
+    assert(Copy.Props[Pond].Kind==15 && Copy.Props[Pond].X==3350 && Copy.Props[Pond].Y==0);
     for(float T=0;T<87;T+=.1f){const float W=Zend::Gust(T);assert(W>=-.19f&&W<=1);assert(std::abs(W-Zend::Gust(T+29))<.0001f);}
     assert(Zend::Gust(3)==0&&Zend::Gust(19)==0&&Zend::Gust(11)>.87&&Zend::Gust(14)<0&&Zend::Gust(NAN)==0);
     assert(std::abs(Zend::Gust(12.4f,1000,0)-Zend::Gust(11))<.121f);

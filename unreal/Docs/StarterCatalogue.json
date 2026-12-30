@@ -4,6 +4,7 @@
     "spread_cm": [
       18,
       24,
+      24,
       24
     ],
     "godot_id": 2,
@@ -20,6 +21,7 @@
     "spread_cm": [
       29,
       38,
+      39,
       39
     ],
     "godot_id": 0,
@@ -34,6 +36,7 @@
   {
     "id": "Grass",
     "spread_cm": [
+      38,
       38,
       38,
       38
@@ -52,6 +55,7 @@
     "spread_cm": [
       40,
       40,
+      40,
       40
     ],
     "godot_id": -1,
@@ -67,6 +71,7 @@
     "id": "Lavender",
     "spread_cm": [
       25,
+      29,
       29,
       29
     ],
@@ -84,6 +89,7 @@
     "spread_cm": [
       30,
       36,
+      36,
       36
     ],
     "godot_id": 165,
@@ -99,6 +105,7 @@
     "id": "BlackEyedSusan",
     "spread_cm": [
       23,
+      29,
       29,
       29
     ],
@@ -116,6 +123,7 @@
     "spread_cm": [
       18,
       28,
+      28,
       28
     ],
     "godot_id": 158,
@@ -130,6 +138,7 @@
   {
     "id": "Poppy",
     "spread_cm": [
+      27,
       27,
       27,
       27
@@ -148,6 +157,7 @@
     "spread_cm": [
       25,
       35,
+      35,
       35
     ],
     "godot_id": 66,
@@ -163,6 +173,7 @@
     "id": "Bluebell",
     "spread_cm": [
       13,
+      24,
       24,
       24
     ],
@@ -180,6 +191,7 @@
     "spread_cm": [
       18,
       44,
+      47,
       47
     ],
     "godot_id": 3,
@@ -195,6 +207,7 @@
     "id": "Iris",
     "spread_cm": [
       21,
+      44,
       44,
       44
     ],
@@ -212,6 +225,7 @@
     "spread_cm": [
       20,
       23,
+      23,
       23
     ],
     "godot_id": 64,
@@ -228,6 +242,7 @@
     "spread_cm": [
       34,
       48,
+      48,
       48
     ],
     "godot_id": 20,
@@ -242,6 +257,7 @@
   {
     "id": "BostonFern",
     "spread_cm": [
+      69,
       69,
       69,
       69
@@ -260,6 +276,7 @@
     "spread_cm": [
       20,
       83,
+      83,
       83
     ],
     "godot_id": -1,
@@ -276,6 +293,7 @@
     "spread_cm": [
       56,
       57,
+      57,
       57
     ],
     "godot_id": -1,
@@ -290,6 +308,7 @@
   {
     "id": "BlueFescue",
     "spread_cm": [
+      26,
       26,
       26,
       26
@@ -308,6 +327,7 @@
     "spread_cm": [
       21,
       38,
+      38,
       38
     ],
     "godot_id": 52,
@@ -322,6 +342,7 @@
   {
     "id": "Strawberry",
     "spread_cm": [
+      31,
       31,
       31,
       31
@@ -340,6 +361,7 @@
     "spread_cm": [
       29,
       59,
+      59,
       59
     ],
     "godot_id": 47,
@@ -355,6 +377,7 @@
     "id": "Pepper",
     "spread_cm": [
       20,
+      36,
       36,
       36
     ],
@@ -372,6 +395,7 @@
     "spread_cm": [
       46,
       48,
+      48,
       48
     ],
     "godot_id": 3,
@@ -387,6 +411,7 @@
     "id": "LilyOfTheValley",
     "spread_cm": [
       11,
+      12,
       12,
       12
     ],
@@ -404,6 +429,7 @@
     "spread_cm": [
       42,
       44,
+      44,
       44
     ],
     "godot_id": 4,
@@ -420,6 +446,7 @@
     "spread_cm": [
       100,
       121,
+      122,
       122
     ],
     "godot_id": 5,
@@ -435,6 +462,7 @@
     "id": "Peony",
     "spread_cm": [
       25,
+      36,
       36,
       36
     ],
@@ -452,6 +480,7 @@
     "spread_cm": [
       15,
       27,
+      31,
       31
     ],
     "godot_id": 9,
@@ -466,6 +495,7 @@
   {
     "id": "Sedge",
     "spread_cm": [
+      36,
       36,
       36,
       36
@@ -484,6 +514,7 @@
     "spread_cm": [
       67,
       67,
+      67,
       67
     ],
     "godot_id": 17,
@@ -500,6 +531,7 @@
     "spread_cm": [
       53,
       83,
+      91,
       91
     ],
     "godot_id": 22,
@@ -516,6 +548,7 @@
     "spread_cm": [
       108,
       113,
+      129,
       129
     ],
     "godot_id": 23,
@@ -532,6 +565,7 @@
     "spread_cm": [
       71,
       99,
+      112,
       112
     ],
     "godot_id": 27,
@@ -548,6 +582,7 @@
     "spread_cm": [
       19,
       32,
+      32,
       32
     ],
     "godot_id": 46,
@@ -562,6 +597,7 @@
   {
     "id": "Lettuce",
     "spread_cm": [
+      25,
       25,
       25,
       25
@@ -580,6 +616,7 @@
     "spread_cm": [
       82,
       103,
+      103,
       103
     ],
     "godot_id": 49,
@@ -595,6 +632,7 @@
     "id": "Aloe",
     "spread_cm": [
       24,
+      27,
       27,
       27
     ],
@@ -612,6 +650,7 @@
     "spread_cm": [
       35,
       44,
+      44,
       44
     ],
     "godot_id": 116,
@@ -628,6 +667,7 @@
     "spread_cm": [
       41,
       140,
+      146,
       146
     ],
     "godot_id": 118,
@@ -643,6 +683,7 @@
     "id": "Jade",
     "spread_cm": [
       14,
+      54,
       54,
       54
     ],
@@ -660,6 +701,7 @@
     "spread_cm": [
       31,
       42,
+      42,
       42
     ],
     "godot_id": 63,
@@ -676,6 +718,7 @@
     "spread_cm": [
       117,
       168,
+      185,
       185
     ],
     "godot_id": 198,
@@ -691,6 +734,7 @@
     "id": "Zinnia",
     "spread_cm": [
       13,
+      17,
       17,
       17
     ],
@@ -708,6 +752,7 @@
     "spread_cm": [
       19,
       29,
+      29,
       29
     ],
     "godot_id": 148,
@@ -723,6 +768,7 @@
     "id": "Campion",
     "spread_cm": [
       12,
+      17,
       17,
       17
     ],
@@ -740,6 +786,7 @@
     "spread_cm": [
       24,
       25,
+      25,
       25
     ],
     "godot_id": 164,
@@ -755,6 +802,7 @@
     "id": "Flannel",
     "spread_cm": [
       17,
+      26,
       26,
       26
     ],
@@ -772,6 +820,7 @@
     "spread_cm": [
       15,
       27,
+      27,
       27
     ],
     "godot_id": 171,
@@ -788,6 +837,7 @@
     "spread_cm": [
       13,
       17,
+      17,
       17
     ],
     "godot_id": 173,
@@ -802,6 +852,7 @@
   {
     "id": "Snowdrop",
     "spread_cm": [
+      10,
       10,
       10,
       10
@@ -820,6 +871,7 @@
     "spread_cm": [
       8,
       8,
+      8,
       8
     ],
     "godot_id": 175,
@@ -836,6 +888,7 @@
     "spread_cm": [
       15,
       15,
+      17,
       17
     ],
     "godot_id": 182,
@@ -850,6 +903,7 @@
   {
     "id": "Columbine",
     "spread_cm": [
+      22,
       22,
       22,
       22
@@ -868,6 +922,7 @@
     "spread_cm": [
       11,
       11,
+      11,
       11
     ],
     "godot_id": 196,
@@ -884,6 +939,7 @@
     "spread_cm": [
       57,
       60,
+      60,
       60
     ],
     "godot_id": 15,
@@ -898,6 +954,7 @@
   {
     "id": "Chamomile",
     "spread_cm": [
+      13,
       13,
       13,
       13
@@ -916,6 +973,7 @@
     "spread_cm": [
       51,
       51,
+      51,
       51
     ],
     "godot_id": 108,
@@ -931,6 +989,7 @@
     "id": "BloodGrass",
     "spread_cm": [
       28,
+      42,
       42,
       42
     ],
@@ -948,6 +1007,7 @@
     "spread_cm": [
       46,
       53,
+      53,
       53
     ],
     "godot_id": 111,
@@ -962,6 +1022,7 @@
   {
     "id": "HairGrass",
     "spread_cm": [
+      51,
       51,
       51,
       51
@@ -980,6 +1041,7 @@
     "spread_cm": [
       29,
       29,
+      29,
       29
     ],
     "godot_id": 113,
@@ -994,6 +1056,7 @@
   {
     "id": "PinkMuhly",
     "spread_cm": [
+      59,
       59,
       59,
       59
@@ -1012,6 +1075,7 @@
     "spread_cm": [
       25,
       30,
+      30,
       30
     ],
     "godot_id": 140,
@@ -1026,6 +1090,7 @@
   {
     "id": "SheepFescue",
     "spread_cm": [
+      22,
       22,
       22,
       22
@@ -1044,6 +1109,7 @@
     "spread_cm": [
       83,
       101,
+      101,
       101
     ],
     "godot_id": 21,
@@ -1060,6 +1126,7 @@
     "spread_cm": [
       63,
       100,
+      115,
       115
     ],
     "godot_id": 24,
@@ -1075,6 +1142,7 @@
     "id": "Boxwood",
     "spread_cm": [
       48,
+      66,
       66,
       66
     ],
@@ -1092,6 +1160,7 @@
     "spread_cm": [
       71,
       94,
+      94,
       94
     ],
     "godot_id": 26,
@@ -1108,6 +1177,7 @@
     "spread_cm": [
       69,
       112,
+      135,
       135
     ],
     "godot_id": 200,
@@ -1124,6 +1194,7 @@
     "spread_cm": [
       87,
       146,
+      156,
       156
     ],
     "godot_id": 201,
@@ -1140,6 +1211,7 @@
     "spread_cm": [
       79,
       127,
+      151,
       151
     ],
     "godot_id": 202,
@@ -1155,6 +1227,7 @@
     "id": "Forsythia",
     "spread_cm": [
       77,
+      174,
       174,
       174
     ],
@@ -1172,6 +1245,7 @@
     "spread_cm": [
       73,
       81,
+      81,
       81
     ],
     "godot_id": 207,
@@ -1188,6 +1262,7 @@
     "spread_cm": [
       60,
       135,
+      135,
       135
     ],
     "godot_id": 208,
@@ -1202,9 +1277,10 @@
   {
     "id": "Sakura",
     "spread_cm": [
-      23,
-      129,
-      312
+      20,
+      50,
+      238,
+      150
     ],
     "godot_id": 28,
     "godot_name": "Cherry blossom",
@@ -1212,15 +1288,16 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 3,
-    "height": 3.864867925643921,
+    "height": 6.576028347015381,
     "mapping": "original care profile"
   },
   {
     "id": "SilverBirch",
     "spread_cm": [
-      23,
-      108,
-      175
+      21,
+      43,
+      294,
+      128
     ],
     "godot_id": 29,
     "godot_name": "Silver birch",
@@ -1228,15 +1305,16 @@
     "layer": 3,
     "condition": "any",
     "seasons": 15,
-    "height": 3.878267288208008,
+    "height": 10.334510803222656,
     "mapping": "original care profile"
   },
   {
     "id": "Acer",
     "spread_cm": [
-      26,
-      144,
-      292
+      15,
+      72,
+      251,
+      217
     ],
     "godot_id": 30,
     "godot_name": "Japanese maple",
@@ -1244,15 +1322,16 @@
     "layer": 3,
     "condition": "shade",
     "seasons": 7,
-    "height": 3.6455373764038086,
+    "height": 5.162424087524414,
     "mapping": "original care profile"
   },
   {
     "id": "Olive",
     "spread_cm": [
       25,
-      137,
-      406
+      57,
+      261,
+      170
     ],
     "godot_id": 31,
     "godot_name": "Olive",
@@ -1260,15 +1339,16 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 3.937088966369629,
+    "height": 5.3943328857421875,
     "mapping": "original care profile"
   },
   {
     "id": "WeepingWillow",
     "spread_cm": [
-      162,
-      413,
-      413
+      28,
+      122,
+      355,
+      347
     ],
     "godot_id": 32,
     "godot_name": "Willow",
@@ -1276,15 +1356,16 @@
     "layer": 3,
     "condition": "water",
     "seasons": 15,
-    "height": 3.982853889465332,
+    "height": 8.326143264770508,
     "mapping": "original care profile"
   },
   {
     "id": "Magnolia",
     "spread_cm": [
       23,
-      127,
-      339
+      81,
+      431,
+      242
     ],
     "godot_id": 33,
     "godot_name": "Magnolia",
@@ -1292,15 +1373,16 @@
     "layer": 3,
     "condition": "any",
     "seasons": 3,
-    "height": 4.3376030921936035,
+    "height": 8.378738403320312,
     "mapping": "original care profile"
   },
   {
     "id": "Lemon",
     "spread_cm": [
-      15,
-      81,
-      226
+      13,
+      48,
+      168,
+      135
     ],
     "godot_id": 34,
     "godot_name": "Lemon",
@@ -1308,15 +1390,16 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 3.750143527984619,
+    "height": 4.614912986755371,
     "mapping": "original care profile"
   },
   {
     "id": "Apple",
     "spread_cm": [
-      40,
-      175,
-      365
+      18,
+      68,
+      238,
+      187
     ],
     "godot_id": 35,
     "godot_name": "Apple",
@@ -1324,15 +1407,16 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 7,
-    "height": 3.315427303314209,
+    "height": 4.193819046020508,
     "mapping": "original care profile"
   },
   {
     "id": "Ginkgo",
     "spread_cm": [
-      16,
-      87,
-      215
+      24,
+      41,
+      293,
+      123
     ],
     "godot_id": 81,
     "godot_name": "Ginkgo",
@@ -1340,15 +1424,16 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 4.244547367095947,
+    "height": 10.289155006408691,
     "mapping": "original care profile"
   },
   {
     "id": "Pear",
     "spread_cm": [
-      15,
-      80,
-      224
+      18,
+      44,
+      227,
+      130
     ],
     "godot_id": 83,
     "godot_name": "Pear",
@@ -1356,7 +1441,7 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 6,
-    "height": 4.022953510284424,
+    "height": 6.423223972320557,
     "mapping": "original care profile"
   },
   {
@@ -1364,6 +1449,7 @@
     "spread_cm": [
       117,
       154,
+      173,
       173
     ],
     "godot_id": 38,
@@ -1380,6 +1466,7 @@
     "spread_cm": [
       87,
       122,
+      128,
       128
     ],
     "godot_id": 39,
@@ -1395,6 +1482,7 @@
     "id": "Grevillea",
     "spread_cm": [
       78,
+      117,
       117,
       117
     ],
@@ -1412,6 +1500,7 @@
     "spread_cm": [
       64,
       66,
+      66,
       66
     ],
     "godot_id": 41,
@@ -1426,9 +1515,10 @@
   {
     "id": "LillyPilly",
     "spread_cm": [
-      15,
-      85,
-      252
+      18,
+      55,
+      310,
+      166
     ],
     "godot_id": 42,
     "godot_name": "Lilly pilly",
@@ -1436,12 +1526,13 @@
     "layer": 2,
     "condition": "any",
     "seasons": 15,
-    "height": 3.9337639808654785,
+    "height": 6.794164180755615,
     "mapping": "original care profile"
   },
   {
     "id": "Lomandra",
     "spread_cm": [
+      59,
       59,
       59,
       59
@@ -1458,9 +1549,10 @@
   {
     "id": "RiverGum",
     "spread_cm": [
-      35,
-      195,
-      405
+      44,
+      58,
+      518,
+      175
     ],
     "godot_id": 45,
     "godot_name": "Eucalyptus",
@@ -1468,15 +1560,16 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 4.159167289733887,
+    "height": 10.984771728515625,
     "mapping": "original care profile"
   },
   {
     "id": "SnowGum",
     "spread_cm": [
-      35,
-      199,
-      337
+      30,
+      99,
+      320,
+      272
     ],
     "godot_id": 92,
     "godot_name": "Snow gum",
@@ -1484,13 +1577,14 @@
     "layer": 3,
     "condition": "sun",
     "seasons": 15,
-    "height": 3.192535877227783,
+    "height": 5.578049659729004,
     "mapping": "original care profile"
   },
   {
     "id": "Correa",
     "spread_cm": [
       86,
+      97,
       97,
       97
     ],
@@ -1508,6 +1602,7 @@
     "spread_cm": [
       77,
       111,
+      111,
       111
     ],
     "godot_id": 216,
@@ -1522,6 +1617,7 @@
   {
     "id": "Radish",
     "spread_cm": [
+      23,
       23,
       23,
       23
@@ -1540,6 +1636,7 @@
     "spread_cm": [
       28,
       47,
+      47,
       47
     ],
     "godot_id": 53,
@@ -1556,6 +1653,7 @@
     "spread_cm": [
       17,
       25,
+      25,
       25
     ],
     "godot_id": 54,
@@ -1570,6 +1668,7 @@
   {
     "id": "Maize",
     "spread_cm": [
+      92,
       92,
       92,
       92
@@ -1588,6 +1687,7 @@
     "spread_cm": [
       65,
       70,
+      70,
       70
     ],
     "godot_id": 56,
@@ -1602,6 +1702,7 @@
   {
     "id": "Beetroot",
     "spread_cm": [
+      30,
       30,
       30,
       30
@@ -1620,6 +1721,7 @@
     "spread_cm": [
       66,
       84,
+      84,
       84
     ],
     "godot_id": 97,
@@ -1635,6 +1737,7 @@
     "id": "Rhubarb",
     "spread_cm": [
       65,
+      77,
       77,
       77
     ],
@@ -1652,6 +1755,7 @@
     "spread_cm": [
       24,
       52,
+      52,
       52
     ],
     "godot_id": 99,
@@ -1666,6 +1770,7 @@
   {
     "id": "Leek",
     "spread_cm": [
+      32,
       32,
       32,
       32
@@ -1684,6 +1789,7 @@
     "spread_cm": [
       11,
       28,
+      28,
       28
     ],
     "godot_id": 117,
@@ -1700,6 +1806,7 @@
     "spread_cm": [
       42,
       48,
+      58,
       58
     ],
     "godot_id": 120,
@@ -1714,6 +1821,7 @@
   {
     "id": "SnowballEcheveria",
     "spread_cm": [
+      13,
       13,
       13,
       13
@@ -1732,6 +1840,7 @@
     "spread_cm": [
       15,
       15,
+      15,
       15
     ],
     "godot_id": 126,
@@ -1746,6 +1855,7 @@
   {
     "id": "Haworthia",
     "spread_cm": [
+      10,
       10,
       10,
       10
@@ -1764,6 +1874,7 @@
     "spread_cm": [
       17,
       17,
+      17,
       17
     ],
     "godot_id": 135,
@@ -1780,6 +1891,7 @@
     "spread_cm": [
       29,
       44,
+      65,
       65
     ],
     "godot_id": 238,
@@ -1796,6 +1908,7 @@
     "spread_cm": [
       37,
       69,
+      81,
       81
     ],
     "godot_id": 239,
@@ -1811,6 +1924,7 @@
     "id": "Fishhook",
     "spread_cm": [
       33,
+      46,
       46,
       46
     ],
@@ -1828,6 +1942,7 @@
     "spread_cm": [
       18,
       23,
+      23,
       23
     ],
     "godot_id": 251,
@@ -1842,6 +1957,7 @@
   {
     "id": "FlyAgaric",
     "spread_cm": [
+      20,
       20,
       20,
       20
@@ -1860,6 +1976,7 @@
     "spread_cm": [
       18,
       18,
+      18,
       18
     ],
     "godot_id": 279,
@@ -1874,6 +1991,7 @@
   {
     "id": "Chanterelle",
     "spread_cm": [
+      17,
       17,
       17,
       17
@@ -1892,6 +2010,7 @@
     "spread_cm": [
       14,
       14,
+      14,
       14
     ],
     "godot_id": 281,
@@ -1906,6 +2025,7 @@
   {
     "id": "PinkOyster",
     "spread_cm": [
+      8,
       8,
       8,
       8
@@ -1924,6 +2044,7 @@
     "spread_cm": [
       10,
       10,
+      10,
       10
     ],
     "godot_id": 284,
@@ -1938,6 +2059,7 @@
   {
     "id": "Inkcap",
     "spread_cm": [
+      12,
       12,
       12,
       12
@@ -1956,6 +2078,7 @@
     "spread_cm": [
       32,
       32,
+      32,
       32
     ],
     "godot_id": 288,
@@ -1972,6 +2095,7 @@
     "spread_cm": [
       11,
       11,
+      11,
       11
     ],
     "godot_id": 290,
@@ -1986,6 +2110,7 @@
   {
     "id": "Milkcap",
     "spread_cm": [
+      25,
       25,
       25,
       25

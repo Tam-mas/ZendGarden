@@ -43,6 +43,60 @@ void AStarterCharacter::TestTick(float Delta) {
         if(TestTime>15){Check(false,TEXT("Screenshot written"));TestPendingShot.Empty();TestTime=0;}
         return;
     }
+    if(FParse::Param(FCommandLine::Get(),TEXT("ZendGroveCheck"))){
+        if(TestStep==0){
+            if(TestTime<2)return;
+            Garden.New();Sync();Environment->WindOverride=0;
+            const TCHAR* Pieces[]={TEXT("PondBank"),TEXT("PondBed"),TEXT("PondBloom"),TEXT("PondSurface"),TEXT("PondLight")};
+            BuildKind=15;BuildYaw=45;Reach=true;Target=FVector(4890,2800,0);ShowCursor();
+            Check(Previews.Num()==5,TEXT("Pond preview has all five layers"));
+            for(auto* Part:Previews){
+                FTransform T;
+                Check(Part->GetInstanceTransform(0,T)&&T.GetLocation().Equals(Target,1)&&FMath::IsNearlyEqual(T.Rotator().Yaw,45.,.1),
+                    TEXT("Each pond preview layer moves and rotates together"));
+            }
+            Cancel();Quiet=true;
+            Check(!Previews.Num(),TEXT("Cancel clears all preview layers"));
+            for(const auto* Piece:Pieces){
+                auto* Part=GetBatch(FString(TEXT("Prop:"))+Piece);
+                FTransform T;
+                Check(Part&&Part->GetInstanceCount()==1&&Part->GetInstanceTransform(0,T)&&T.GetLocation().Equals(FVector(3350,0,0),1),
+                    TEXT("Placed pond layers share a single anchor"));
+            }
+            TestShot(TEXT("WillowWater"),FVector(2920,-210,165),FVector(3360,0,36));Next();return;
+        }
+        if(TestStep==1){TestShot(TEXT("WaterLilies"),FVector(3180,-110,79),FVector(3360,-38,14));Next();return;}
+        if(TestStep==2){TestShot(TEXT("Bank"),FVector(3490,186,83),FVector(3400,35,13));Next();return;}
+        if(TestStep==3){TestShot(TEXT("Orchard"),FVector(-4400,2440,163),FVector(-2750,2950,324));Next();return;}
+        if(TestStep==4){TestShot(TEXT("GumBark"),FVector(1230,3300,142),FVector(967,3610,242));Next();return;}
+        if(TestStep==5){TestShot(TEXT("OliveBark"),FVector(-1150,2710,154),FVector(-1450,2900,147));Next();return;}
+        if(TestStep<19){
+            const int Kinds[]={75,76,77,78,79,80,81,82,83,84,89,91,92};
+            const int K=Kinds[TestStep-6];
+            int I=0;while(I<ExhibitCount&&ExhibitKind(I)!=K)++I;
+            const auto B=Exhibit(I);
+            const float H=Profiles[K].Height*100;
+            for(const TCHAR* Stage:{TEXT("Young"),TEXT("Developing"),TEXT("")}){
+                const FString Base=TEXT("Plant:")+FString(UTF8_TO_TCHAR(Zend::PlantKeys[K]))+Stage;
+                FTransform Leaf,Wood;
+                Check(GetBatch(Base+TEXT("Leaf"))->GetInstanceTransform(0,Leaf)
+                    &&GetBatch(Base+TEXT("Stem"))->GetInstanceTransform(0,Wood)
+                    &&Leaf.Equals(Wood)&&FMath::IsNearlyEqual(Leaf.GetScale3D().X,Leaf.GetScale3D().Z,.001),
+                    TEXT("Tree and bark retain authored proportions at every stage"));
+            }
+            const FVector Focus(B.X+36,B.Y,H*.46f);
+            TestShot(*FString::Printf(TEXT("HomeBed%03d"),K),Focus+FVector(-B.Width*.14,H*1.35f,H*.95f),Focus);Next();return;
+        }
+        if(TestStep==19){
+            TestShot(TEXT("HomeAerial"),FVector(-4800,-5800,8300),FVector(0,0,80));Next();return;
+        }
+        if(TestStep==20){
+            Garden.Current.Dusk=true;Sync();
+            TestShot(TEXT("PondDusk"),FVector(3080,-114,126),FVector(3350,12,37));Next();return;
+        }
+        UE_LOG(LogTemp,Display,TEXT("Grove review complete. %d checks, %d screenshots, %d failures."),TestChecks,TestScreens,TestFailures);
+        FPlatformMisc::RequestExit(false);return;
+    }
     // Short display-only pass for additional desktop resolutions. No save writes.
     if(FParse::Param(FCommandLine::Get(),TEXT("ZendJournalCheck"))){
         if(TestStep==0){

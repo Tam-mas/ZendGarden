@@ -2,9 +2,13 @@
 
 A playable starter garden with four connected walks on 104 × 88 metres, built and tested with Unreal Engine 5.9. Grow two cosmos for Hazel, gather your first basket, then buy a chair and find somewhere peaceful to sit. Movement, planting, watering, harvesting and pruning follow the original Godot game, adapted to Unreal character collision and the new botanical models.
 
-[Plant register and original catalogue coverage](Docs/HomePlants.md) · [Walks, save migration and HUD controls](Docs/StarterArea.md)
+[Compare the old and new pond and orchard](Previews/Grove/index.html) · [Plant register and original catalogue coverage](Docs/HomePlants.md) · [Walks, save migration and HUD controls](Docs/StarterArea.md)
 
 Choose **Tab → Seeds → Details → Guide me to this bed** for directions to any of the 125 varieties. **Tab → Settings → HUD** cycles three layouts. The original centre connects to The Beginning, Willow Water, Fern Hollow and Sunrise Terrace. Each variety has three living specimens on a new save.
+
+![Willow Water in the playable garden](Previews/Grove/WillowWater.jpg)
+
+Take the eastern walk to the lily pond. At dusk the little stone lantern lights the bank. The orchard and native beds are in The Beginning. Try searching Seeds for the river red gum, olive or silver birch and choose **Guide me to this bed**.
 
 ![The playable starter garden](Previews/Collection/Layout0.jpg)
 
@@ -21,7 +25,7 @@ The earlier [spring](Previews/Spring.jpg) and [autumn](Previews/Autumn.jpg) sour
 
 ## First launch on Linux
 
-Use a checkout of this branch including the root assets directory. Close any editor session on this project before importing. You need a working Unreal Engine Linux C++ build environment, Vulkan, Python 3 and a C++20 compiler. The launcher checks Unreal’s Linux installation registry, common home, /opt and /usr/local locations, and UnrealEditor on PATH. It selects the highest installed patch matching the project's major and minor version. To select another installation, set UE_ROOT to its absolute folder containing Engine. Set BLENDER to the Blender executable if needed. The project targets Unreal 5.9 and finds registered installations, including engines on mounted drives. Unreal 5.9 can also be selected explicitly with `UE_ROOT=/path/to/UE_5.9`; this does not change the project association.
+Use a checkout of this branch including the root assets directory. Close any editor session on this project before importing. You need a working Unreal Engine Linux C++ build environment, Vulkan, Python 3 and a C++20 compiler. The catalogue checks also need NumPy. The launcher checks Unreal’s Linux installation registry, common home, /opt and /usr/local locations, and UnrealEditor on PATH. It selects the highest installed patch matching the project's major and minor version. To select another installation, set UE_ROOT to its absolute folder containing Engine. Set BLENDER to the Blender executable if needed. The project targets Unreal 5.9 and finds registered installations, including engines on mounted drives. Unreal 5.9 can also be selected explicitly with `UE_ROOT=/path/to/UE_5.9`; this does not change the project association.
 
 ```bash
 cd unreal
@@ -104,6 +108,10 @@ MESA_VK_DEVICE_SELECT=10de:2c05 \
 
 This exercises a disposable garden and records 306 game screenshots, then starts Unreal again to verify reload and capture a resume view. For a shorter 720p check of six journal pages, the tool table, pond and two matched camera pans, use `./garden.sh journal-test -RenderOffScreen` with the same environment. The pan report requires Pillow and NumPy. See the [starter test report](Previews/Starter.md) and [scope and Godot mapping](Docs/StarterArea.md). The full world, progression, companions, breeding, irrigation and Challenge Garden remain future work.
 
+### Orchard and pond review
+
+`./garden.sh grove-test -RenderOffScreen` uses a temporary garden at 1920 × 1080. It checks the bark and foliage transforms of the 39 planted tree forms plus the pond preview, rotation, cancellation and placed components. It records an aerial, the orchard walk, two trunk studies, thirteen beds and four pond views. Use `python3 Tools/grove_gallery.py Saved/verify-XXXXXXXX` with that report to publish the [comparison gallery](Previews/Grove/index.html) and refresh the corresponding collection pictures. Earlier pictures in `Previews/Grove/Before*.jpg` come from commit `b44f947`.
+
 ## Blender and ProcThreeTree
 
 The project contains the generated geometry. No network access, Node installation or Blender session is required for Unreal import. The [ProcThreeTree](https://samg-coder.github.io/ProcThreeTree/) adapter in Authoring/Tools/grow.mjs separates the children of each maple limb. The same four group IDs drive exposed branch meshes and landing targets. Keep the [MIT notice](Authoring/ProcThreeTree-LICENSE.txt) with the assets.
@@ -120,6 +128,8 @@ To regenerate the botanical library, use a separate ProcThreeTree checkout at co
 For the expanded surroundings, run `node Authoring/Tools/grow_scenery.mjs /path/to/ProcThreeTree`, then `python3 Authoring/Tools/scenery.py`. The first produces three tree species and woodland/soil/gravel maps. The second places grouped stands and builds four irregular ridges. After the botanical, object and scenery steps, run `python3 Authoring/Tools/garden_detail.py` with NumPy, SciPy and Pillow to generate the knotted timber, split stones, raised loam, curved grass fans, relief and fruit clearance. `python3 Tools/starter_catalogue.py` refreshes the original-game care mapping. `python3 Tools/interface_assets.py` prepares the original UI assets and photos; its four fern source portraits can be regenerated with `Authoring/Tools/fern_portraits.py` in isolated background Blender. Source art and portraits are checked in, so these authoring steps are optional for players.
 
 To refresh only the eighty new species after changing a recipe, use `node Authoring/Tools/grow_stages.mjs /path/to/ProcThreeTree --home-only`. Run the catalogue and interface scripts above, then `python3 Tools/home_index.py`. The 10 extra shop objects and 6 static tools are converted from the original game by `python3 Authoring/Tools/home_kit.py /path/to/assets` using NumPy, Pillow and SciPy. Each binary must match the project GLB or its Git LFS hash. The converter packs original colour and normal images into a shared atlas.
+
+Use `node Authoring/Tools/grow_stages.mjs /path/to/ProcThreeTree --trees-only` to rebuild the thirteen planted tree species. Follow it with `python3 Tools/starter_catalogue.py` and `python3 Tools/home_index.py`. The original pond GLB remains in the historical furniture atlas. The playable pond now uses the five meshes from `python3 Authoring/Tools/pond.py` and its own water material in `Content/Python/import_pond.py`. The launcher checks their source hashes and imports them after the shared materials.
 
 ## First desktop playtest
 

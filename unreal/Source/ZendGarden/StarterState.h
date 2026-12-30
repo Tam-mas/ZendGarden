@@ -83,10 +83,8 @@ inline Clearance BedGap(float X,float Y) {
 }
 inline bool SolidCrop(int K) { return Profiles[K].GodotID==49; } // pumpkin
 inline float WindRoom(int K) { return SolidCrop(K)?0.f:20.f; }
-inline float GardenWidth(int K) {
-    return Profiles[K].Layer==3?std::min(1.f,135.f/Profiles[K].Crown):1.f;
-}
-inline float Crown(int K) { return Profiles[K].Crown*GardenWidth(K)+WindRoom(K); }
+// Use the lower crown for placement. A tree can spread over a fence or seat.
+inline float Crown(int K) { return Profiles[K].Clearance+WindRoom(K); }
 inline int Habitat(float X,float Y) { const int B=BedIndex(X,Y);return B>=3?std::max(1,Profiles[ExhibitKind(B-3)].Condition):B==1?2:B==2?3:1; }
 inline int TerrainCell(float X,float Y) {
     if (!Inside(X,Y,450,749.99f,-600,-300.01f)) return -1;
@@ -131,7 +129,7 @@ inline constexpr ObjectSpec Objects[]={
     {"Trellis screen","KitTrellisScreen",35,16,127,196,false},
     {"Worm farm","KitWormFarm",25,41,47,89,false},
     {"Stone fountain","KitFountain",75,93,93,104,false},
-    {"Lily pond","KitPond",78,192,194,40,false}
+    {"Lily pond","PondBank",78,192,194,40,false}
 };
 inline constexpr int ObjectCount=sizeof(Objects)/sizeof(Objects[0]);
 inline constexpr const char* UpgradeNames[]={"Watering can","Shears","Trowel","Rake","Gather reach"};
@@ -197,11 +195,11 @@ struct Garden {
         if(Container)Limit=std::min(Limit,20.f/Spec.Base);
         for(const auto& O:Current.Props)if(O.UID!=Container){
             const float D=BoxGap(X,Y,O.X,O.Y,ExtentX(O),ExtentY(O));
-            Limit=std::min(Limit,(D-Wind)/Spec.Crown);
+            Limit=std::min(Limit,(D-Wind)/Spec.Clearance);
         }
         for(const auto& P:Current.Plants)if(P.UID!=Ignore&&!(P.Wild&&P.Cuts>=3)&&(SolidCrop(K)||SolidCrop(P.Kind))){
             const float Space=std::sqrt(Distance2(X,Y,P.X,P.Y))-Wind-WindRoom(P.Kind);
-            Limit=std::min(Limit,Space/(Spec.Crown+Profiles[P.Kind].Crown));
+            Limit=std::min(Limit,Space/(Spec.Clearance+Profiles[P.Kind].Clearance));
         }
         return std::clamp(Limit,.05f,1.f);
     }
@@ -218,8 +216,8 @@ struct Garden {
             return true;
         }
         if(!StaticClear(X,Y,12) || OnPath(X,Y,12))return Fail("Choose soil away from paths, water and structures");
-        if(Fit(Kind,X,Y,0,Ignore)<GardenWidth(Kind))return Fail("Leave room to grow beside rails, signs, pumpkins and furniture");
-        if(!StaticClear(X,Y,Crown(Kind)))return Fail("Leave room for the mature plant beside structures");
+        if(Fit(Kind,X,Y,0,Ignore)<1.f)return Fail("Leave room to grow beside rails, signs, pumpkins and furniture");
+        if(!StaticClear(X,Y,std::min(Crown(Kind),Profiles[Kind].Sign*2.f+WindRoom(Kind))))return Fail("Leave room for the mature plant beside structures");
         int Used=0;const int Bed=BedIndex(X,Y);
         for(const auto& P:Current.Plants)if(P.UID!=Ignore && !P.Container && !(P.Wild && P.Cuts>=3)) {
             if(Profiles[P.Kind].Layer==Profiles[Kind].Layer && Distance2(X,Y,P.X,P.Y)<(Profiles[Kind].Layer==3?115*115:24*24))return Fail("That planting layer is occupied");

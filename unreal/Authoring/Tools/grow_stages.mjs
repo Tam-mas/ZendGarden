@@ -23,7 +23,26 @@ function png(image){
 }
 const additions=new Map(JSON.parse(readFileSync(root+'Content/Garden/home_species.json')).map(([gid,id,source,options])=>[id,{gid,source,options}]))
 const refine=process.argv.includes('--refine-cards')
-const cache=refine||process.argv.includes('--home-only')?JSON.parse(readFileSync(root+'Content/Garden/growth.json')).plants:[]
+// At garden scale the bole, root flare and lateral shoots must grow with
+// the tree. The source radius is an absolute measurement in metres.
+const treesOnly=process.argv.includes('--trees-only')
+// height, basal radius, lateral reach, first branch fraction, curvature, leaf size
+const grove={
+ Sakura:[6.2,.133,.365,.32,.29,.157],
+ SilverBirch:[10.2,.148,.236,.32,.15,.098],
+ Acer:[5.15,.105,.406,.29,.40,.202],
+ Olive:[5.35,.151,.418,.33,.41,.18],
+ WeepingWillow:[8.1,.189,.326,.42,.26,.159],
+ Magnolia:[7.55,.16,.29,.285,.19,.189],
+ Lemon:[4.4,.086,.415,.31,.32,.177],
+ Apple:[4.95,.116,.42,.345,.34,.184],
+ Ginkgo:[9.4,.16,.245,.30,.16,.15],
+ Pear:[6.1,.116,.338,.31,.24,.166],
+ LillyPilly:[6.65,.122,.288,.275,.18,.168],
+ RiverGum:[10.6,.213,.275,.405,.32,.177],
+ SnowGum:[6.85,.157,.349,.35,.44,.183]
+}
+const cache=treesOnly||refine||process.argv.includes('--home-only')?JSON.parse(readFileSync(root+'Content/Garden/growth.json')).plants:[]
 const prior=cache.slice(0,45)
 const stemKinds=new Set(prior.filter(p=>p.stages[2].stem_key).map(p=>p.id));
 const catalogue={generator:'ProcThreeTree',revision,thresholds:[.5,.85],plants:[...prior]}
@@ -32,7 +51,7 @@ for(const [id,name] of Object.entries(species)){
  if(prior.length && !extra)continue
  const source=extra?.source??name, kind=plantKind[source]
  const old=cache.find(p=>p.id===id)
- if(refine&&old?.stages.every(s=>s.triangles>6)){
+ if((treesOnly&&!grove[id])||(refine&&old?.stages.every(s=>s.triangles>6))){
   if(old.stages[2].stem_key)stemKinds.add(id)
   catalogue.plants.push(old)
   continue
@@ -43,7 +62,13 @@ for(const [id,name] of Object.entries(species)){
  assert.equal(base.species,source,'Unknown species must not fall back to a tree')
  // Orchard stock and clipped hedging retain species-specific branching at garden scale.
  const woody=kind==='tree'||kind==='shrub'
- const form=woody?{height:Math.min(base.height,kind==='tree'?3.6:1.8),branches:Math.min(base.branches,22),forks:6,curveRes:.4,ringRes:.45}:
+ const tree=kind==='tree'&&Boolean(extra)
+ if(tree)assert.ok(grove[id],id+' needs orchard dimensions')
+ const [height,radius,spread,start,bend,leafSize]=grove[id]??[]
+ const form=tree?{height,radius,spread,start,bend,leafSize,flare:.235,twist:Math.min(.55,base.twist),
+  branches:Math.max(19,base.branches),forks:Math.min(base.forks,8),curveRes:1,ringRes:1,
+  detail:'closeup',resolution:512,irregularity:.38}:
+  kind==='shrub'?{height:Math.min(base.height,1.8),branches:Math.min(base.branches,22),forks:6,curveRes:.4,ringRes:.45}:
    kind==='cactus'?{height:Math.min(base.height,2.2)}:{}
  const adult=extra?rules({...base,...form,...extra.options}):base
  const existing=['Daisy','Cosmos','Grass','Fern','Lavender'].includes(id)
@@ -54,6 +79,9 @@ for(const [id,name] of Object.entries(species)){
    kind==='grass'?(index===0?'short':'natural'):kind==='crop'?'young':'buds'
   const recipe=rules({...adult,density:[.36,.72,1][index],variant,
    ...(adult.asset==='nature' && index<2?{spread:index===0?.68:.86}:{}),
+   ...(tree?{radius:radius*[.54,.79,1][index],spread:spread*[.63,.83,1][index],
+    branches:Math.round(adult.branches*[.57,.82,1][index]),
+    flare:[.095,.17,.235][index],density:[.65,1.08,1.46][index]}:{}),
    ...(id==='Lavender' && index<2?{tips:'#8d9d68'}:{})})
   const {foliage:g,wood:stem}=grow(recipe)
   assert.ok(g.index.count>18,'Planar placeholder: '+name)

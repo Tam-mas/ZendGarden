@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zend Garden · Willow Water and the orchard</title>
+<style>
+*{box-sizing:border-box}body{background:#12271f;color:#f7eed9;max-width:1460px;margin:auto;padding:clamp(16px,4vw,54px);font:18px/1.5 Georgia,serif}
+small,a{color:#e9c88f}small{font:13px system-ui;letter-spacing:.14em}h1,h2{font-weight:400;line-height:1.1}h1{font-size:clamp(34px,5vw,64px);margin:14px 0}h2{font-size:34px;margin-top:1.6em}
+p{max-width:790px}nav{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0}
+button{cursor:pointer;border:1px solid #6c8b76;background:#223d31;color:inherit;font:16px system-ui;padding:10px 17px;border-radius:5px}
+button[aria-pressed=true]{color:#192a22;background:#e9c88f}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+figure{margin:0}img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:7px}
+figcaption{margin:8px 0 12px}#pair figcaption{font:15px system-ui;letter-spacing:.08em;color:#e9c88f}
+@media(max-width:810px){section{grid-template-columns:1fr;gap:8px}}
+</style>
+<small>ZEND GARDEN &nbsp; / &nbsp; IN SEASON</small>
+<h1>Willow Water and the orchard</h1>
+<p>Unreal Engine 5.9 game cameras on the RTX 5070 Ti. Choose a comparison or open any picture at full size. The pond uses the same camera in both versions. The tree cameras pull back to fit the taller crowns. Earlier pictures are 1280 × 720. New views are 1920 × 1080.</p>
+<nav aria-label="Compare versions">
+<button data-key="WillowWater" aria-pressed="true">Lily pond</button>
+<button data-key="HomeBed091" aria-pressed="false">River gum</button>
+<button data-key="HomeBed078" aria-pressed="false">Olive</button>
+<button data-key="HomeBed076" aria-pressed="false">Silver birch</button>
+</nav>
+<section id="pair">
+<figure><a href="BeforeWillowWater.jpg"><img src="BeforeWillowWater.jpg" alt="Earlier lily pond"></a><figcaption>Earlier garden</figcaption></figure>
+<figure><a href="WillowWater.jpg"><img src="WillowWater.jpg" alt="New lily pond"></a><figcaption>Current garden</figcaption></figure>
+</section>
+<h2>Along the path</h2>
+<section>
+<!-- details -->
+</section>
+<h2>Thirteen trees at three ages</h2>
+<p>Each bed shows three living trees at 40%, 72% and 100% growth. Heights are measured from the root to the highest point of the mature foliage.</p>
+<section>
+<!-- trees -->
+</section>
+<p><a href="../Collection/index.html">Return to the garden collection</a></p>
+<script>
+const buttons = [...document.querySelectorAll('button')];
+buttons.forEach(button => button.onclick = () => {
+  buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+  document.querySelectorAll('#pair a').forEach((link, i) => {
+    link.href = (i ? '' : 'Before') + button.dataset.key + '.jpg';
+    link.firstElementChild.src = link.href;
+    link.firstElementChild.alt = (i ? 'Current ' : 'Earlier ') + button.textContent;
+  });
+});
+</script>
+</html>

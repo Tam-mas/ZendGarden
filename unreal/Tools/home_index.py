@@ -15,7 +15,7 @@ text = """# Home garden plant register
 
 The journal has 125 playable varieties and 375 growth forms. The 121 varieties with a Godot care profile represent 120 distinct entries from the 302-entry original catalogue. Both sunflowers use the same care profile. Four extra low ferns have their own portraits and care defaults.
 
-The table counts catalogue matches. Some models are related garden varieties. The list below gives the actual ProcThreeTree source of each model so that a shared recipe or a substitute is visible. Pink oyster uses a recoloured, reshaped oyster cluster. Saffron milkcap uses a modified chanterelle cluster as an approximation. Trees use compact nursery dimensions.
+The table counts catalogue matches. Some models are related garden varieties. The list below gives the actual ProcThreeTree source of each model so that a shared recipe or a substitute is visible. Pink oyster uses a recoloured, reshaped oyster cluster. Saffron milkcap uses a modified chanterelle cluster as an approximation. The thirteen planted tree species use individual proportions. Their mature crowns reach 4.2 to 11 metres high. See the [orchard and pond review](../Previews/Grove/index.html).
 
 | Category | New | Represented | Original | Remaining |
 | --- | ---: | ---: | ---: | ---: |

@@ -21,6 +21,13 @@ kit=json.loads((root/'Content/Garden/home_kit.json').read_text())
 assert len(kit['items'])==16
 surfaces.update(kit['surfaces'])
 interface=json.loads((root/'Content/Garden/interface.json').read_text())
+pond=json.loads((root/'Content/Garden/pond.json').read_text())
+assert set(pond)=={'PondBank','PondBed','PondBloom','PondSurface','PondLight'}
+if '--pond-imported' in sys.argv:
+    directory=root/'Content/InSeason'
+    for key in ['SM_'+k for k in pond]+['M_'+m for m in set(pond.values())]:
+        assert (directory/(key+'.uasset')).stat().st_size>0,key
+    sys.exit(0)
 sounds = ['day','night','rain','bath_birds']
 if '--imported' in sys.argv:
     directory = root/'Content/InSeason'
@@ -30,6 +37,7 @@ if '--imported' in sys.argv:
         sys.exit('Missing imported assets including '+', '.join(missing[:4]))
     sys.exit(0)
 
+surfaces.update(pond)
 for directory in ['Content/Python','Authoring/Tools']:
     for source in (root/directory).glob('*.py'):
         ast.parse(source.read_text(), filename=str(source))
@@ -53,7 +61,7 @@ for key,material in surfaces.items():
         indices.byteswap()
     assert max(indices) < n, key
     total += count//3
-    if material not in {'Plumage','Pine','Glow','Ripple','Turf'}:
+    if material not in {'Plumage','Pine','Glow','Ripple','Turf','PondWater'}:
         for suffix in ['Color','Normal']:
             texture=art/(material+suffix+'.png')
             assert texture.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n',texture
@@ -172,3 +180,25 @@ for item in kit['items']:
             assert area>1 and area<30, (t,area)
 assert tiles==set(range(23)), tiles
 print('Passed equipment texture coordinates, lily pads and water face orientation.')
+
+# Prevent oversized inherited trunk radii and horizontal compression from
+# returning to the garden at any of the three growth stages.
+for k in [*range(75,85),89,91,92]:
+    forms=growth['plants'][k]['stages']
+    for form in forms:
+        r=form['recipe']
+        assert form['stem_key'] and .005<r['radius']/r['height']<.035
+        assert r['flare']<=.25 and r['detail']=='closeup'
+    assert forms[2]['bounds']['max'][2]>4
+    assert forms[0]['recipe']['radius']<forms[1]['recipe']['radius']<forms[2]['recipe']['radius']
+water,faces=detail_mesh('PondSurface')
+level=water[0][2]
+assert all(abs(v[2]-level)<.0001 and v[5]>.99 for v in water)
+for key in pond:
+    vertices,indices=detail_mesh(key)
+    assert all(abs(v[0])<1.94 and abs(v[1])<1.92 for v in vertices)
+    if key in ('PondBed','PondBank'):
+        assert min(v[2] for v in vertices)<level<max(v[2] for v in vertices)
+    if key=='PondBank':
+        assert min(v[2] for v in vertices)<0
+print('Passed planted tree proportions, pond footprint, waterline and bank checks.')

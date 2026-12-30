@@ -32,7 +32,7 @@ private:
     TMap<FString,Batch*> Batches;
     TArray<UBoxComponent*> PropColliders,TerrainColliders;
     TArray<UPointLightComponent*> PropLights;
-    Batch* Preview=nullptr;
+    TArray<Batch*> Previews;
     Zend::Starter::Garden Garden;
     Zend::GrowthMotion Growth;
     std::vector<int> VisualIDs;

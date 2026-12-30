@@ -50,6 +50,14 @@ This restores the desktop interface structure and its supported starter actions;
 
 ProcThreeTree woodland litter and gravel surround a raised, mottled loam surface. Five stone profiles, bevelled cedar rails and curved turf patches are generated in the surface pass. Four irregular ridges replace the cone-like hills. Grouped Scots pine, Norway spruce and silver birch specimens replace repeated cone trees; a continuous woodland floor connects the playable area to the foothills. An eight-second wind front travels across foliage in a 29-second cycle, leaving quiet intervals. Vertex anchoring keeps roots still. Settings can disable wind, and reduced motion also stops it. Distant-tree shadows cache without per-frame vertex-wind invalidation, and their vertex wind stops beyond 25 metres; nearby gardening plants retain animated wind and dynamic shadows.
 
+## The orchard and Willow Water
+
+[Compare four views and inspect the thirteen planted tree species](../Previews/Grove/index.html). Each species has its own trunk radius in metres, height, first branch height, branching spread and leaf size. Young trees have slimmer trunks and fewer branches. At maturity the apple reaches about 4.2 metres, the olive 5.4, the silver birch 10.3 and the river gum 11.0. These are the measured heights of the garden models. Old roots and plant IDs stay in place.
+
+The fit calculation measures the crown, trunk and lower branches at rail, sign and furniture heights. Branches above 2.05 metres can overhang furniture. Tree crowns can meet as they fill the same bed. Crowded legacy plantings can still narrow for clearance.
+
+The shop pond retains its ID, placement footprint and price. Its bank, bottom, plants, water surface and illuminated lantern share a single transform. The shallow basin sits above the grass so a placed pond can be moved without cutting the terrain. The stone lantern switches on with the existing dusk setting. Waves use animated normals and screen-space reflections. Water depth, bank grasses and lily pads are decorative, with no swimming, water flow or harvesting. Collision follows the original low rectangular footprint.
+
 ## Verification
 
 Run `./garden.sh check` for strict standalone gameplay/save tests, engine selection and art integrity. `./garden.sh starter-test -RenderOffScreen` builds/imports, then runs a disposable GPU gameplay session and a second Unreal process that reloads its save. It checks physical movement, all core actions, all sixteen shop objects, refunds, containers, terrain collision, backups, input dispatch and HUD selection. Reports and actual game screenshots are written to a fresh `Saved/verify-XXXXXXXX` directory; user saves are not used. The test checker rejects any failed assertion.

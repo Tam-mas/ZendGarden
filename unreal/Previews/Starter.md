@@ -12,6 +12,12 @@ Open **Tab → Seeds → Details → Guide me to this bed** to find a specimen. 
 
 [See the lily pond](Collection/WillowWater.jpg) · [Inspect the six tool models](Collection/WorkTable.jpg) · [Watch a gust](Collection/PassingWind.mp4) · [Full site](Collection/HomeAerial.jpg)
 
+## Orchard and pond revision
+
+The [comparison gallery](Grove/index.html) includes player-height views, the lantern at dusk and all thirteen tree beds. These pictures and the updated tree, pond and aerial pictures in the collection are from the newer 1080p test. The earlier 900p gameplay and timing results below cover the preceding build.
+
+Unreal 5.9 passed 51 focused checks and 21 screenshot checks per GPU on the RTX 5070 Ti at 1920 × 1080 (`Saved/verify-7pscKGug`) and the RTX 3060 at 1600 × 900 (`Saved/verify-lXAyi3WO`). These runs verify the 39 tree forms, pond component transforms, rotation and cancellation. The two Vulkan shutdown buffer warnings remain. Higher-detail trees and the new pond bring the source collection to 579 meshes and 22,782,763 unique triangles. These overlapping capture runs establish rendering and placement behaviour. Frame-time performance needs a separate test.
+
 ## Black speckles during camera movement
 
 The starter camera now checks all eight neighbours of a dark sample before softening it, after tone mapping and before drawing the interface. This spatial pass keeps the HUD and portraits clear and uses no previous frames. The project also disables stochastic soft shadow sampling and short-range Lumen occlusion. Native FXAA remains enabled and motion blur stays off. The settings switch only toggles the camera filter.
@@ -33,7 +39,7 @@ Two 12-frame pans at each resolution revisited the same camera positions with th
 - All [five seasonal views](Scenes.md) passed capture and gameplay checks at 1440p on the RTX 3060. Concurrent work affected timings. The 60 FPS goal remains unmet. Unreal reported Vulkan buffer warnings at shutdown.
 - Save tests cover previous 25-slot and 45-slot baskets, one-time expansion, recent seeds and favourites. An in-memory upgrade also preserved an existing 78-plant garden and added 315 specimens exactly once. The isolated Godot 4.7.2 notice test passed for release 84.
 
-The tool tables display equipment. The gardening actions use keys 1–9. The new placeable equipment has no automatic production or irrigation. Tree sizes suit nursery beds and some plant models use related recipes. Human mouse feel, narrow windows, audio and longer sessions need desktop playtesting.
+The tool tables display equipment. The gardening actions use keys 1–9. The new placeable equipment has no automatic production or irrigation. Some plant models use related recipes. Human mouse feel, narrow windows, audio and longer sessions need desktop playtesting.
 
 ## Reproduce
 

@@ -24,6 +24,13 @@
 #include "Kismet/GameplayStatics.h"
 using namespace Zend::Starter;
 namespace {
+// Keep all parts of a purchase in the same local space during preview and after placement.
+TArray<FString> FurnitureParts(int Kind) {
+    TArray<FString> Parts{UTF8_TO_TCHAR(Objects[Kind].Mesh)};
+    if(Kind==2)Parts.Add(TEXT("Pool"));
+    if(Kind==15)Parts.Append({TEXT("PondBed"),TEXT("PondBloom"),TEXT("PondSurface"),TEXT("PondLight")});
+    return Parts;
+}
 const TCHAR* ToolNames[]={TEXT("Walk"),TEXT("Plant"),TEXT("Water"),TEXT("Prune"),TEXT("Gather"),TEXT("Move"),TEXT("Remove / pack"),TEXT("Rake"),TEXT("Hoe")};
 FString PlantName(int Kind) { return UTF8_TO_TCHAR(Zend::PlantNames[Kind]); }
 }
@@ -176,7 +183,7 @@ void AStarterCharacter::RenderPlants() {
         const auto& P=Garden.Current.Plants[I];if(P.Wild && P.Cuts>=3)continue;
         const float F=I<int(Growth.Shown.size())?Growth.Shown[I]:Fraction(P),Scale=(.12f+.88f*F)*(1-std::min(2,P.Cuts)*.2f);
         const float Fit=Garden.Fit(P.Kind,P.X,P.Y,P.Container,P.UID);
-        const float Width=FMath::Min(Fit,GardenWidth(P.Kind))*(1-P.Pruned*(Profiles[P.Kind].Layer>=2?.20f:.07f)),Height=(SolidCrop(P.Kind)?Fit:1.f)*(1-P.Pruned*.30f);
+        const float Width=Fit*(1-P.Pruned*(Profiles[P.Kind].Layer>=2?.20f:.07f)),Height=(SolidCrop(P.Kind)?Fit:1.f)*(1-P.Pruned*.30f);
         const auto W=Growth.Weights(I);
         const FString Base=UTF8_TO_TCHAR(Zend::PlantKeys[P.Kind]);
         for(int S=0;S<3;++S)if(W[S]>.00001f)for(int Part=0;Part<(Zend::PlantHasStem[P.Kind]?2:1);++Part){const FString Key=TEXT("Plant:")+Base+(S==0?TEXT("Young"):S==1?TEXT("Developing"):TEXT(""))+(Part?TEXT("Stem"):TEXT("Leaf"));Poses.FindOrAdd(Key).Emplace(FRotator(0,P.UID*137.5f,0),FVector(P.X,P.Y,PlantZ(P)),FVector(Scale*Width,Scale*Width,Scale*Height)*Zend::GrowthMotion::FormScale(W[S]));}
@@ -201,9 +208,22 @@ void AStarterCharacter::Sync(bool Animate) {
     for(auto& Pair:Batches)if(Pair.Key.StartsWith(TEXT("Prop:"))||Pair.Key==TEXT("Wet")||Pair.Key==TEXT("Raked:Cube")||Pair.Key==TEXT("Grooves:Cube")||Pair.Key==TEXT("Earth:Cube"))Pair.Value->ClearInstances();
     for(const auto& O:Garden.Current.Props) {
         const auto& Spec=Objects[O.Kind];const float Z=Garden.Height(O.X,O.Y);const FTransform Pose(FRotator(0,O.Yaw,0),FVector(O.X,O.Y,Z));
-        Add(FString(TEXT("Prop:"))+UTF8_TO_TCHAR(Spec.Mesh),Pose);
-        if(O.Kind==2)Add(TEXT("Prop:Pool"),Pose);
-        if(O.Kind==5){Add(TEXT("Prop:Glow"),Pose);auto* L=NewObject<UPointLightComponent>(WorldActor);WorldActor->AddInstanceComponent(L);L->SetupAttachment(WorldActor->GetRootComponent());L->SetIntensity(Garden.Current.Dusk?650:0);L->SetLightColor(FLinearColor(1,.66,.35));L->SetAttenuationRadius(300);L->SetCastShadows(false);L->RegisterComponent();L->SetWorldLocation(FVector(O.X,O.Y,Z+73));PropLights.Add(L);}
+        for(const FString& Part:FurnitureParts(O.Kind))Add(FString(TEXT("Prop:"))+Part,Pose);
+        if(O.Kind==5||O.Kind==15){
+            const bool Pond=O.Kind==15;
+            if(!Pond)Add(TEXT("Prop:Glow"),Pose);
+            auto* L=NewObject<UPointLightComponent>(WorldActor);
+            WorldActor->AddInstanceComponent(L);
+            L->SetupAttachment(WorldActor->GetRootComponent());
+            L->SetIntensity(Garden.Current.Dusk?(Pond?520:650):0);
+            L->SetLightColor(FLinearColor(1,.57,.24));
+            L->SetAttenuationRadius(Pond?385:300);
+            L->SetCastShadows(false);
+            L->RegisterComponent();
+            // Local right/forward from pond.py become Unreal Y/X.
+            L->SetWorldLocation(Pose.TransformPosition(Pond?FVector(91.5,119,57):FVector(0,0,73)));
+            PropLights.Add(L);
+        }
         PropColliders.Add(Box(FVector(O.X,O.Y,Z+Spec.Height/2),FVector(Spec.X,Spec.Y,Spec.Height/2),FRotator(0,O.Yaw,0),O.UID));
     }
     for(const auto& W:Garden.Current.Wet)Add(TEXT("Wet"),FTransform(FRotator::ZeroRotator,FVector(W.X,W.Y,Garden.Height(W.X,W.Y)+.6),FVector(W.Radius/100.f)));
@@ -212,7 +232,7 @@ void AStarterCharacter::Sync(bool Animate) {
     if(Environment)Environment->SetEnvironment(Garden.Current.Day,Garden.Current.Rain,Garden.Current.Dusk,Garden.Current.Cut,GetActorLocation(),Seated);
 }
 void AStarterCharacter::Tell(const FString& Text) { Message=Text;MessageTime=5; }
-void AStarterCharacter::Cancel() { BuildKind=-1;MovingPlant=MovingProp=0;StoredIndex=-1;Stroke=false;if(Preview){Preview->DestroyComponent();Preview=nullptr;} }
+void AStarterCharacter::Cancel() { BuildKind=-1;MovingPlant=MovingProp=0;StoredIndex=-1;Stroke=false;for(auto* Part:Previews)Part->DestroyComponent();Previews.Reset(); }
 void AStarterCharacter::SetTool(int Value) { Cancel();Tool=FMath::Clamp(Value,0,8);Tell(ToolNames[Tool]); }
 void AStarterCharacter::OpenMenu(int Page) {
     Menu=Page>=0?true:!Menu;if(Page>=0)MenuPage=Page;Cancel();Cooldown=.2f;if(!Menu)AwaitRelease=true;
@@ -256,21 +276,38 @@ bool AStarterCharacter::Action(bool First) {
     return false;
 }
 void AStarterCharacter::ShowCursor() {
-    if(Menu||Quiet||!Reach){if(Preview)Preview->SetVisibility(false);return;}
+    if(Menu||Quiet||!Reach){for(auto* Part:Previews)Part->SetVisibility(false);return;}
     const int O=Garden.ObjectAt(Target.X,Target.Y),Container=O>=0&&Objects[Garden.Current.Props[O].Kind].Container?Garden.Current.Props[O].UID:0;
     bool Valid=true;float Width=18;
     int Kind=BuildKind;const int MovingO=Garden.ObjectIndex(MovingProp);if(MovingO>=0)Kind=Garden.Current.Props[MovingO].Kind;
-    FString Key;
-    if(Kind>=0){Valid=Garden.CanObject(Kind,Target.X,Target.Y,BuildYaw,MovingProp,GetActorLocation().X,GetActorLocation().Y);if(BuildKind>=0)Valid&=Garden.Current.Coins>=Objects[Kind].Price;Key=UTF8_TO_TCHAR(Objects[Kind].Mesh);Width=FMath::Max(Objects[Kind].X,Objects[Kind].Y);}
+    if(Kind>=0){Valid=Garden.CanObject(Kind,Target.X,Target.Y,BuildYaw,MovingProp,GetActorLocation().X,GetActorLocation().Y);if(BuildKind>=0)Valid&=Garden.Current.Coins>=Objects[Kind].Price;Width=FMath::Max(Objects[Kind].X,Objects[Kind].Y);}
     else if(Tool==1||MovingPlant||StoredIndex>=0){int K=Seed;const int P=Garden.PlantIndex(MovingPlant);if(P>=0)K=Garden.Current.Plants[P].Kind;if(StoredIndex>=0&&StoredIndex<int(Garden.Current.Stored.size()))K=Garden.Current.Stored[StoredIndex].Kind;Width=Container?20.f:Crown(K);Valid=Garden.CanPlant(K,Target.X,Target.Y,Container,MovingPlant);}
     if(Tool==2)Width=65+Garden.Current.Upgrades[0]*125;
     if(Tool==3)Width=PruneWidth/2;if(Tool==4)Width=65+40*Garden.Current.Upgrades[4];if(Tool==7)Width=(110+40*Garden.Current.Upgrades[3])/2;if(Tool==8)Width=37.5;
     DrawDebugBox(GetWorld(),Target+FVector(0,0,2),FVector(Width,Width,1),FQuat::Identity,Valid?FColor(127,215,134):FColor(235,104,79),false,0,0,1.4f);
-    if(!Key.IsEmpty()) {
-        auto* Mesh=LoadObject<UStaticMesh>(nullptr,*(TEXT("/Game/InSeason/SM_")+Key+TEXT(".SM_")+Key));
-        if(!Preview){Preview=NewObject<Batch>(WorldActor);WorldActor->AddInstanceComponent(Preview);Preview->SetupAttachment(WorldActor->GetRootComponent());Preview->SetMobility(EComponentMobility::Movable);Preview->SetCollisionEnabled(ECollisionEnabled::NoCollision);Preview->SetCastShadow(false);Preview->RegisterComponent();}
-        Preview->SetStaticMesh(Mesh);Preview->SetVisibility(true);Preview->ClearInstances();Preview->AddInstance(FTransform(FRotator(0,BuildYaw,0),FVector(Target.X,Target.Y,Garden.Height(Target.X,Target.Y))));
-    } else if(Preview)Preview->SetVisibility(false);
+    for(auto* Part:Previews)Part->SetVisibility(false);
+    if(Kind<0)return;
+    const FTransform Pose(FRotator(0,BuildYaw,0),FVector(Target.X,Target.Y,Garden.Height(Target.X,Target.Y)));
+    const TArray<FString> Parts=FurnitureParts(Kind);
+    for(int I=0;I<Parts.Num();++I){
+        if(I==Previews.Num()){
+            auto* Part=NewObject<Batch>(WorldActor);
+            WorldActor->AddInstanceComponent(Part);
+            Part->SetupAttachment(WorldActor->GetRootComponent());
+            Part->SetMobility(EComponentMobility::Movable);
+            Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Part->SetCastShadow(false);
+            auto* Source=GetBatch(TEXT("Prop:")+Parts[I]);
+            if(!Source){Part->DestroyComponent();return;}
+            Part->SetStaticMesh(Source->GetStaticMesh());
+            Part->RegisterComponent();
+            Previews.Add(Part);
+        }
+        auto* Part=Previews[I];
+        Part->SetVisibility(true);
+        if(Part->GetInstanceCount())Part->UpdateInstanceTransform(0,Pose,false,true);
+        else Part->AddInstance(Pose);
+    }
 }
 void AStarterCharacter::ReadInput(float Delta) {
     auto* PC=Cast<APlayerController>(GetController());if(!PC)return;

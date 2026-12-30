@@ -1,3 +1,13 @@
+### [2026-12-30 12:58] Fixed
+
+**Tech:** Reproportioned the thirteen planted tree species and rebuilt Willow Water in Unreal.
+
+**Dev:** Replace the 3.6 m height cap and 1.35 m horizontal clamp with individual ProcThreeTree recipes. Grow slimmer young trunks into mature trees with species-specific branching. Measure stem and foliage clearance below furniture height. Build an irregular pond basin, water shader, rock bank, lilies, grasses and illuminated stone lantern. Keep the shop ID, price, footprint and saved anchor. UE 5.9 compiled. Strict tests, sanitizers, art validation, the isolated release 85 notice and a read-only 393-plant save round trip passed. Both NVIDIA cards passed 51 focused checks and captured 21 views each. Vulkan reported two buffer warnings on each shutdown. This pass adds geometry and does not establish a new performance baseline.
+
+**Plain:** Follow the orchard path past the flowering cherry and silver birches. The gum trees now rise above the garden. Visit the pond at dusk for a warm reflection among lilies, grasses and wet stones.
+
+**Why:** Give planted trees a believable scale through growth and blend the pond into its surroundings.
+
 ### [2026-12-30 12:26] Added
 
 **Tech:** Full Unreal home garden playtest, eighty more ProcThreeTree varieties, redesigned photo journal and a camera filter for isolated dark speckles.
