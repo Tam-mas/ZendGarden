@@ -139,6 +139,20 @@ for plant in growth['plants']:
         vertices=list(struct.iter_unpack('<11f',raw[8:8+44*n]))
         # Sculpted blades should have unit-length normals. The two ends of
         # each succulent ring meet in space but sample different UVs.
+        if 'corolla' in stage:
+            info=stage['corolla']
+            assert info['count']>0 and info['sourceTriangles']>18
+            # A twisted final rib once folded the rim back into the tulip.
+            # Compare each corresponding normal across the last three steps.
+            tips={'Dahlia':(11,10),'Tulip':(13,14),'Peony':(13,13),'Crocus':(13,14)}
+            if plant['id'] in tips and stage['stage']=='Mature':
+                w,h=tips[plant['id']]
+                start=n-info['count']*w*h
+                assert start>=0
+                for end in range(start+w*h,n+1,w*h):
+                    for i in range(end-3*w,end):
+                        assert sum(a*b for a,b in zip(vertices[i][3:6],vertices[i-w][3:6]))>=0,key
+            assert all(.97<sum(x*x for x in v[3:6])<1.03 for v in vertices),key
         if 'sculpture' in stage:
             assert all(.97 < sum(x*x for x in v[3:6]) < 1.03 for v in vertices),key
             for style,num in stage['sculpture']['organs'].items():
@@ -153,6 +167,10 @@ for plant in growth['plants']:
         for axis in range(3):
             assert abs(min(v[axis] for v in vertices)-stage['bounds']['min'][axis])<.0001,key
             assert abs(max(v[axis] for v in vertices)-stage['bounds']['max'][axis])<.0001,key
+flower_forms=[p for p in growth['plants'] if 'corolla' in p['stages'][2]]
+assert len(flower_forms)==31
+assert len({p['stages'][2]['corolla']['style'] for p in flower_forms})==11
+assert sum('corolla' in stage for p in flower_forms for stage in p['stages'])==65
 print('Passed all 125 botanical growth sequences and 375 authored stage bounds.')
 
 # Keep the data catalogue, runtime IDs and object assemblies in agreement.
@@ -227,6 +245,24 @@ for key in [k for k in surfaces if k.startswith(('Sward','Rail'))]:
         v=[c[d]-a[d] for d in range(3)]
         normal=(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])
         assert sum(normal[d]*a[d+3] for d in range(3))>0,key
+for k in range(3):
+    key=f'RootEarth{k}'
+    vertices,faces=detail_mesh(key)
+    assert surfaces[key]=='Loam' and max(math.hypot(*v[:2]) for v in vertices)<.14
+    assert all(v[2]<-.01 for v in vertices[-27:]) and min(v[5] for v in vertices)>0
+    for row in range(7):
+        a,b=vertices[row*27],vertices[row*27+26]
+        assert math.dist(a[:3],b[:3])<1.e-6
+cloud=(art/'CloudLight.png').read_bytes()
+assert struct.unpack_from('>IIBB',cloud,16)==(2048,2048,8,6),'Expected RGBA cloud lighting atlas'
+for key in ('Ground','Loam','Gravel','Ridge'):
+    for channel in ('Color','Normal'):
+        assert struct.unpack_from('>II',(art/(key+channel+'.png')).read_bytes(),16)==(1024,1024)
+assert sum(r[0].startswith('Slope') for r in scenery['instances'])>15000
+for i in range(5):
+    verts,faces=detail_mesh(f'Slope{i}Plumage')
+    assert len(faces)<=24 and all(0<=min(v[6:8])<=max(v[6:8])<=1 for v in verts)
+print('Passed 31 flower profiles, root collars, mountain stands and terrain textures.')
 print('Passed lawn clearance and outward blade and timber normals.')
 
 

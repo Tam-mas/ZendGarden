@@ -1,3 +1,13 @@
+### [2026-12-30 15:11] Added
+
+**Tech:** Remodelled open flowers across 31 varieties in the Unreal garden and rebuilt the landscape, sky and ground materials.
+
+**Dev:** Resample ProcThreeTree flower surfaces in a stable frame and wrap each rim in proportion to its physical width. Add tests for flipped normals, the terrain and the 40-view replay. Place small mounds at bed roots. Use a drifting cloud layer with precomputed directional lighting, three irregular belts of alpine terrain and lighter distant tree silhouettes. Limit shadow animation at distance and reduce reflection tracing resolution.
+
+**Plain:** Look for softer curves on tulips and peonies, the soil gathered around their roots and grass between the paths. Follow the clouds over the woods and watch the last sunlight reach the pond.
+
+**Why:** Let players enjoy the flowers from a few centimetres away and the mountain scenery from across the garden.
+
 ### [2026-12-30 14:36] Added
 
 **Tech:** Extended Unreal plant modelling to 25 more varieties, generated alternative crowns for six woody species and reduced the cost of distant planted borders.

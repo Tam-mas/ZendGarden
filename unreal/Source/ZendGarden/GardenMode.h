@@ -94,6 +94,8 @@ private:
     TArray<UPointLightComponent*> Lamps;
     UCameraComponent* Eye = nullptr;
     USkyLightComponent* Bounce = nullptr;
+    class USkyAtmosphereComponent* Atmosphere = nullptr;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CloudMaterial;
     UDirectionalLightComponent* Sun = nullptr;
     UExponentialHeightFogComponent* Mist = nullptr;
     UAudioComponent* DaySound = nullptr;

@@ -47,8 +47,8 @@ case "$mode" in
     fi
     echo "Desktop run: $report"
     exit "$result" ;;
-  build|import|play|editor|smoke|capture|motion|botany-test|petal-test|detail-test|furniture-test|grove-test|journal-test|starter-test) ;;
-  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|botany-test|petal-test|detail-test|furniture-test|grove-test|journal-test|starter-test]' >&2; exit 2 ;;
+  build|import|play|editor|smoke|capture|motion|botany-test|petal-test|sanctuary-test|detail-test|furniture-test|grove-test|journal-test|starter-test) ;;
+  *) echo 'Usage: ./garden.sh [check|preview|gpu|verify|build|import|play|editor|smoke|capture|motion|botany-test|petal-test|sanctuary-test|detail-test|furniture-test|grove-test|journal-test|starter-test]' >&2; exit 2 ;;
 esac
 
 UE_ROOT=$(python3 Tools/engine.py)
@@ -56,6 +56,10 @@ engine="$UE_ROOT/Engine"
 editor="$engine/Binaries/Linux/UnrealEditor"
 build="$engine/Build/BatchFiles/Linux/Build.sh"
 mkdir -p Saved
+# UnrealBuildTool rotates Trace.uba before it acquires -WaitMutex. Serialise
+# build and asset writes so two GPU replays can safely start together.
+exec {build_lock}>Saved/garden-build.lock
+flock "$build_lock"
 bash "$build" ZendGardenEditor Linux Development "-Project=$project" -WaitMutex
 if [[ $mode == build ]]; then exit 0; fi
 
@@ -77,6 +81,16 @@ if [[ $mode == import || ! -f $marker || ! -f Saved/import.sha256 || $(cat Saved
   [[ -s $marker ]] || { echo 'Garden import failed. Inspect Saved/Logs.' >&2; exit 1; }
   python3 Tests/check_art.py --imported
   echo "$key" > Saved/import.sha256
+fi
+# Cloud lighting is independent of the static mesh import.
+cloud=Content/Python/import_clouds.py
+cloud_key=$(sha256sum "$cloud" Authoring/SourceArt/CloudLight.png)
+if [[ $mode == import || ! -s Saved/cloud.sha256 || $(cat Saved/cloud.sha256) != "$cloud_key" ||
+      ! -s Content/InSeason/M_CloudLight.uasset || ! -s Content/InSeason/CloudLight.uasset ]]; then
+  "$editor" "$project" -run=pythonscript "-script=$here/$cloud" \
+    -unattended -nop4 -nosplash -AllowCommandletRendering -vulkan -stdout -FullStdOutLogOutput
+  [[ -s Content/InSeason/M_CloudLight.uasset && -s Content/InSeason/CloudLight.uasset ]]
+  echo "$cloud_key" > Saved/cloud.sha256
 fi
 # Keep the camera pass independent of the botanical material cache.
 visibility=Content/Python/import_visibility.py
@@ -115,14 +129,18 @@ if [[ $mode == import || ! -s Saved/botany.sha256 || $(cat Saved/botany.sha256) 
   python3 Tests/check_art.py --botany-imported
   echo "$botany_key" > Saved/botany.sha256
 fi
+exec {build_lock}>&-
 case "$mode" in
   import) exit 0 ;;
   editor) exec "$editor" "$project" "$@" ;;
   play) exec "$editor" "$project" -game -windowed -ResX=1600 -ResY=900 "$@" ;;
-  botany-test|petal-test)
+  botany-test|petal-test|sanctuary-test)
     options=()
     validation=()
-    if [[ $mode == petal-test ]]; then
+    if [[ $mode == sanctuary-test ]]; then
+      options=(-ZendSanctuary)
+      validation=(--sanctuary)
+    elif [[ $mode == petal-test ]]; then
       options=(-ZendPetalCheck)
       validation=(--petals)
     fi

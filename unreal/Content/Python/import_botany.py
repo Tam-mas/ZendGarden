@@ -78,12 +78,14 @@ float arc = dot(dir,L.xy)*.029 + h*.023 + angle;
 float2 habit = dir*(sin(arc)*.035*h+.051*r*cos(arc*.69));
 float3 offset = float3(habit,.075*r*sin(arc+1.04))*envelope;
 offset *= min(1.,5.5/max(.001,length(offset)))*step(.00001,Id)*saturate(Strength);
+float scale = Id>0?saturate(Size):1.;
+[branch] if (Enabled*Pin<=0. || (Strength<=0. && Flutter<=0.)) return scale*offset;
 float t = fmod(max(0,Clock-dot(P.xy,float2(.0014,.0006))),29);
 float gust = smoothstep(7,8.65,t)*(1-smoothstep(11.1,14.4,t));
 float surge = .62+.32*cos((t-9)*3.06)+.06*sin(t*8+dot(P.xy,float2(.02,-.01)));
 float lean = (gust*surge-.19*smoothstep(12,13,t)*(1-smoothstep(13,15,t)))*Enabled*Pin;
 float ripple = Flutter*Enabled*Pin*(.27+gust)*sin(Clock*8.4+L.y*.12+angle+L.z*.08)*saturate(UV.y*2.);
-return (Id>0?saturate(Size):1.)*(offset + float3(.3*ripple,ripple,.82*ripple) + Strength*float3(lean,(.35+.16*sin(t*2+P.x*.003))*lean,-.18*lean*lean));
+return scale*(offset + float3(.3*ripple,ripple,.82*ripple) + Strength*float3(lean,(.35+.16*sin(t*2+P.x*.003))*lean,-.18*lean*lean));
 """,dict(L=local,P=pos,Clock=clock,Enabled=enabled,Id=seed,Size=size,Pin=(vc,'A'),Strength=strength,Flutter=flutter,UV=uv)),'WORLD_POSITION_OFFSET')
 
     if default:
@@ -148,22 +150,31 @@ float skin = Tomato*step(.75,UV.x)*step(.75,UV.y)*saturate(10.*(Paint.r-Paint.g)
 float3 fruit = pow(max(Paint,.001),1.41)*float3(.357,.211,.124);
 fruit *= .84+.16*sin(UV.y*19.+2.)+.023*cos(UV.x*297.);
 float3 colour = lerp(petal,blade,green);
+// Low frequency pigment changes within a plant, consistent across views.
 float3 tint=colour*lerp(.56,1.,Broad);
+float tone=sin(dot(SurfacePos,float3(.137,.095,.063))+Noise*6.28);
+tint*=1.+tone*lerp(float3(.061,.039,.055),float3(.098,.064,.027),green);
 tint*=1.+.064*Age.z+.038*Vein.r;
 float3 dry=float3(.17,.081,.016);
 tint=lerp(tint,dry,green*(.32*Age.x+.21*Age.y));
 tint+=Age.x*.024*(1.-green);
 return lerp(tint,fruit,skin);
-""",dict(Paint=vc,LeafMap=albedo,Vein=anatomy,Age=patina,UV=uv,Tomato=tomato,Broad=broad,Noise=node('PerInstanceRandom',-1140,-835)))
+""",dict(Paint=vc,LeafMap=albedo,Vein=anatomy,Age=patina,SurfacePos=pos,UV=uv,Tomato=tomato,Broad=broad,Noise=node('PerInstanceRandom',-1140,-835)))
             output(out,'BASE_COLOR')
             output(code(38,"""
-float3 n = float3(Bump.xy*.74,1.);
+float3 n = float3(Bump.xy*lerp(.43,.74,Vein.b),1.);
 n.x += Vein.g*.29+sign(Vein.g)*Vein.r*.104;
 n.y += Vein.r*.101;
 return normalize(n);
 """,dict(Bump=bump,Vein=anatomy)),'NORMAL')
-            output(code(252,"return BaseRGB*float3(.42,.61,.33)*(1.-.49*saturate(Vein.r))*(1.-.98*Tomato*step(.75,UV.x)*step(.75,UV.y));",
-                        dict(BaseRGB=out,Vein=anatomy,Tomato=tomato,UV=uv)),'SUBSURFACE_COLOR')
+            output(code(252,"""
+// Petal and blade transmission share the actual pigment. Veins, dense
+// succulent skins and tomato flesh transmit less than thin laminae.
+float leaf = smoothstep(.0,.052,Paint.g-Paint.r);
+float thickness = saturate(.82+.13*Age.z-.47*Vein.r-.56*Wax);
+float3 transmitted=BaseRGB*lerp(float3(.96,.74,.72),float3(.49,.75,.34),leaf);
+return transmitted*thickness*(1.-.98*Tomato*step(.75,UV.x)*step(.75,UV.y));
+""",dict(BaseRGB=out,Paint=vc,Age=patina,Vein=anatomy,Tomato=tomato,UV=uv,Wax=wax)),'SUBSURFACE_COLOR')
             output(code(437,"return .573+.21*Vein.r+.13*(1.-Vein.b)-.356*Tomato*step(.75,UV.x)*step(.75,UV.y)-.23*Wax+.07*Age.z;",dict(Vein=anatomy,Tomato=tomato,UV=uv,Wax=wax,Age=patina),True),'ROUGHNESS')
         else:
             output(code(-90,"return Paint*Bark;",dict(Paint=vc,Bark=albedo)),'BASE_COLOR')

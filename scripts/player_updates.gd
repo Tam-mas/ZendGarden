@@ -5,6 +5,7 @@ extends RefCounted
 # Keep technical work in CHANGELOG.md. Never renumber previously shipped entries.
 # Notice 73 was folded into 72 by request; reserve 73 for saved dismissal state.
 const RELEASES=[
+ {"version":89,"date":"30 December 2026","title":"Under an alpine sky","note":"Walk through the Unreal garden under drifting clouds. Look for softer tulips, peonies and bluebells, fresh earth around the roots and wooded ridges beyond the fence. Visit Willow Water at sunset to see the lanterns and the last light on the peaks."},
  {"version":88,"date":"30 December 2026","title":"Petals and branches","note":"Look for rolled tulip petals, ruffled peonies and red tips on hens and chicks in the Unreal garden. Follow the veins on a basil leaf or look up to see how two Japanese maples spread their branches differently."},
  {"version":87,"date":"30 December 2026","title":"Closer to the flowers","note":"Look inside a rose as it opens in the Unreal garden. Follow the veins of a leaf, find the tiny flowers in a lilac spray and look for freckles on pears in the orchard. Watch for clover and little daisies underfoot."},
  {"version":86,"date":"30 December 2026","title":"A garden workshop","note":"Open the Unreal shop to browse 42 pieces photographed in the garden. Find a spot for a swing, sit beside a carved birdbath or follow a path of warm lanterns. Look for softer clusters of blossom, smoother orchard fruit and wooded hills beyond the fence. The new equipment and planted displays are decorative."},

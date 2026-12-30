@@ -2,6 +2,8 @@
 
 A playable starter garden with four connected walks on 104 × 88 metres, built and tested with Unreal Engine 5.9. Grow two cosmos for Hazel, gather your first basket, then buy a chair and find somewhere peaceful to sit. Movement, planting, watering, harvesting and pruning follow the original Godot game, adapted to Unreal character collision and the new botanical models.
 
+[Alpine garden · 40 Unreal comparisons](Previews/Sanctuary/index.html) · [Tulip growth film](Previews/Sanctuary/Tulip.mp4) · [Flower and landscape notes](Docs/Sanctuary.md)
+
 [Compare 31 plants and four garden views in Unreal](Previews/Petals/index.html) · [Watch a dahlia grow](Previews/Petals/Dahlia.mp4) · [Petal, foliage and branch details](Docs/Petals.md)
 
 [Compare 20 Unreal views before and after the plant update](Previews/Botany/index.html) · [Plant construction, testing and performance](Docs/Botany.md)
@@ -145,7 +147,9 @@ The source meshes and photos are included. The launcher imports the workshop aft
 
 * Run `python3 Authoring/Tools/furniture.py` to rebuild assemblies, the append-only shop entries and their mesh lookup. Dimensions are in metres. Preserve the order in `sizes` when extending a saved catalogue.
 * Run `python3 Authoring/Tools/highlands.py` after the base scenery scripts. This replaces three ridge meshes and populates the slopes with five instanced crown profiles baked from ProcThreeTree stands using NumPy, SciPy and Pillow. Then run `python3 Authoring/Tools/ground_layers.py` to build the lighter tree stands and the near-lawn details.
-* After regenerating the ProcThreeTree stage meshes and metadata, run `python3 Authoring/Tools/organ_detail.py`, then `python3 Authoring/Tools/botanical_detail.py`, `node Authoring/Tools/crown_variants.mjs /path/to/ProcThreeTree`, `python3 Authoring/Tools/petal_edges.py` and `python3 Tools/starter_catalogue.py`. This pass uses NumPy, SciPy and Pillow. It refines the fruit skins and opens up four kinds of flowering shrub. Each processed stage records its detail count and a local camera target in `growth.json`.
+* After regenerating the ProcThreeTree stage meshes and metadata, run `python3 Authoring/Tools/organ_detail.py`, then `python3 Authoring/Tools/botanical_detail.py`, `node Authoring/Tools/crown_variants.mjs /path/to/ProcThreeTree`, `python3 Authoring/Tools/petal_edges.py`, `python3 Authoring/Tools/corollas.py` and `python3 Tools/starter_catalogue.py`. This pass uses NumPy, SciPy and Pillow. It refines the fruit skins and opens up four kinds of flowering shrub. Each processed stage records its detail count and a local camera target in `growth.json`.
+* Finish the landscape with `python3 Authoring/Tools/alpine.py`, `python3 Authoring/Tools/meadow.py` and `python3 Authoring/Tools/cloudbank.py`. See [source dependencies and replay instructions](Docs/Sanctuary.md).
+* Run `./garden.sh sanctuary-test -RenderOffScreen` to compare 13 garden and weather views and 27 flower portraits.
 * Run `./garden.sh petal-test -RenderOffScreen` for 31 species and four timed garden views. [Replay and gallery instructions](Docs/Petals.md#replay).
 * Run `./garden.sh botany-test -RenderOffScreen` to time four walking views, check plant attachments and capture 20 views at 1080p. See [the comparison instructions](Docs/Botany.md) for camera matching.
 * Run `./garden.sh furniture-test -RenderOffScreen` for the disposable 1080p placement and close-up test. Run `./garden.sh detail-test -RenderOffScreen` for ten closer day and dusk views. Publish both using `python3 Tools/furniture_gallery.py Saved/verify-XXXXXXXX --details Saved/verify-YYYYYYYY --portraits` with the two printed run folders. Pillow writes the JPEGs and the 384 × 216 shop portraits. The launcher imports changed portraits on the next start.

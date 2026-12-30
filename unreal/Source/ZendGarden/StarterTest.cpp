@@ -121,7 +121,28 @@ void AStarterCharacter::TestTick(float Delta) {
             {TEXT("Lawn"),{3930,-165,41},{3990,-100,13}}
         };
         constexpr int Wide=UE_ARRAY_COUNT(Walk);
-        if(TestStep>=4&&FParse::Param(FCommandLine::Get(),TEXT("ZendPetalCheck"))){
+        const bool Sanctuary=FParse::Param(FCommandLine::Get(),TEXT("ZendSanctuary"));
+        static const View Outdoors[]={
+            {TEXT("Valley"),{4530,1500,168},{7950,350,968}},
+            {TEXT("Highlands"),{-850,-1420,1870},{10950,4200,3160}},
+            {TEXT("Lawn"),{3930,-165,41},{3990,-100,13}},
+            {TEXT("Clouds"),{-2030,290,195},{-5920,-1000,1950}},
+            {TEXT("Ridge"),{170,-2110,1370},{-9820,-4500,2710}},
+            {TEXT("Pond"),{2860,-398,119},{3280,0,84}},
+            {TEXT("Rain"),{620,-224,173},{2260,634,320}},
+            {TEXT("Afterglow"),{2590,-377,159},{3290,210,205}},
+            {TEXT("West"),{-1450,-910,234},{-4150,3860,930}}
+        };
+        const int Start=4+(Sanctuary?int(UE_ARRAY_COUNT(Outdoors)):0);
+        if(Sanctuary&&TestStep>=4&&TestStep<Start){
+            const auto& Shot=Outdoors[TestStep-4];
+            Garden.Current.Rain=TestStep==10;
+            Garden.Current.Dusk=TestStep>=11;
+            Sync();
+            Eye->SetFieldOfView(TestStep==4||TestStep==6?46:TestStep==7?83:65);
+            TestShot(Shot.Name,Shot.From,Shot.Focus);Next();return;
+        }
+        if(TestStep>=Start&&(Sanctuary||FParse::Param(FCommandLine::Get(),TEXT("ZendPetalCheck")))){
             // Keep the four timed walks intact. Photograph individual mature plants
             // at one fixed nursery bed so that bounds changes cannot reframe them.
             struct Portrait {const TCHAR* Key;float Z,Distance,Elevation;};
@@ -158,11 +179,42 @@ void AStarterCharacter::TestTick(float Delta) {
                 {TEXT("Magnolia"),427,1460,7},
                 {TEXT("Sakura"),326,1180,7},
             };
-            if(TestStep-4>=int(UE_ARRAY_COUNT(Studies))){
-                UE_LOG(LogTemp,Display,TEXT("Petal review complete. %d screenshots, %d failures."),TestScreens,TestFailures);
+            static const Portrait Blossoms[]={
+                {TEXT("Dahlia"),72,84,38},
+                {TEXT("Peony"),61,97,44},
+                {TEXT("Tulip"),33,53,25},
+                {TEXT("Crocus"),7,22,35},
+                {TEXT("Poppy"),32,56,34},
+                {TEXT("Zinnia"),42,48,38},
+                {TEXT("Cosmos"),68,81,32},
+                {TEXT("Daisy"),42,58,36},
+                {TEXT("Coneflower"),62,82,25},
+                {TEXT("Cattleya"),33,80,30},
+                {TEXT("Iris"),68,84,30},
+                {TEXT("Daffodil"),26,44,22},
+                {TEXT("Lupine"),77,91,17},
+                {TEXT("Bluebell"),22,44,17},
+                {TEXT("WoodlandSunflower"),94,105,26},
+                {TEXT("Pea"),58,109,19},
+                {TEXT("LilyOfTheValley"),14,30,10},
+                {TEXT("Foxglove"),109,107,16},
+                {TEXT("SweetPea"),129,142,20},
+                {TEXT("Campion"),42,69,31},
+                {TEXT("Yarrow"),49,65,27},
+                {TEXT("Flannel"),39,60,31},
+                {TEXT("ChocolateLily"),50,68,26},
+                {TEXT("Snowdrop"),11,22,11},
+                {TEXT("Snapdragon"),103,127,18},
+                {TEXT("Columbine"),44,85,29},
+                {TEXT("Chamomile"),17,36,37},
+            };
+            const int Index=TestStep-Start;
+            const int Count=Sanctuary?int(UE_ARRAY_COUNT(Blossoms)):int(UE_ARRAY_COUNT(Studies));
+            if(Index>=Count){
+                UE_LOG(LogTemp,Display,TEXT("%s review complete. %d screenshots, %d failures."),Sanctuary?TEXT("Sanctuary"):TEXT("Petal"),TestScreens,TestFailures);
                 FPlatformMisc::RequestExit(false);return;
             }
-            const auto& Shot=Studies[TestStep-4];
+            const auto& Shot=Sanctuary?Blossoms[Index]:Studies[Index];
             Garden.New(false);
             Garden.Current.Plants.clear();
             int K=0;

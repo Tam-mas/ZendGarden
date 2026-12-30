@@ -58,6 +58,10 @@ AStarterCharacter::Batch* AStarterCharacter::GetBatch(const FString& Key,const F
         B->SetNumCustomDataFloats(2);
         B->SetWorldPositionOffsetDisableDistance(1700);
     }
+    if(Key.StartsWith(TEXT("RootEarth"))){
+        B->SetCullDistances(0,1050);
+        B->SetCastShadow(false);
+    }
     B->SetStaticMesh(Mesh);B->SetCollisionEnabled(ECollisionEnabled::NoCollision);B->SetCanEverAffectNavigation(false);B->InstancingRandomSeed=81;B->RegisterComponent();
     if(!Material.IsEmpty()) {
         auto* M=LoadObject<UMaterialInterface>(nullptr,*(TEXT("/Game/InSeason/M_")+Material+TEXT(".M_")+Material));
@@ -155,7 +159,7 @@ void AStarterCharacter::PreparePlants() {
     FormKeys.SetNum(Zend::PlantCount*6);
     for(int K=0;K<Zend::PlantCount;++K){
         const float H=Profiles[K].Height;
-        const int Range=H<.5f?2600:H<1.5f?4200:15000;
+        const int Range=H<.5f?2200:H<1.5f?3500:H<3.f?6700:15000;
         for(int Variant=0;Variant<=(SecondCrown[K]?1:0);++Variant)for(int S=0;S<3;++S){
             const FString Form=Zend::Botany::Form(K,S)+(Variant?TEXT("Crown"):TEXT(""));
             for(const FString& Organ:Zend::Botany::Parts(K)){
@@ -164,6 +168,9 @@ void AStarterCharacter::PreparePlants() {
                 if(!B)continue;
                 FormKeys[(K+Variant*Zend::PlantCount)*3+S].Add(Key);
                 const bool Bark=Organ==TEXT("Stem");
+                if(H<1.5f)B->SetWorldPositionOffsetDisableDistance(1050);
+                if(Profiles[K].Layer==0&&H<.4f)
+                    B->ShadowCacheInvalidationBehavior=EShadowCacheInvalidationBehavior::Rigid;
                 if(Organ==TEXT("Floret")){
                     B->SetCastShadow(false); // The light flower cores retain the shadow.
                     B->SetCullDistances(0,900);
@@ -264,6 +271,24 @@ void AStarterCharacter::Sync(bool Animate) {
     for(const auto& P:Garden.Current.Plants)
         VisualFit.Add(Garden.Fit(P.Kind,P.X,P.Y,P.Container,P.UID));
     VisualIDs=IDs;RenderPlants();
+    // A small scoop of soil around the roots. Clip its spreading skirt to
+    // the bed and leave pots, paths, open grass and the hoe pad untouched.
+    TArray<FTransform> Mounds[3];
+    for(const auto& P:Garden.Current.Plants){
+        if(P.Container||P.Wild)continue;
+        const int Plot=BedIndex(P.X,P.Y);
+        if(Plot<0)continue;
+        const auto B=Bed(Plot);
+        const float Room=FMath::Min(B.Width*.5f-FMath::Abs(B.X-P.X),B.Depth*.5f-FMath::Abs(B.Y-P.Y));
+        const float Radius=FMath::Min(Room-5.f,FMath::Clamp(Profiles[P.Kind].Base*.56f,6.f,18.f));
+        if(Radius<4.f)continue;
+        Mounds[P.UID%3].Emplace(FRotator(0,P.UID*137.5f,0),FVector(P.X,P.Y,PlantZ(P)-.4f),
+                                FVector(Radius/14.f,Radius/14.f,.86f));
+    }
+    for(int I=0;I<3;++I)if(auto* B=GetBatch(FString::Printf(TEXT("RootEarth%d"),I))){
+        B->ClearInstances();
+        if(Mounds[I].Num())B->AddInstances(Mounds[I],false,false,false);
+    }
     Environment->DressLawn(Garden);
     for(auto* C:PropColliders)C->DestroyComponent();PropColliders.Reset();for(auto* L:PropLights)L->DestroyComponent();PropLights.Reset();
     for(auto& Pair:Batches)if(Pair.Key.StartsWith(TEXT("Prop:"))||Pair.Key==TEXT("Wet")||Pair.Key==TEXT("Raked:Cube")||Pair.Key==TEXT("Grooves:Cube")||Pair.Key==TEXT("Earth:Cube"))Pair.Value->ClearInstances();

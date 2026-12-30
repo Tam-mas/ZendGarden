@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant studies · Zend Garden</title>
+<style>
+*{box-sizing:border-box}body{max-width:1360px;margin:auto;padding:2vw 4vw 4rem;background:#101b18;color:#f4eedf;font:16px/1.55 system-ui}
+header,nav,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+small{color:#cdbd92;letter-spacing:.17em;text-transform:uppercase}h1,h2{font:normal clamp(2rem,4vw,3.5rem) Georgia;margin:8px 0}
+h2{font-size:1.8rem;margin-top:2rem}a{color:#e6cf98}button,select{color:inherit;background:#203931;padding:10px 14px;font:inherit;border:1px solid #698172;border-radius:6px;cursor:pointer}
+#pair{position:relative;aspect-ratio:16/9;overflow:hidden;margin-top:16px;background:#203831;--cut:50%}
+img{width:100%;height:100%;position:absolute;inset:0}#old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#bar{background:#fffdf0;position:absolute;inset:0 auto 0 var(--cut);width:2px;box-shadow:0 0 4px #151a13}
+#bar:before{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;color:#182721;background:#fffdf0;font-size:24px;padding:0 7px}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#pair:focus-within{outline:2px solid #ffcf7c}.controls{padding:10px 0}p{color:#cad6ce;margin:0 0 12px;max-width:83ch}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+th,td{padding:.6em;border-bottom:1px solid #375044}th:first-child{text-align:left}thead{color:#e6cf98}
+
+#pair.both{aspect-ratio:32/9}
+#pair.both img{width:50%}
+#pair.both #old{clip-path:none}
+#pair.both #new{left:50%}
+#pair.both #bar,#pair.both input{display:none}
+@media(max-width:720px){
+  #pair.both{aspect-ratio:8/9}
+  #pair.both img{width:100%;height:50%}
+  #pair.both #new{left:0;top:50%}
+}
+
+#browse{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(168px,44%),1fr));gap:15px 12px}
+#browse h2{grid-column:1/-1;margin-bottom:0}
+#browse a{color:#f4eedf;font-size:.92rem;text-decoration:none}
+#browse img{position:static;display:block;height:auto;aspect-ratio:16/9;margin-bottom:.45em;border-radius:5px}
+#browse a:hover img,#browse a[aria-current] img{outline:2px solid #ebc889;outline-offset:2px}
+#browse a[aria-current]{color:#ebc889}
+</style>
+<header><div><small>Zend Garden · Unreal 5.9</small><h1 id="title">Above the garden</h1></div>
+<nav><button id="mode" type="button" aria-pressed="false">Side by side</button><button id="prev" aria-label="Previous view">←</button><select aria-label="Subject" id="pick"><option value="Highlands">Above the garden</option><option value="Clouds">Clouds above the fence</option><option value="Lawn">At grass level</option><option value="Ridge">Across the valley</option><option value="Pond">The pond walk</option><option value="Afterglow">Lights at Willow Water</option><option value="West">Last light</option><option value="Rain">Rain in the garden</option><option value="Valley">Below the trees</option><option value="Entrance">Front walk</option><option value="Willow">Willow Water</option><option value="OrchardWalk">Orchard walk</option><option value="Borders">Borders</option><option value="Dahlia">Dahlia</option><option value="Peony">Peony</option><option value="Tulip">Tulip</option><option value="Crocus">Crocus</option><option value="Poppy">California poppy</option><option value="Zinnia">Zinnia</option><option value="Cosmos">Cosmos</option><option value="Daisy">Oxeye daisy</option><option value="Coneflower">Purple coneflower</option><option value="Cattleya">Cattleya orchid</option><option value="Iris">Blue flag iris</option><option value="Daffodil">Wild daffodil</option><option value="Lupine">Lupine</option><option value="Bluebell">Bluebell</option><option value="WoodlandSunflower">Woodland sunflower</option><option value="Pea">Garden pea</option><option value="LilyOfTheValley">Lily of the valley</option><option value="Foxglove">Foxglove</option><option value="SweetPea">Sweet pea</option><option value="Campion">Campion</option><option value="Yarrow">Yarrow</option><option value="Flannel">Flannel flower</option><option value="ChocolateLily">Chocolate lily</option><option value="Snowdrop">Snowdrop</option><option value="Snapdragon">Snapdragon</option><option value="Columbine">Columbine</option><option value="Chamomile">Chamomile</option></select>
+<button id="next" aria-label="Next view">→</button></nav></header>
+<p id="caption"></p>
+<div id="pair"><img id="new" alt=""><img id="old" alt=""><div id="bar"></div>
+<input id="wipe" type="range" min="0" max="100" value="50" aria-label="How much of the original to show"></div>
+<div class="controls"><a id="a">Before ↗</a><a hidden id="detail">1:1 detail ↗</a><span id="count"></span><a id="b">After ↗</a></div>
+<p>The original comes first in side-by-side mode. In slider mode, drag the divider or select it and use the arrow keys. Open either image for a full 1920 × 1080 view. Both captures use the same camera, garden layout and time-of-day setting. Plant wind is held still. Lighting and weather rendering changed.</p>
+<p><a href="#Dahlia">Jump to flowers</a> · <a href="#Highlands">Return to the landscape</a> · <a href="Tulip.mp4">Watch a tulip grow</a></p>
+<section id="browse" aria-label="All views"><h2>Garden walks</h2><a href="#Highlands" data-view="Highlands"><img alt="" loading="lazy" src="HighlandsThumb.jpg">Above the garden</a><a href="#Clouds" data-view="Clouds"><img alt="" loading="lazy" src="CloudsThumb.jpg">Clouds above the fence</a><a href="#Lawn" data-view="Lawn"><img alt="" loading="lazy" src="LawnThumb.jpg">At grass level</a><a href="#Ridge" data-view="Ridge"><img alt="" loading="lazy" src="RidgeThumb.jpg">Across the valley</a><a href="#Pond" data-view="Pond"><img alt="" loading="lazy" src="PondThumb.jpg">The pond walk</a><a href="#Afterglow" data-view="Afterglow"><img alt="" loading="lazy" src="AfterglowThumb.jpg">Lights at Willow Water</a><a href="#West" data-view="West"><img alt="" loading="lazy" src="WestThumb.jpg">Last light</a><a href="#Rain" data-view="Rain"><img alt="" loading="lazy" src="RainThumb.jpg">Rain in the garden</a><a href="#Valley" data-view="Valley"><img alt="" loading="lazy" src="ValleyThumb.jpg">Below the trees</a><a href="#Entrance" data-view="Entrance"><img alt="" loading="lazy" src="EntranceThumb.jpg">Front walk</a><a href="#Willow" data-view="Willow"><img alt="" loading="lazy" src="WillowThumb.jpg">Willow Water</a><a href="#OrchardWalk" data-view="OrchardWalk"><img alt="" loading="lazy" src="OrchardWalkThumb.jpg">Orchard walk</a><a href="#Borders" data-view="Borders"><img alt="" loading="lazy" src="BordersThumb.jpg">Borders</a><h2>Flowers</h2><a href="#Dahlia" data-view="Dahlia"><img alt="" loading="lazy" src="DahliaThumb.jpg">Dahlia</a><a href="#Peony" data-view="Peony"><img alt="" loading="lazy" src="PeonyThumb.jpg">Peony</a><a href="#Tulip" data-view="Tulip"><img alt="" loading="lazy" src="TulipThumb.jpg">Tulip</a><a href="#Crocus" data-view="Crocus"><img alt="" loading="lazy" src="CrocusThumb.jpg">Crocus</a><a href="#Poppy" data-view="Poppy"><img alt="" loading="lazy" src="PoppyThumb.jpg">California poppy</a><a href="#Zinnia" data-view="Zinnia"><img alt="" loading="lazy" src="ZinniaThumb.jpg">Zinnia</a><a href="#Cosmos" data-view="Cosmos"><img alt="" loading="lazy" src="CosmosThumb.jpg">Cosmos</a><a href="#Daisy" data-view="Daisy"><img alt="" loading="lazy" src="DaisyThumb.jpg">Oxeye daisy</a><a href="#Coneflower" data-view="Coneflower"><img alt="" loading="lazy" src="ConeflowerThumb.jpg">Purple coneflower</a><a href="#Cattleya" data-view="Cattleya"><img alt="" loading="lazy" src="CattleyaThumb.jpg">Cattleya orchid</a><a href="#Iris" data-view="Iris"><img alt="" loading="lazy" src="IrisThumb.jpg">Blue flag iris</a><a href="#Daffodil" data-view="Daffodil"><img alt="" loading="lazy" src="DaffodilThumb.jpg">Wild daffodil</a><a href="#Lupine" data-view="Lupine"><img alt="" loading="lazy" src="LupineThumb.jpg">Lupine</a><a href="#Bluebell" data-view="Bluebell"><img alt="" loading="lazy" src="BluebellThumb.jpg">Bluebell</a><a href="#WoodlandSunflower" data-view="WoodlandSunflower"><img alt="" loading="lazy" src="WoodlandSunflowerThumb.jpg">Woodland sunflower</a><a href="#Pea" data-view="Pea"><img alt="" loading="lazy" src="PeaThumb.jpg">Garden pea</a><a href="#LilyOfTheValley" data-view="LilyOfTheValley"><img alt="" loading="lazy" src="LilyOfTheValleyThumb.jpg">Lily of the valley</a><a href="#Foxglove" data-view="Foxglove"><img alt="" loading="lazy" src="FoxgloveThumb.jpg">Foxglove</a><a href="#SweetPea" data-view="SweetPea"><img alt="" loading="lazy" src="SweetPeaThumb.jpg">Sweet pea</a><a href="#Campion" data-view="Campion"><img alt="" loading="lazy" src="CampionThumb.jpg">Campion</a><a href="#Yarrow" data-view="Yarrow"><img alt="" loading="lazy" src="YarrowThumb.jpg">Yarrow</a><a href="#Flannel" data-view="Flannel"><img alt="" loading="lazy" src="FlannelThumb.jpg">Flannel flower</a><a href="#ChocolateLily" data-view="ChocolateLily"><img alt="" loading="lazy" src="ChocolateLilyThumb.jpg">Chocolate lily</a><a href="#Snowdrop" data-view="Snowdrop"><img alt="" loading="lazy" src="SnowdropThumb.jpg">Snowdrop</a><a href="#Snapdragon" data-view="Snapdragon"><img alt="" loading="lazy" src="SnapdragonThumb.jpg">Snapdragon</a><a href="#Columbine" data-view="Columbine"><img alt="" loading="lazy" src="ColumbineThumb.jpg">Columbine</a><a href="#Chamomile" data-view="Chamomile"><img alt="" loading="lazy" src="ChamomileThumb.jpg">Chamomile</a></section><h2>Time per frame</h2>
+<p>Lower is faster. Each camera ran for 180 frames after a warm-up of at least three seconds. Times are milliseconds between game ticks on an RTX 5070 Ti, Linux Vulkan, 100% screen percentage with VSync and the frame cap off. These fixed views exclude loading, travel and growth. See the <a href="../../Docs/Sanctuary.md">test notes</a> for the limits of this comparison.</p>
+<div style="overflow:auto"><table><thead><tr><th>View</th><th colspan="3">Before</th><th colspan="3">After</th><th>Mean</th></tr>
+<tr><th></th><th>Mean</th><th>Median</th><th>95th</th><th>Mean</th><th>Median</th><th>95th</th><th>Change</th></tr></thead>
+<tbody><tr><th>Front walk</th><td>12.29</td><td>12.08</td><td>14.32</td><td>11.92</td><td>11.80</td><td>13.42</td><td>-3.1%</td></tr><tr><th>Willow Water</th><td>10.14</td><td>10.11</td><td>11.09</td><td>9.32</td><td>9.27</td><td>10.22</td><td>-8.1%</td></tr><tr><th>Orchard walk</th><td>12.52</td><td>12.46</td><td>13.54</td><td>11.97</td><td>11.92</td><td>12.71</td><td>-4.4%</td></tr><tr><th>Borders</th><td>11.09</td><td>10.97</td><td>12.50</td><td>10.87</td><td>10.73</td><td>12.32</td><td>-2.0%</td></tr></tbody></table></div>
+<p><a href="measurements.json">Camera positions and measurements</a></p>
+<script>
+const data={"Highlands": ["Above the garden", "Follow the wooded foothills up to the pale stone and snow in the distance."], "Clouds": ["Clouds above the fence", "Compare the sky, light on the ridges and openings between the trees."], "Lawn": ["At grass level", "Curved blades grow through a layer of short turf. Follow the stems down to the ground."], "Ridge": ["Across the valley", "Look for breaks in the forest at the steeper gullies."], "Pond": ["The pond walk", "Compare the gravel, low plants, water and woodland in daylight."], "Afterglow": ["Lights at Willow Water", "The lanterns come on as the sun drops over the garden."], "West": ["Last light", "Look across the beds to the sunset behind the western trees."], "Rain": ["Rain in the garden", "Cooler light and mist gather over the wet timber and paths."], "Valley": ["Below the trees", "Gaps in the foreground canopy reveal the slope beyond."], "Entrance": ["Front walk", "A timed view from the starting position."], "Willow": ["Willow Water", "A timed view across the pond."], "OrchardWalk": ["Orchard walk", "A timed view along the row of fruit trees."], "Borders": ["Borders", "A timed view across a planted border."], "Dahlia": ["Dahlia", "Look for curved shoulders and rounded tips among the overlapping petals."], "Peony": ["Peony", "Compare the broad folds along the bowl of the open flower."], "Tulip": ["Tulip", "The upper rim curves continuously across each petal."], "Crocus": ["Crocus", "Observe the narrow throats and rounded margins of the purple flowers."], "Poppy": ["California poppy", "Light passes through delicate, rippled golden cups."], "Zinnia": ["Zinnia", "The tips of the red and yellow petals curve around the centre."], "Cosmos": ["Cosmos", "Look for gently pleated edges on the pink flowers."], "Daisy": ["Oxeye daisy", "The white petals arch around each yellow disc."], "Coneflower": ["Purple coneflower", "The tips of the violet rays roll back from the centre."], "Cattleya": ["Cattleya orchid", "A fluted lip and broad petals catch the light."], "Iris": ["Blue flag iris", "Look along the margins of the falling petals."], "Daffodil": ["Wild daffodil", "Compare the silhouettes of the pale outer petals."], "Lupine": ["Lupine", "Small lavender florets turn around a central stalk."], "Bluebell": ["Bluebell", "Look for the curled lips of the hanging blue bells."], "WoodlandSunflower": ["Woodland sunflower", "The broad yellow rays open from the green central disc."], "Pea": ["Garden pea", "Look for the little flowers among the twining tendrils."], "LilyOfTheValley": ["Lily of the valley", "Pale bells hang between large green leaves."], "Foxglove": ["Foxglove", "Look into the tubular pink flowers along the spike."], "SweetPea": ["Sweet pea", "A wing-like pair of petals surrounds each bloom."], "Campion": ["Campion", "The little pink petals have an indentation at the tip."], "Yarrow": ["Yarrow", "A mass of very small flowers breaks up the edge of each spray."], "Flannel": ["Flannel flower", "Long, pale petals surround the green centre."], "ChocolateLily": ["Chocolate lily", "Dark lilac petals with curved tips."], "Snowdrop": ["Snowdrop", "Look at the rounded ends of the hanging white petals."], "Snapdragon": ["Snapdragon", "Pairs of lobes open along the tall flower stalks."], "Columbine": ["Columbine", "Look for the curled tips and long spurs."], "Chamomile": ["Chamomile", "Compare the small flower heads and the loose earth below them."]}, keys=Object.keys(data), el=id=>document.getElementById(id), pick=el('pick');
+function draw(){
+  const k=pick.value, [name,caption]=data[k];
+  const detail=el('detail');
+  detail.hidden=!["Dahlia", "Peony", "Tulip", "Crocus", "Coneflower", "WoodlandSunflower", "Snowdrop", "Foxglove", "Flannel", "Poppy", "Bluebell"].includes(k);
+  if (!detail.hidden) detail.href=k+'Detail.jpg';
+  el('title').textContent=name; el('caption').textContent=caption;
+  el('count').textContent=(keys.indexOf(k)+1)+' / '+keys.length;
+  el('new').src=el('b').href=k+'After.jpg'; el('new').alt=name+' after';
+  el('old').src=el('a').href=k+'Before.jpg'; el('old').alt=name+' before';
+}
+function choose(i){pick.selectedIndex=(i+keys.length)%keys.length;draw();location.hash=pick.value}
+pick.onchange=()=>choose(pick.selectedIndex);
+el('prev').onclick=()=>choose(pick.selectedIndex-1);
+el('next').onclick=()=>choose(pick.selectedIndex+1);
+el('wipe').oninput=e=>el('pair').style.setProperty('--cut',e.target.value+'%');
+function route(){pick.selectedIndex=Math.max(0,keys.indexOf(location.hash.slice(1)));draw()}
+window.onhashchange=route;route();
+
+el('mode').onclick=()=>{
+  const both=el('pair').classList.toggle('both');
+  el('mode').setAttribute('aria-pressed',String(both));
+  el('mode').textContent=both?'Show slider':'Side by side';
+}
+
+const choices=document.querySelectorAll('[data-view]');
+function mark(){
+  for (const a of choices){
+    if (a.dataset.view===pick.value) a.setAttribute('aria-current','true');
+    else a.removeAttribute('aria-current');
+  }
+}
+el('browse').addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
+  const a=e.target.closest('a[data-view]');
+  if (!a) return;
+  e.preventDefault();
+  choose(keys.indexOf(a.dataset.view));
+  pick.focus({preventScroll:true});
+  window.scrollTo(0,0);
+});
+window.addEventListener('hashchange',mark);
+mark();
+</script></html>

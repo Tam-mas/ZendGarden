@@ -11,6 +11,7 @@
 #include "Components/PointLightComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -83,17 +84,23 @@ ASeasonPawn::Batch* ASeasonPawn::MakeBatch(const FString& Key)
         return nullptr;
     }
     Batch* B=Part<Batch>();
+    if(Key.StartsWith(TEXT("Valley"))){
+        // Keep sunlight on the terrain without rendering the entire basin
+        // again into shadow pages far beyond the playable garden.
+        B->SetCastShadow(false);
+    }
     if(Key.StartsWith(TEXT("Slope"))){
         B->SetCastShadow(false);
         B->SetWorldPositionOffsetDisableDistance(2500);
     }
     if(Key.StartsWith(TEXT("Sward"))){
         B->SetCastShadow(false);
-        B->SetCullDistances(0,1800);
+        B->SetCullDistances(0,1050);
+        B->SetWorldPositionOffsetDisableDistance(780);
     }
     if(Key.StartsWith(TEXT("Understory"))){
         B->SetCastShadow(false);
-        B->SetCullDistances(0,680);
+        B->SetCullDistances(0,540);
     }
     if(Key.StartsWith(TEXT("Thicket"))){
         B->InstanceMinDrawDistance=2600;
@@ -139,7 +146,7 @@ bool ASeasonPawn::Build()
     for (const auto& Pair:Layout->GetObjectField(TEXT("surfaces"))->Values)
     {
         const FString Key(*Pair.Key);
-        if(Unused.Contains(Key)||Key.EndsWith(TEXT("CrownLeaf"))||Key.EndsWith(TEXT("CrownStem")))continue;
+        if(Key.StartsWith(TEXT("RootEarth"))||Unused.Contains(Key)||Key.EndsWith(TEXT("CrownLeaf"))||Key.EndsWith(TEXT("CrownStem")))continue;
         Batch* B=MakeBatch(Key);
         if (!B) return false;
         Beds.Add(Key,B);
@@ -203,7 +210,9 @@ bool ASeasonPawn::Build()
             const float T=Grove.FRandRange(-5800,5800);
             const float D=Side*((Axis?Zend::Starter::HalfWidth:Zend::Starter::HalfDepth)+Grove.FRandRange(260,1400));
             const FVector At(Axis?D:T,Axis?T:D,-5);
-            const float Scale=Grove.FRandRange(.47,1.37);
+            // Low, uneven windows between groups let the ridgeline show.
+            const float Canopy=.81f+.225f*FMath::Cos(T*.0027f+Side+2*Axis);
+            const float Scale=Grove.FRandRange(.53,1.41)*Canopy;
             const float Yaw=Grove.FRandRange(0,360);
             const int Kind=Grove.RandRange(0,2);
             for(const TCHAR* PartName:{TEXT("Bark"),TEXT("Leaf")})
@@ -235,7 +244,8 @@ bool ASeasonPawn::Build()
                 if(!Zend::Starter::StaticClear(At.X,At.Y,30)||Zend::Starter::BedGap(At.X,At.Y).Rail<32)continue;
                 const TCHAR* Flower=I%3==0?TEXT("SweetVioletLeaf"):I%3==1?TEXT("SnowdropLeaf"):TEXT("CrocusLeaf");
                 const FString Key=J%3==0?TEXT("SheepFescueLeaf"):Flower;
-                Beds[Key]->SetCullDistances(0,2250);
+                Beds[Key]->SetCullDistances(0,1550);
+                Beds[Key]->SetWorldPositionOffsetDisableDistance(880);
                 GroundCover.FindOrAdd(Key).Emplace(FRotator(0,Border.FRandRange(0,360),0),At,FVector(Border.FRandRange(.60f,1.05f)));
             }
         }
@@ -260,7 +270,8 @@ bool ASeasonPawn::Build()
         auto* Far=Beds[FarKey];
         Far->InstanceMinDrawDistance=Edge;
         Far->SetCullDistances(0,Key==TEXT("GrassLeaf")?1750:2450);
-        Far->SetWorldPositionOffsetDisableDistance(1100);
+        Far->SetWorldPositionOffsetDisableDistance(920);
+        if(Key==TEXT("GrassLeaf")||Key==TEXT("FernLeaf"))Far->SetCastShadow(false);
         Far->ShadowCacheInvalidationBehavior=EShadowCacheInvalidationBehavior::Rigid;
         Beds[Key]->SetCullDistances(0,Edge);
         if(!EnvironmentOnly){
@@ -389,17 +400,36 @@ void ASeasonPawn::BeginPlay()
         if (Smoke) FPlatformMisc::RequestExit(false);
         return;
     }
-    Part<USkyAtmosphereComponent>();
+    Atmosphere=Part<USkyAtmosphereComponent>();
+    Atmosphere->SetMieAnisotropy(.79f);
+    Atmosphere->SetRayleighScatteringScale(.039f);
+    // The atmosphere supplies the clear sky. A depth-tested shell above
+    // the summits composites the optically integrated cloud field.
+    auto* Shell=Part<UStaticMeshComponent>();
+    auto* Sphere=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    auto* CloudSource=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/InSeason/M_CloudLight.M_CloudLight"));
+    if(CloudSource&&Sphere){
+        Shell->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Shell->SetCanEverAffectNavigation(false);
+        Shell->SetCastShadow(false);
+        Shell->SetStaticMesh(Sphere);
+        Shell->SetWorldScale3D(FVector(9000));
+        Shell->SetTranslucentSortPriority(-100);
+        CloudMaterial=UMaterialInstanceDynamic::Create(CloudSource,this);
+        Shell->SetMaterial(0,CloudMaterial);
+    }else UE_LOG(LogTemp,Error,TEXT("Missing garden sky assets"));
     Sun=Part<UDirectionalLightComponent>();
     Sun->SetAtmosphereSunLight(true);
-    Sun->SetLightSourceAngle(.85f);
+    Sun->SetLightSourceAngle(.72f);
     // Trace the final few centimetres under leaf margins without long halos.
     Sun->ContactShadowLengthInWS=true;
     Sun->ContactShadowLength=4.f;
     Sun->ContactShadowCastingIntensity=.55f;
     Sun->ContactShadowNonCastingIntensity=.22f;
     Mist=Part<UExponentialHeightFogComponent>();
-    Mist->SetFogHeightFalloff(.25f);
+    Mist->SetFogHeightFalloff(.31f);
+    Mist->SetDirectionalInscatteringStartDistance(3600.f);
+    Mist->SetFogMaxOpacity(.91f);
     Bounce=Part<USkyLightComponent>();
     Bounce->SetMobility(EComponentMobility::Movable);
     auto Loop=[this](const FString& Key)
@@ -479,12 +509,23 @@ void ASeasonPawn::Sky()
     const auto& P=Garden.Current;
     const bool Late=P.Dusk;
     const float SunHeight=P.Season==3 ? -19.f : P.Season==1 ? -48.f : -35.f;
-    Sun->SetWorldRotation(FRotator(Late ? -5.f : SunHeight, Late ? -118 : -67,0));
-    Sun->SetIntensity((Late ? 1.15f : 7.f)*(P.Rain ? .42f : 1.f));
-    Sun->SetLightColor(Late ? FLinearColor(1,.48f,.26f) : FLinearColor(1,.88f,.71f));
-    Mist->SetFogDensity(P.Rain ? .065f : .027f);
-    Mist->SetFogInscatteringColor(Late ? FLinearColor(.15f,.23f,.44f) : FLinearColor(.62f,.75f,.84f));
-    Bounce->SetIntensity(Late ? .8f : 1.3f);
+    if(CloudMaterial){
+        CloudMaterial->SetScalarParameterValue(TEXT("Rain"),P.Rain?1.f:0.f);
+        CloudMaterial->SetScalarParameterValue(TEXT("Dusk"),Late?1.f:0.f);
+    }
+    Atmosphere->SetSkyLuminanceFactor(Late?FLinearColor(1.52f,1.24f,1.43f):
+        P.Rain?FLinearColor(.89f,.94f,1.f):FLinearColor(.56f,.76f,1.05f));
+    Atmosphere->SetMieScatteringScale(P.Rain?.009f:Late?.006f:.0027f);
+    Sun->SetWorldRotation(FRotator(Late?-11.f:SunHeight,Late?-118:-67,0));
+    Sun->SetIntensity((Late?4.45f:7.55f)*(P.Rain?.49f:1.f));
+    Sun->SetLightColor(Late?FLinearColor(1,.62f,.39f):
+        P.Rain?FLinearColor(.86f,.94f,1):FLinearColor(1,.901f,.767f));
+    Mist->SetStartDistance(P.Rain?320:1190);
+    Mist->SetFogDensity(P.Rain?.044f:Late?.017f:.0145f);
+    Mist->SetFogInscatteringColor(Late?FLinearColor(.31f,.265f,.415f):
+        P.Rain?FLinearColor(.57f,.68f,.72f):FLinearColor(.45f,.615f,.76f));
+    Mist->SetDirectionalInscatteringColor(Late?FLinearColor(.63f,.22f,.062f):FLinearColor(.22f,.18f,.123f));
+    Bounce->SetIntensity(Late?1.54f:P.Rain?1.48f:1.14f);
     Bounce->RecaptureSky();
     for (auto* Lamp:Lamps) Lamp->SetIntensity(Late ? 800.f : 0.f);
     for (auto& Pair:Surfaces)
@@ -504,11 +545,13 @@ void ASeasonPawn::Sky()
             if (P.Rain) Tint=FLinearColor(.58f,.62f,.65f);
         }
         if(Key==TEXT("M_Ground")||Key==TEXT("M_Forest")||Key==TEXT("M_Soil")||Key==TEXT("M_Loam")||Key==TEXT("M_Gravel")){
-            M->SetScalarParameterValue(TEXT("Roughness"),P.Rain?.55f:(Key==TEXT("M_Loam")?1.23f:.85f));
-            if(Key==TEXT("M_Ground"))Tint=FLinearColor(.64f,.90f,.62f);
+            M->SetScalarParameterValue(TEXT("Roughness"),P.Rain?.64f:(Key==TEXT("M_Loam")?1.23f:Key==TEXT("M_Ground")?1.18f:.85f));
+            if(Key==TEXT("M_Ground"))Tint=FLinearColor(.70f,.84f,.705f);
             if(P.Rain)Tint*=FLinearColor(.64f,.70f,.64f);
             else if(P.Season==3)Tint=FLinearColor(.89f,.88f,.86f);
         }
+        if(Key==TEXT("M_Ridge"))Tint=Late?FLinearColor(.95f,.93f,1.13f):FLinearColor(.85f,.936f,1.05f);
+        if(Key==TEXT("M_HillsideLeaf"))Tint=P.Season==2?FLinearColor(1.1f,.91f,.6f):FLinearColor(.74f,.89f,.91f);
         if(Key==TEXT("M_Distant2Leaf")&&P.Season==2)Tint=FLinearColor(1.8f,1.1f,.34f);
         if (Key==TEXT("M_Meadow") || Key==TEXT("M_Turf") || Key==TEXT("M_GrassLeaf"))
         {

@@ -13,14 +13,14 @@
     "layer": 1,
     "condition": "any",
     "seasons": 15,
-    "height": 0.5185088842088396,
+    "height": 0.5220172800688575,
     "mapping": "original care profile"
   },
   {
     "id": "Cosmos",
     "spread_cm": [
       29,
-      38,
+      39,
       39,
       39
     ],
@@ -30,7 +30,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 3,
-    "height": 0.8294449975429782,
+    "height": 0.8379496292012465,
     "mapping": "original care profile"
   },
   {
@@ -98,16 +98,16 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 15,
-    "height": 0.7598480519491204,
+    "height": 0.7642854524137181,
     "mapping": "original care profile"
   },
   {
     "id": "BlackEyedSusan",
     "spread_cm": [
       23,
-      29,
-      29,
-      29
+      30,
+      30,
+      30
     ],
     "godot_id": 166,
     "godot_name": "Black-eyed Susan",
@@ -115,7 +115,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 15,
-    "height": 0.6758365662390858,
+    "height": 0.6813075072816804,
     "mapping": "original care profile"
   },
   {
@@ -132,7 +132,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 15,
-    "height": 0.652119694563496,
+    "height": 0.6489544570455615,
     "mapping": "original care profile"
   },
   {
@@ -149,7 +149,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 3,
-    "height": 0.39282167298852316,
+    "height": 0.39527009903160826,
     "mapping": "original care profile"
   },
   {
@@ -191,8 +191,8 @@
     "spread_cm": [
       18,
       44,
-      47,
-      47
+      48,
+      48
     ],
     "godot_id": 3,
     "godot_name": "Sunflower",
@@ -200,7 +200,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 2,
-    "height": 1.1378815174102783,
+    "height": 1.1408222781767323,
     "mapping": "original care profile"
   },
   {
@@ -217,7 +217,7 @@
     "layer": 1,
     "condition": "water",
     "seasons": 1,
-    "height": 0.8804181920228135,
+    "height": 0.8753129192071318,
     "mapping": "original care profile"
   },
   {
@@ -234,7 +234,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 1,
-    "height": 0.438703153354881,
+    "height": 0.438618167426899,
     "mapping": "original care profile"
   },
   {
@@ -404,7 +404,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 2,
-    "height": 1.6601747760239507,
+    "height": 1.644475957702777,
     "mapping": "original care profile"
   },
   {
@@ -472,7 +472,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 1,
-    "height": 0.7326491505372569,
+    "height": 0.7179702994109002,
     "mapping": "original care profile"
   },
   {
@@ -710,7 +710,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 6,
-    "height": 0.8442819024265198,
+    "height": 0.8394059462580219,
     "mapping": "original care profile"
   },
   {
@@ -744,7 +744,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 15,
-    "height": 0.493169763501417,
+    "height": 0.4931237284803836,
     "mapping": "original care profile"
   },
   {
@@ -761,7 +761,7 @@
     "layer": 1,
     "condition": "any",
     "seasons": 15,
-    "height": 0.434217384164796,
+    "height": 0.43041504003033226,
     "mapping": "original care profile"
   },
   {
@@ -778,7 +778,7 @@
     "layer": 1,
     "condition": "any",
     "seasons": 15,
-    "height": 0.5360167026519775,
+    "height": 0.5367059642840226,
     "mapping": "original care profile"
   },
   {
@@ -812,7 +812,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 15,
-    "height": 0.4974892735481262,
+    "height": 0.5005274687889208,
     "mapping": "original care profile"
   },
   {
@@ -846,7 +846,7 @@
     "layer": 1,
     "condition": "any",
     "seasons": 15,
-    "height": 0.2901789751771661,
+    "height": 0.2896935988966802,
     "mapping": "original care profile"
   },
   {
@@ -880,7 +880,7 @@
     "layer": 1,
     "condition": "sun",
     "seasons": 15,
-    "height": 0.09000413588006347,
+    "height": 0.08780117520276712,
     "mapping": "original care profile"
   },
   {
@@ -888,8 +888,8 @@
     "spread_cm": [
       15,
       15,
-      17,
-      17
+      16,
+      16
     ],
     "godot_id": 182,
     "godot_name": "Snapdragon",
@@ -914,7 +914,7 @@
     "layer": 1,
     "condition": "any",
     "seasons": 15,
-    "height": 0.621269941329956,
+    "height": 0.6212615508594386,
     "mapping": "original care profile"
   },
   {
@@ -931,7 +931,7 @@
     "layer": 1,
     "condition": "shade",
     "seasons": 15,
-    "height": 0.13042665319376892,
+    "height": 0.13030405432037187,
     "mapping": "original care profile"
   },
   {

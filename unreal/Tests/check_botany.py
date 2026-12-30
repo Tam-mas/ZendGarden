@@ -16,13 +16,20 @@ PORTRAITS = VIEWS[:4] + ('Dahlia Peony Zinnia Coneflower BlackEyedSusan Cornflow
     'SnowballEcheveria Jade Boxwood Gardenia Acer SilverBirch Magnolia Sakura').split()
 
 
+SANCTUARY = VIEWS[:7] + (
+    'Clouds Ridge Pond Rain Afterglow West '
+    'Dahlia Peony Tulip Crocus Poppy Zinnia Cosmos Daisy Coneflower Cattleya Iris Daffodil '
+    'Lupine Bluebell WoodlandSunflower Pea LilyOfTheValley Foxglove SweetPea Campion '
+    'Yarrow Flannel ChocolateLily Snowdrop Snapdragon Columbine Chamomile').split()
+
+
 def review(path,views=VIEWS):
     log = (path/'engine.log').read_text()
     check_engine(log)
-    name = 'Petal' if views==PORTRAITS else 'Botany'
+    name = 'Sanctuary' if views==SANCTUARY else 'Petal' if views==PORTRAITS else 'Botany'
     assert f'{name} review complete. {len(views)} screenshots, 0 failures.' in log
-    if views==PORTRAITS:
-        assert log.count('Starter PASS: One mature specimen in the nursery')==len(views)-4
+    if views in (PORTRAITS,SANCTUARY):
+        assert log.count('Starter PASS: One mature specimen in the nursery')==len(views)-(13 if views==SANCTUARY else 4)
     assert not re.search('Starter FAIL|Fatal error:|Ensure condition failed|Default Material will be used',log)
     cameras = re.findall(r'Botany camera (\w+) \| (.*)',log)
     assert [name for name,_ in cameras] == views
@@ -50,8 +57,8 @@ def compare(first,second,views=VIEWS):
 
 
 if __name__=='__main__':
-    views = PORTRAITS if '--petals' in sys.argv else VIEWS
-    paths = [Path(p) for p in sys.argv[1:] if p!='--petals']
+    views = SANCTUARY if '--sanctuary' in sys.argv else PORTRAITS if '--petals' in sys.argv else VIEWS
+    paths = [Path(p) for p in sys.argv[1:] if p not in ('--petals','--sanctuary')]
     if len(paths)==1:
         print(f'Verified {len(views)} distinct frames and 720 timed frames.',review(paths[0],views)[1])
     else:

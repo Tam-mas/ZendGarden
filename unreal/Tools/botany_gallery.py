@@ -6,13 +6,14 @@ from PIL import Image, ImageDraw, ImageFont
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'Tests'))
-from check_botany import compare, PORTRAITS, VIEWS
+from check_botany import compare, PORTRAITS, VIEWS, SANCTUARY
 
-petals = '--petals' in sys.argv
-args = [Path(a) for a in sys.argv[1:] if a!='--petals']
+sanctuary = '--sanctuary' in sys.argv
+petals = '--petals' in sys.argv or sanctuary
+args = [Path(a) for a in sys.argv[1:] if a not in ('--petals','--sanctuary')]
 first,second = args[:2]
-poses,before,after = compare(first,second,PORTRAITS if petals else VIEWS)
-out = root/'Previews'/('Petals' if petals else 'Botany')
+poses,before,after = compare(first,second,SANCTUARY if sanctuary else PORTRAITS if petals else VIEWS)
+out = root/'Previews'/('Sanctuary' if sanctuary else 'Petals' if petals else 'Botany')
 out.mkdir(parents=True,exist_ok=True)
 subjects = {
     'Rose':('Garden rose','Follow the twist of the inner petals and the edges of the outer ones.'),
@@ -80,6 +81,50 @@ if petals:
     }
     pairs = {'Dahlia','Peony','Cornflower','Houseleek','SnowballEcheveria','Basil','Lettuce',
              'Tulip','Acer','Gardenia','Coneflower','Iris','Strawberry','Cattleya'}
+if sanctuary:
+    details={'Dahlia':(652,157),'Peony':(625,468),'Tulip':(265,298),'Crocus':(543,265),
+             'Coneflower':(144,383),'WoodlandSunflower':(662,135),'Snowdrop':(146,298),
+             'Foxglove':(605,293),'Flannel':(661,515),'Poppy':(484,395),'Bluebell':(418,449)}
+    subjects={
+        'Highlands':('Above the garden','Follow the wooded foothills up to the pale stone and snow in the distance.'),
+        'Clouds':('Clouds above the fence','Compare the sky, light on the ridges and openings between the trees.'),
+        'Lawn':('At grass level','Curved blades grow through a layer of short turf. Follow the stems down to the ground.'),
+        'Ridge':('Across the valley','Look for breaks in the forest at the steeper gullies.'),
+        'Pond':('The pond walk','Compare the gravel, low plants, water and woodland in daylight.'),
+        'Afterglow':('Lights at Willow Water','The lanterns come on as the sun drops over the garden.'),
+        'West':('Last light','Look across the beds to the sunset behind the western trees.'),
+        'Rain':('Rain in the garden','Cooler light and mist gather over the wet timber and paths.'),
+        'Valley':('Below the trees','Gaps in the foreground canopy reveal the slope beyond.'),
+        **{k:subjects[k] for k in SANCTUARY[:4]},
+        'Dahlia':('Dahlia','Look for curved shoulders and rounded tips among the overlapping petals.'),
+        'Peony':('Peony','Compare the broad folds along the bowl of the open flower.'),
+        'Tulip':('Tulip','The upper rim curves continuously across each petal.'),
+        'Crocus':('Crocus','Observe the narrow throats and rounded margins of the purple flowers.'),
+        'Poppy':('California poppy','Light passes through delicate, rippled golden cups.'),
+        'Zinnia':('Zinnia','The tips of the red and yellow petals curve around the centre.'),
+        'Cosmos':('Cosmos','Look for gently pleated edges on the pink flowers.'),
+        'Daisy':('Oxeye daisy','The white petals arch around each yellow disc.'),
+        'Coneflower':('Purple coneflower','The tips of the violet rays roll back from the centre.'),
+        'Cattleya':('Cattleya orchid','A fluted lip and broad petals catch the light.'),
+        'Iris':('Blue flag iris','Look along the margins of the falling petals.'),
+        'Daffodil':('Wild daffodil','Compare the silhouettes of the pale outer petals.'),
+        'Lupine':('Lupine','Small lavender florets turn around a central stalk.'),
+        'Bluebell':('Bluebell','Look for the curled lips of the hanging blue bells.'),
+        'WoodlandSunflower':('Woodland sunflower','The broad yellow rays open from the green central disc.'),
+        'Pea':('Garden pea','Look for the little flowers among the twining tendrils.'),
+        'LilyOfTheValley':('Lily of the valley','Pale bells hang between large green leaves.'),
+        'Foxglove':('Foxglove','Look into the tubular pink flowers along the spike.'),
+        'SweetPea':('Sweet pea','A wing-like pair of petals surrounds each bloom.'),
+        'Campion':('Campion','The little pink petals have an indentation at the tip.'),
+        'Yarrow':('Yarrow','A mass of very small flowers breaks up the edge of each spray.'),
+        'Flannel':('Flannel flower','Long, pale petals surround the green centre.'),
+        'ChocolateLily':('Chocolate lily','Dark lilac petals with curved tips.'),
+        'Snowdrop':('Snowdrop','Look at the rounded ends of the hanging white petals.'),
+        'Snapdragon':('Snapdragon','Pairs of lobes open along the tall flower stalks.'),
+        'Columbine':('Columbine','Look for the curled tips and long spurs.'),
+        'Chamomile':('Chamomile','Compare the small flower heads and the loose earth below them.')
+    }
+    pairs=set(details)|set(SANCTUARY[:13])|{'Bluebell','Lupine','Campion','Foxglove','Cattleya','Flannel','Cosmos'}
 assert subjects.keys()==poses.keys()
 for name,(title,caption) in subjects.items():
     pair = Image.new('RGB',(1448,454),'#182721')
@@ -104,7 +149,7 @@ metrics = dict(cameras=poses,mean_median_p95_ms=dict(before=before,after=after))
 if details:
     metrics['detail_crops_xywh'] = {k:[x,y,720,405] for k,(x,y) in details.items()}
 if len(args)>2:
-    _,_,previous = compare(first,args[2],PORTRAITS if petals else VIEWS)
+    _,_,previous = compare(first,args[2],SANCTUARY if sanctuary else PORTRAITS if petals else VIEWS)
     metrics['interrupted_pass_excluded'] = dict(reason='Measurement spanned a second camera warm-up',mean_median_p95_ms=previous)
 (out/'measurements.json').write_text(json.dumps(metrics,indent=2)+'\n')
 rows = ''
@@ -194,5 +239,52 @@ el('mode').onclick=()=>{
             .replace('Drag the divider','The original comes first in side-by-side mode. In slider mode, drag the divider').replace('Rose.mp4','Dahlia.mp4')
             .replace('a rose grow','a dahlia grow').replace('Docs/Botany.md','Docs/Petals.md')
             .replace('the timing correction and ',''))
+if sanctuary:
+    # Use small real frame previews so browsing the species list on a phone
+    # does not require decoding forty full-resolution images.
+    grid = []
+    for key,(title,_) in subjects.items():
+        if key in ('Highlands','Dahlia'):
+            group='Garden walks' if key=='Highlands' else 'Flowers'
+            grid.append(f'<h2>{group}</h2>')
+        with Image.open(second/(key+'.png')) as frame:
+            frame.convert('RGB').resize((304,171),Image.Resampling.LANCZOS).save(out/(key+'Thumb.jpg'),quality=88)
+        grid.append(f'<a href="#{key}" data-view="{key}"><img alt="" loading="lazy" src="{key}Thumb.jpg">{title}</a>')
+    browse='<section id="browse" aria-label="All views">'+''.join(grid)+'</section>'
+    styles="""
+#browse{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(168px,44%),1fr));gap:15px 12px}
+#browse h2{grid-column:1/-1;margin-bottom:0}
+#browse a{color:#f4eedf;font-size:.92rem;text-decoration:none}
+#browse img{position:static;display:block;height:auto;aspect-ratio:16/9;margin-bottom:.45em;border-radius:5px}
+#browse a:hover img,#browse a[aria-current] img{outline:2px solid #ebc889;outline-offset:2px}
+#browse a[aria-current]{color:#ebc889}
+"""
+    interaction="""
+const choices=document.querySelectorAll('[data-view]');
+function mark(){
+  for (const a of choices){
+    if (a.dataset.view===pick.value) a.setAttribute('aria-current','true');
+    else a.removeAttribute('aria-current');
+  }
+}
+el('browse').addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
+  const a=e.target.closest('a[data-view]');
+  if (!a) return;
+  e.preventDefault();
+  choose(keys.indexOf(a.dataset.view));
+  pick.focus({preventScroll:true});
+  window.scrollTo(0,0);
+});
+window.addEventListener('hashchange',mark);
+mark();
+"""
+    page=(page.replace('<h2>Time per frame</h2>',browse+'<h2>Time per frame</h2>')
+              .replace('</script>',interaction+'</script>').replace('</style>',styles+'</style>'))
+    page=(page.replace('Garden dahlia','Above the garden').replace('Docs/Petals.md','Docs/Sanctuary.md')
+          .replace('the same camera, garden layout and time of day, with wind held still.',
+                   'the same camera, garden layout and time-of-day setting. Plant wind is held still. Lighting and weather rendering changed.')
+          .replace('<p><a href="Dahlia.mp4">Watch a dahlia grow through two mornings</a></p>',
+                   '<p><a href="#Dahlia">Jump to flowers</a> · <a href="#Highlands">Return to the landscape</a> · <a href="Tulip.mp4">Watch a tulip grow</a></p>'))
 (out/'index.html').write_text(page.replace('OPTIONS',links).replace('ROWS',rows).replace('DATA',json.dumps(subjects)))
 print(out)
